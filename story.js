@@ -44,10 +44,131 @@
   @media(max-width:600px){.g-buddy{width:72px;height:96px}.g-bubble{max-width:calc(100vw - 110px);margin-bottom:44px;font-size:14px;padding:12px 12px 8px}}
   @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero h1 .ch{animation:none;opacity:1;transform:none}.g-buddy *{animation:none!important}}
   @media print{#guide{display:none}}
+  .sprog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--cob);transform-origin:0 50%;transform:scaleX(0);z-index:30;pointer-events:none}
+  .mq{padding:24px 0;border-block:1px solid var(--line);overflow:hidden}
+  .mq-t{text-align:center;font-size:13px;color:var(--mute);margin:0 0 12px}
+  .mq-v{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .mq-r{display:flex;width:max-content;animation:mq 36s linear infinite}
+  .mq-r span{margin-right:14px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--zone);font-weight:500;white-space:nowrap}
+  .mq:hover .mq-r{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .con-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+  .term{background:#0d1117;color:#d6deeb;border-radius:12px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.5);border:1px solid #1f2937}
+  .term-bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#161b22}
+  .term-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+  .term-bar span{flex:1;text-align:center;font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin-right:45px}
+  .term-b{margin:0;padding:16px 18px;min-height:330px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+  .term-b .p{color:#7ee787}.term-b .k{color:#79c0ff}.term-b .c{color:#8b949e}.term-b .s{color:#ffa657}
+  .term-b .cur{display:inline-block;width:8px;height:1.1em;background:#79c0ff;vertical-align:-3px;animation:caret 1s steps(1) infinite}
+  .wd{transition:color .3s}.wd:not(.on){color:color-mix(in srgb,currentColor 28%,transparent)}
+  #work .case{position:relative;padding-left:34px}
+  #work .case::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:linear-gradient(var(--cob) calc(var(--p,0) * 100%),var(--line) 0)}
+  #work .case::after{content:"";position:absolute;left:0;top:32px;width:12px;height:12px;border-radius:50%;border:2px solid var(--cob);background:var(--bg);transition:background .3s,transform .3s}
+  #work .case.lit::after{background:var(--cob);transform:scale(1.15)}
+  @media(max-width:860px){.con-grid{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:600px){.term-b{font-size:11.5px;min-height:290px;padding:14px}}
+  @media(prefers-reduced-motion:reduce){.mq-r{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.wd{color:inherit!important}}
   `;
   const st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
+
+
+  /* ---------- new sections: tech-stack marquee + SQL console ---------- */
+  const hero = document.querySelector(".hero");
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  if (hero) {
+    const tools = ["SQL (Oracle)", "Python", "pandas", "Tableau", "Power BI", "Qlik Sense", "Excel", "Alteryx", "Tableau Prep", "Azure Databricks", "ETL", "Git"];
+    const mq = document.createElement("section");
+    mq.className = "mq"; mq.setAttribute("aria-label", "Tech stack");
+    mq.innerHTML = `<p class="mq-t">Tech stack</p><div class="mq-v"><div class="mq-r">${[...tools, ...tools].map((t, i) => `<span${i >= tools.length ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("")}</div></div>`;
+    hero.after(mq);
+
+    const con = document.createElement("section");
+    con.className = "band"; con.id = "about";
+    con.innerHTML = `<div class="wrap con-grid">
+      <div><h2>My story, as a query</h2><p class="lede">I think in SQL, so here is who I am in three queries. Scroll here and watch them run.</p></div>
+      <div class="term" aria-label="SQL console showing a summary of Gowtham's career"><div class="term-bar"><i></i><i></i><i></i><span>gowtham.sql</span></div><pre class="term-b"></pre></div>
+    </div>`;
+    mq.after(con);
+    const nav = document.querySelector(".strip nav");
+    if (nav && !nav.querySelector('a[href="#about"]')) nav.insertAdjacentHTML("afterbegin", '<a href="#about">About</a>');
+
+    const script = [
+      ["q", "SELECT name, role, city FROM analysts WHERE id = 'gowtham';"],
+      ["r", "name               | role         | city"],
+      ["r", "-------------------+--------------+-------"],
+      ["r", "Gowtham Sudharsan  | Data Analyst | Dublin"],
+      ["q", "SELECT employer, period, highlight FROM career ORDER BY start DESC;"],
+      ["r", "employer        | period    | highlight"],
+      ["r", "----------------+-----------+-------------------------------------"],
+      ["r", "Vhi Healthcare  | 2026-now  | Tableau dashboards, Python scorecard"],
+      ["r", "SuperValu       | 2025-2026 | Promoted to Trainee Manager"],
+      ["r", "HSBC            | 2022-2024 | Led 4 analysts, best performer 2024"],
+      ["q", "SELECT tool FROM toolkit WHERE used_daily = TRUE;"],
+      ["r", "SQL, Python, Tableau, Power BI"],
+      ["c", "-- 3 queries, 0 errors. Open to analyst roles in Ireland."]
+    ];
+    const kw = /\b(SELECT|FROM|WHERE|ORDER BY|DESC|TRUE)\b/g;
+    const fmt = ([t, line]) => t === "q" ? `<span class="p">&gt;</span> ${esc(line).replace(kw, '<span class="k">$1</span>').replace(/&#39;(.*?)&#39;/g, '<span class="s">&#39;$1&#39;</span>')}`
+                           : t === "c" ? `<span class="c">${esc(line)}</span>` : esc(line);
+    const pre = con.querySelector(".term-b");
+    pre.innerHTML = '<span class="cur"></span>';
+    const run = () => {
+      if (reduce) { pre.innerHTML = script.map(fmt).join("\n"); return; }
+      const done = [];
+      let li = 0, ci = 0;
+      const tick = () => {
+        if (li >= script.length) { pre.innerHTML = done.join("\n") + '\n<span class="cur"></span>'; return; }
+        const [t, line] = script[li];
+        if (t === "q" && ci < line.length) {
+          ci += 2;
+          pre.innerHTML = [...done, `<span class="p">&gt;</span> ${esc(line.slice(0, ci))}<span class="cur"></span>`].join("\n");
+          return setTimeout(tick, 26);
+        }
+        done.push(fmt(script[li])); li++; ci = 0;
+        pre.innerHTML = done.join("\n") + (li < script.length && script[li][0] !== "q" ? "" : '\n<span class="cur"></span>');
+        setTimeout(tick, t === "q" ? 380 : script[li] && script[li][0] === "q" ? 700 : 140);
+      };
+      tick();
+    };
+    const termObs = new IntersectionObserver(([en]) => { if (en.isIntersecting) { termObs.disconnect(); setTimeout(run, 300); } }, { threshold: 0.35 });
+    termObs.observe(pre);
+  }
+
+  /* ---------- word-by-word heading fill + scroll progress + timeline ---------- */
+  const words = [];
+  document.querySelectorAll("main .band:not(.contact) h2").forEach(h => {
+    const t = h.textContent;
+    h.setAttribute("aria-label", t);
+    h.innerHTML = t.split(" ").map(w => `<span class="wd" aria-hidden="true">${esc(w)}</span>`).join(" ");
+    words.push(h);
+  });
+  const prog = document.createElement("div");
+  prog.className = "sprog";
+  document.body.appendChild(prog);
+  const cases = [...document.querySelectorAll("#work .case")];
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const vh = window.innerHeight, de = document.documentElement;
+    prog.style.transform = `scaleX(${Math.min(1, de.scrollTop / Math.max(1, de.scrollHeight - vh))})`;
+    words.forEach(h => {
+      const r = h.getBoundingClientRect();
+      const k = reduce ? 1 : Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.45)));
+      const spans = h.children, n = spans.length;
+      for (let i = 0; i < n; i++) spans[i].classList.toggle("on", i < Math.ceil(k * n));
+    });
+    cases.forEach(c => {
+      const r = c.getBoundingClientRect();
+      const k = Math.max(0, Math.min(1, (vh * 0.6 - r.top) / Math.max(1, r.height)));
+      c.style.setProperty("--p", k.toFixed(3));
+      c.classList.toggle("lit", k > 0);
+    });
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
 
   /* ---------- hero name: letter-by-letter ---------- */
   const h1 = document.querySelector(".hero h1");
@@ -101,6 +222,7 @@
   /* ---------- story guide ---------- */
   const stops = [
     { el: document.querySelector(".hero"), text: "Hi, I'm Gowtham, a data analyst in Dublin. Let me show you around. Tap Next, or just scroll." },
+    { el: document.getElementById("about"), text: "I think in SQL, so here's my career as a query. Watch it run, then keep scrolling." },
     { el: document.getElementById("work"), text: "At Vhi I own the reporting for a member-enrolment programme. At HSBC I led a team of four analysts. Here's what I built and what changed." },
     { el: document.getElementById("projects"), text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
     { el: document.getElementById("skills"), text: "My daily kit: SQL, Python, Tableau and Power BI. I also make sure the reports land on time, every week." },
