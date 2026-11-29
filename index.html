@@ -1,308 +1,345 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Gowtham Sudharsan | Data Analyst</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gowtham Sudharsan · Data Analyst</title>
+<meta name="description" content="Data Analyst in Dublin, Ireland. SQL, Python, Tableau and Power BI. Healthcare and banking analytics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, confident, plain-spoken. An analyst's spec sheet, not a sales page.
+   IDEA: an engineering datasheet for one person: exact panels, one baseline, real numbers only.
+   PICTURE: career timeline drawn as a Gantt chart from real dates, the "main chart" of the sheet.
+   COLOUR and TYPE: cobalt strip, white, ink, pale cobalt zones; Space Grotesk titles, Inter body.
+   LAYOUT: narrow strip nav, name across the full width, summary beside timeline, then dense panels. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b10,#e8ecff);--mute:light-dark(#4a5068,#a3abc9);
+--cob:light-dark(#1240e0,#6f8cff);--cobInk:light-dark(#ffffff,#0a0d18);--zone:light-dark(#eef2ff,#121a33);
+--line:light-dark(#d5dcf5,#24304f);--bar2:light-dark(#9db0f5,#3b4f8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 12px}
+a{color:var(--cob)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cob);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.zone{background:var(--zone)}
+.lede{color:var(--mute);max-width:62ch;margin-bottom:28px}
 
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+/* strip nav */
+.strip{position:sticky;top:0;z-index:5;background:var(--cob);color:var(--cobInk)}
+.strip .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.strip b{font-family:"Space Grotesk",sans-serif;font-weight:600;margin-right:auto}
+.strip nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+.strip a{color:inherit;text-decoration:none;font-size:15px;padding:6px 0}
+.strip a:hover{text-decoration:underline}
 
-  <style>
-    :root {
-      --primary: #2b2d42;
-      --accent: #ef476f;
-      --background: #f8f9fa;
-      --card-bg: #ffffff;
-      --pastel-blue: #a8dadc;
-      --pastel-purple: #cdb4db;
-    }
+/* hero */
+.hero h1{font-size:clamp(44px,8vw,96px);letter-spacing:-.02em;font-weight:600}
+.role{font-size:clamp(18px,2.2vw,22px);color:var(--mute);margin:12px 0 32px}
+.role span{color:var(--ink);font-weight:500}
+.heroGrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:stretch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin:20px 0 24px}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts small{color:var(--mute);font-size:13px;line-height:1.35;display:block;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid var(--cob)}
+.btn.primary{background:var(--cob);color:var(--cobInk)}
+.btn.ghost{color:var(--cob)}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+/* timeline panel */
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.5vw,28px);display:flex;flex-direction:column}
+.panelHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.panelHead h3{font-size:17px}
+.panelHead small{color:var(--mute);font-size:13px}
+.axis{position:relative;height:22px;margin-left:var(--lab);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.axis span{position:absolute;bottom:4px;transform:translateX(-50%);white-space:nowrap}
+.rows{display:flex;flex-direction:column;gap:14px;margin-top:14px;flex:1;justify-content:space-around}
+.row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center}
+.row .lab{font-size:14px;line-height:1.3;padding-right:12px}
+.row .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:30px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.bar{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--cob);transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.bar.alt{background:var(--bar2)}
+.bar.now::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--cob);box-shadow:0 0 0 4px color-mix(in srgb,var(--cob) 25%,transparent)}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.bar{animation:none}html{scroll-behavior:auto}}
+.panel{--lab:180px}
 
-    body {
-      font-family: 'Space Grotesk', sans-serif;
-      background: var(--background);
-      color: var(--primary);
-      line-height: 1.6;
-    }
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column}
+.zone .card{background:var(--bg)}
+.meta{font-size:13px;color:var(--mute);margin:4px 0 12px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
+.tag{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--zone);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.status{align-self:flex-start;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--zone);color:var(--cob);margin-bottom:10px}
+.links{display:flex;gap:16px;margin-top:12px;font-size:15px;font-weight:600}
 
-    .container { max-width: 1200px; margin: auto; padding: 0 20px; }
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filters button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:var(--cobInk)}
+.card.hide{display:none}
+.thumb{aspect-ratio:16/9;margin:-22px -22px 16px;border-radius:10px 10px 0 0;overflow:hidden;border-bottom:1px solid var(--line);background:var(--zone)}
+.thumb svg{width:100%;height:100%;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+/* case studies */
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,3vw,40px);padding:28px 0;border-top:1px solid var(--line)}
+.case:first-of-type{border-top:2px solid var(--ink)}
+.case .who b{display:block;font:600 22px/1.15 "Space Grotesk",sans-serif}
+.case .who small{color:var(--mute);font-size:14px}
+.case ul{margin:0;padding-left:18px}
+.case li{margin-bottom:8px}
 
-    .hero {
-      background: linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple));
-      padding: 4rem 0;
-      margin-bottom: 2rem;
-      text-align: center;
-    }
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;border-top:2px solid var(--ink)}
+.skills div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.skills h3{font-size:16px;margin-bottom:10px}
+.certs{columns:2 300px;column-gap:40px;padding:0;list-style:none;margin:0}
+.certs li{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--line)}
+.certs small{color:var(--mute);display:block;font-size:13px}
 
-    .hero h1 { font-size: 2.8rem; font-weight: 600; }
+/* contact */
+.contact{background:var(--cob);color:var(--cobInk)}
+.contact h2{font-size:clamp(30px,4.5vw,52px)}
+.contact p{max-width:58ch;opacity:.9}
+.contact .btn{border-color:var(--cobInk);color:var(--cobInk)}
+.contact .btn.primary{background:var(--cobInk);color:var(--cob)}
+.contact .addr{font-size:14px;opacity:.85;margin-top:16px}
+footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute)}
 
-    .hero p { font-size: 1.2rem; margin-top: 0.5rem; }
-
-    .hero .tagline { font-size: 1rem; margin-top: 0.75rem; opacity: 0.85; }
-
-    .hero .contact-line {
-      margin-top: 1rem;
-      font-size: 0.95rem;
-    }
-
-    .hero .contact-line span { margin: 0 8px; }
-
-    .social-links { margin-top: 1.5rem; }
-
-    .social-links a {
-      color: var(--primary);
-      font-size: 1.6rem;
-      margin: 0 10px;
-      transition: color 0.3s ease;
-    }
-
-    .social-links a:hover { color: var(--accent); }
-
-    .badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.55);
-      border: 1px solid rgba(43,45,66,0.15);
-      padding: 0.3rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      margin-top: 1rem;
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 2rem;
-      padding-bottom: 3rem;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-left: 5px solid var(--accent);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-      transition: transform 0.3s ease;
-    }
-
-    .card:hover { transform: translateY(-5px); }
-
-    .card h2 {
-      margin-bottom: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-
-    .card p { margin-bottom: 0.4rem; }
-
-    .project-card { margin-bottom: 1.5rem; }
-    .project-card:last-child { margin-bottom: 0; }
-
-    .project-card h3 {
-      margin-bottom: 0.25rem;
-      color: var(--accent);
-    }
-
-    .project-card .meta {
-      font-size: 0.9rem;
-      opacity: 0.75;
-      margin-bottom: 0.5rem;
-    }
-
-    .project-card a {
-      text-decoration: none;
-      color: var(--primary);
-      font-weight: 500;
-      display: inline-block;
-      margin-top: 0.4rem;
-    }
-
-    .project-card a:hover { color: var(--accent); }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    .tag {
-      background: var(--background);
-      border: 1px solid rgba(43,45,66,0.15);
-      padding: 0.2rem 0.7rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-    }
-
-    ul { margin-left: 1.1rem; }
-
-    .full-width { grid-column: 1 / -1; }
-
-    footer {
-      background: var(--pastel-purple);
-      text-align: center;
-      padding: 1rem;
-      margin-top: 2rem;
-    }
-
-    footer a { color: var(--primary); text-decoration: none; }
-  </style>
+@media(max-width:860px){.heroGrid{grid-template-columns:minmax(0,1fr)}.case{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.panel{--lab:0px}.row{grid-template-columns:minmax(0,1fr);gap:4px}.axis{margin-left:0}.strip nav{display:none}}
+</style>
 </head>
-
 <body>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <h1>Gowtham Sudharsan</h1>
-      <p>Data Analyst — Business Consulting &amp; Business Intelligence</p>
-      <p class="tagline">Nearly 3 Years Experience | MSc Data Analytics (NCI) | SQL · Python · Tableau · Power BI · ETL</p>
-      <p class="contact-line">
-        <span><i class="fas fa-location-dot"></i> Dublin, Ireland</span>
-        <span><i class="fas fa-phone"></i> +353-894748911</span>
-        <span><i class="fas fa-envelope"></i> gowthamreddy710@gmail.com</span>
-      </p>
+<header class="strip"><div class="wrap">
+  <b>Gowtham Sudharsan</b>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+  </nav>
+</div></header>
 
-      <div class="badge">Stamp 1G (Work Visa) — Valid until December 2027</div>
-
-      <div class="social-links">
-        <a href="https://www.linkedin.com/in/gowtham-sudharsan/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-        <a href="mailto:gowthamreddy710@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
-        <a href="https://github.com/gowthamsudharsan" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
+<main>
+<section class="band hero"><div class="wrap">
+  <h1>Gowtham Sudharsan</h1>
+  <p class="role"><span>Data Analyst</span> · SQL, Python, Tableau, Power BI · Dublin, Ireland</p>
+  <div class="heroGrid">
+    <div>
+      <p>I turn messy operational data into reporting that teams actually use. Right now I run the tracking and evaluation for a member-enrolment programme at Vhi Healthcare: weekly Tableau dashboards, a Python scorecard, and the process that keeps three teams reporting on time.</p>
+      <p>Before that I spent two years in business consulting analytics at HSBC in Bengaluru, where I led a team of four analysts. MSc in Data Analytics from the National College of Ireland.</p>
+      <div class="facts">
+        <div><b>3</b><small>sectors: banking, healthcare, retail</small></div>
+        <div><b>4</b><small>analysts led at HSBC</small></div>
+        <div><b>2024</b><small>HSBC best performer</small></div>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="#projects">See projects</a>
+        <a class="btn ghost" href="https://github.com/gowthamsudharsan">GitHub</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/gowtham-sudharsan">LinkedIn</a>
       </div>
     </div>
-  </section>
 
-  <main class="container">
-    <div class="card-grid">
+    <figure class="panel" aria-labelledby="tlTitle" style="margin:0">
+      <div class="panelHead"><h3 id="tlTitle">Career timeline</h3><small>Oct 2022 to now</small></div>
+      <div class="axis" id="axis"></div>
+      <div class="rows" id="rows"></div>
+    </figure>
+  </div>
+</div></section>
 
-      <!-- ABOUT -->
-      <div class="card">
-        <h2>About</h2>
-        <p>
-          Data Analyst with nearly 3 years of experience delivering analytics, reporting, business intelligence and
-          enterprise data solutions across banking and healthcare. Skilled in translating business requirements into
-          technical solutions, optimizing SQL queries, automating analytical workflows, and delivering actionable
-          insights that support operational efficiency and business decision-making.
-        </p>
-      </div>
+<section class="band zone" id="work"><div class="wrap">
+  <h2>Work that shipped</h2>
+  <p class="lede">Three roles, three very different datasets. Company data stays confidential, so these describe the problem, what I built and what changed.</p>
 
-      <!-- SKILLS -->
-      <div class="card">
-        <h2>Core Skills</h2>
-        <p><strong>Programming:</strong> SQL (Advanced), Python, R</p>
-        <p><strong>Analytics:</strong> Alteryx, EDA, Statistical Analysis, Business Intelligence, Ad-hoc Analysis</p>
-        <p><strong>Reporting:</strong> Tableau, Power BI, Qlik Sense, Advanced Excel (Pivot Tables, Power Query, Macros), KPI Reporting, Executive Scorecards</p>
-        <p><strong>Data Engineering:</strong> ETL, Data Modelling, Data Warehousing, Data Migration, Data Cleansing, Data Validation, Query Optimisation</p>
-        <p><strong>Technologies:</strong> Azure, MongoDB, Databricks (Familiar), Apache Spark, PySpark, Hadoop, REST APIs, Postman</p>
-        <p><strong>Professional:</strong> Requirements Gathering, Stakeholder Management, UAT, Agile Scrum, Jira, ServiceNow, Process Improvement</p>
-      </div>
+  <article class="case">
+    <div class="who"><b>Vhi Healthcare</b><small>Data Analyst, Strategic Healthcare Efficiencies · Dublin · Jun 2026 to now</small></div>
+    <ul>
+      <li><strong>Owned end-to-end tracking</strong> for a phone-based member-enrolment programme, following each member from first outbound call through referral to clinical onboarding.</li>
+      <li><strong>Weekly Tableau dashboards</strong> designed around each operational team's questions, refined through several rounds of user feedback.</li>
+      <li><strong>Fixed inconsistent reporting</strong> caused by holidays and late submissions: agreed one reporting day per team, a live shared tracker and new SLAs, then documented the process so anyone can cover it.</li>
+      <li><strong>Built a Python scorecard</strong> that generates executive, analyst and programme views automatically. The voice-of-customer team asked to adopt it in place of manual entry.</li>
+      <li>Quarterly stage-gate evaluation using claims outcomes such as admissions and procedures. Internship extended from 3 to 6 months on performance.</li>
+    </ul>
+  </article>
 
-      <!-- EXPERIENCE -->
-      <div class="card full-width">
-        <h2>Professional Experience</h2>
+  <article class="case">
+    <div class="who"><b>HSBC</b><small>Data Analyst, Business Consulting · Bengaluru · Oct 2022 to Jul 2024</small></div>
+    <ul>
+      <li><strong>Led a team of four analysts</strong> delivering reporting and analysis for business stakeholders.</li>
+      <li>Worked on customer profiling data and proposed a data lake migration to simplify access.</li>
+      <li><strong>Named best performer for 2024.</strong> Helped organise the HSBC Data Summit 2024.</li>
+      <li>Lead organiser for diversity and inclusion events, including running business meetings.</li>
+    </ul>
+  </article>
 
-        <div class="project-card">
-          <h3>Data Analyst Intern — Vhi Healthcare</h3>
-          <p class="meta">Jun 2026 – Present | Dublin, Ireland</p>
-          <ul>
-            <li>Develop SQL queries to build, transform, maintain, and optimize healthcare datasets supporting enterprise reporting and business intelligence</li>
-            <li>Perform EDA, ETL processes, and advanced analytics using Python to improve data quality and reporting accuracy</li>
-            <li>Design Tableau dashboards, KPI scorecards, and executive reports to monitor healthcare operations and claims performance</li>
-            <li>Collaborate with business stakeholders to gather reporting requirements and present analytical insights</li>
-            <li>Analyze claims data to identify trends, inefficiencies, and cost-saving opportunities</li>
-            <li>Support data governance, reporting enhancements, and continuous process improvement</li>
-          </ul>
-        </div>
+  <article class="case">
+    <div class="who"><b>SuperValu Killester</b><small>Sales Assistant to Trainee Manager · Dublin · Jul 2025 to Jun 2026</small></div>
+    <ul>
+      <li>Promoted to Trainee Manager within six months on performance; awarded Best Employee.</li>
+      <li>Hands-on view of how retail runs: stock, rosters, promotions and the numbers behind a store.</li>
+    </ul>
+  </article>
+</div></section>
 
-        <div class="project-card">
-          <h3>Data Analyst — HSBC</h3>
-          <p class="meta">Oct 2022 – Jul 2024 | Bengaluru, India</p>
-          <ul>
-            <li>Gathered and translated business requirements into scalable reporting and analytical solutions across global stakeholders</li>
-            <li>Optimized complex SQL queries and automated Python workflows, improving reporting performance and operational efficiency</li>
-            <li>Supported migration of legacy SAS workflows to modern SQL and Python solutions</li>
-            <li>Designed ETL pipelines processing 5.8M+ customer records while maintaining data quality and reconciliation</li>
-            <li>Built Power BI and Qlik Sense dashboards delivering KPI reporting and executive scorecards</li>
-            <li>Performed UAT, functional testing, documentation, and production support for enterprise reporting applications</li>
-            <li>Worked within Agile Scrum teams using Jira, collaborating with cross-functional technology teams</li>
-            <li>Led a team of four analysts and received the HSBC DAO Best Performance Award</li>
-          </ul>
-        </div>
-      </div>
+<section class="band" id="projects"><div class="wrap">
+  <h2>Projects</h2>
+  <p class="lede">Public, reproducible versions of the problems I solve at work, built on open or synthetic data. Each will get its own repo with the data, code, a short write-up and a dashboard link.</p>
+  <div class="filters" role="group" aria-label="Filter projects by tool">
+    <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="sql">SQL</button><button aria-pressed="false" data-f="python">Python</button><button aria-pressed="false" data-f="tableau">Tableau</button><button aria-pressed="false" data-f="powerbi">Power BI</button><button aria-pressed="false" data-f="excel">Excel</button>
+  </div>
+  <div class="grid3" id="projGrid">
+    <article class="card" data-tools="sql python tableau">
+      <div class="thumb"><img src="images/enrolment-funnel-analytics.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Enrolment funnel analytics</h3>
+      <p class="meta">Healthcare outreach · synthetic data</p>
+      <p>Where do members drop out between first call and enrolment? A funnel model by risk batch and week, with conversion rates and the bottleneck called out.</p>
+      <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Tableau Public</span></div>
+    </article>
+    <article class="card" data-tools="python">
+      <div class="thumb"><img src="images/kpi-scorecard-generator.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Automated KPI scorecard</h3>
+      <p class="meta">Reporting automation</p>
+      <p>Drop in a CSV, get an executive one-pager and an analyst detail sheet. Replaces copy-paste reporting with one repeatable script.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">openpyxl</span></div>
+    </article>
+    <article class="card" data-tools="python excel">
+      <div class="thumb"><img src="images/irish-jobs-radar.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Irish jobs radar</h3>
+      <p class="meta">Job market data · Ireland</p>
+      <p>Collects analyst job postings, scores them against a profile and outputs a ranked shortlist, plus trends in which tools Irish employers ask for.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">Web data</span><span class="tag">Excel</span></div>
+    </article>
+    <article class="card" data-tools="python powerbi">
+      <div class="thumb"><img src="images/call-reason-analysis.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Why customers say no</h3>
+      <p class="meta">Text analytics · call reasons</p>
+      <p>Groups free-text "not interested" reasons into themes and tracks them over time, as an NPS-style signal when no survey exists.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">NLP</span><span class="tag">Power BI</span></div>
+    </article>
+    <article class="card" data-tools="sql powerbi">
+      <div class="thumb"><img src="images/grocery-sales-dashboard.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Grocery sales dashboard</h3>
+      <p class="meta">Retail · public dataset</p>
+      <p>Weekly sales, promotion lift and category mix for a grocery chain, built the way a store manager would want to read it.</p>
+      <div class="tags"><span class="tag">SQL</span><span class="tag">Power BI</span><span class="tag">DAX</span></div>
+    </article>
+    <article class="card" data-tools="sql python">
+      <div class="thumb"><img src="images/bank-customer-segmentation.png" alt="Dashboard preview" loading="lazy"></div>
+      <span class="status">In progress</span>
+      <h3>Bank customer segments</h3>
+      <p class="meta">Banking · UCI Bank Marketing data</p>
+      <p>Clusters customers by behaviour and profile, then turns each segment into a plain-English targeting recommendation.</p>
+      <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">scikit-learn</span></div>
+    </article>
+  </div>
+</div></section>
 
-      <!-- PROJECTS -->
-      <div class="card full-width">
-        <h2>Projects</h2>
+<section class="band zone" id="skills"><div class="wrap">
+  <h2>Toolkit</h2>
+  <p class="lede">What I use day to day, and how I like to work.</p>
+  <div class="skills">
+    <div><h3>Query and code</h3><p>SQL (Oracle), Python (pandas, NumPy, matplotlib), Excel (Power Query, pivots, lookups)</p></div>
+    <div><h3>BI and dashboards</h3><p>Tableau, Power BI, Qlik Sense</p></div>
+    <div><h3>Data prep and ETL</h3><p>Alteryx, Tableau Prep, ETL pipelines, Azure Databricks fundamentals</p></div>
+    <div><h3>Ways of working</h3><p>Stakeholder reporting, SLAs across teams, GDPR-aware access, process documentation</p></div>
+  </div>
 
-        <div class="project-card">
-          <h3>PRIMARK US Sales BI Dashboard</h3>
-          <p>Built interactive BI dashboards to forecast sales using historical and external datasets, enabling stakeholder decision-making through KPI tracking and visual analytics.</p>
-          <div class="tag-row">
-            <span class="tag">SQL</span><span class="tag">Power BI</span><span class="tag">Forecasting</span>
-          </div>
-          <a href="https://github.com/gowthamsudharsan/PRIMARK_US_SALES_PREDICTION_USING_BI" target="_blank">View Project →</a>
-        </div>
+  <h2 style="margin-top:48px">Education and certifications</h2>
+  <ul class="certs" style="margin-top:16px">
+    <li>MSc Data Analytics<small>National College of Ireland · 2025</small></li>
+    <li>BE Electronics and Communication<small>Undergraduate degree</small></li>
+    <li>Tableau Prep 1<small>Tableau</small></li>
+    <li>AI for Data Analysis<small>Google</small></li>
+    <li>Fundamentals of Azure Databricks<small>Packt</small></li>
+    <li>Mastering Advanced SQL Queries<small>Coursera</small></li>
+    <li>Alteryx for Financial Services<small>LinkedIn Learning</small></li>
+    <li>Python Functions for Data Science<small>LinkedIn Learning</small></li>
+    <li>AI Foundations: Machine Learning<small>LinkedIn Learning</small></li>
+  </ul>
+</div></section>
 
-        <div class="project-card">
-          <h3>Credit Card Fraud Detection</h3>
-          <p>Developed a scalable big data pipeline and classification model to detect fraudulent transactions.</p>
-          <div class="tag-row">
-            <span class="tag">Python</span><span class="tag">Apache Spark</span><span class="tag">ETL</span><span class="tag">Machine Learning</span>
-          </div>
-        </div>
+<section class="band contact" id="contact"><div class="wrap">
+  <h2>Hiring a data analyst?</h2>
+  <p>I'm open to data analyst, BI and reporting roles in Ireland. The quickest way to reach me is email or LinkedIn.</p>
+  <div class="btns">
+    <a class="btn primary" href="mailto:gowthamreddy710@gmail.com">Email me</a>
+    <a class="btn" href="https://www.linkedin.com/in/gowtham-sudharsan">LinkedIn</a>
+    <a class="btn" href="https://github.com/gowthamsudharsan">GitHub</a>
+  </div>
+  <p class="addr">gowthamreddy710@gmail.com · Dublin, Ireland</p>
+</div></section>
+</main>
 
-        <div class="project-card">
-          <h3>Impact of Weather on Crop Production</h3>
-          <p>Integrated multi-source datasets via API to analyze the relationship between weather patterns and crop yield.</p>
-          <div class="tag-row">
-            <span class="tag">Python</span><span class="tag">MongoDB</span><span class="tag">PostgreSQL</span><span class="tag">Power BI</span>
-          </div>
-        </div>
+<footer><div class="wrap">© <span id="yr">2026</span> Gowtham Sudharsan · <a href="https://github.com/gowthamsudharsan">GitHub</a> · <a href="https://www.linkedin.com/in/gowtham-sudharsan">LinkedIn</a> · Hosted on GitHub Pages</div></footer>
 
-        <div class="project-card">
-          <h3>Intelligent Transport Monitoring</h3>
-          <p>Built a system for transport monitoring and analytics using deep learning models, with dashboard reporting for system optimization.</p>
-          <div class="tag-row">
-            <span class="tag">YOLOv7</span><span class="tag">ResNet50</span><span class="tag">Dashboard Reporting</span>
-          </div>
-        </div>
+<script>
+{
+  // Career timeline: edit dates here. end:null means "to now".
+  const roles = [
+    {name:"HSBC", sub:"Data Analyst, Business Consulting", start:"2022-10", end:"2024-07"},
+    {name:"NCI", sub:"MSc Data Analytics", start:"2024-09", end:"2025-08", alt:true},
+    {name:"SuperValu", sub:"Sales Assistant to Trainee Manager", start:"2025-07", end:"2026-06", alt:true},
+    {name:"Vhi Healthcare", sub:"Data Analyst", start:"2026-06", end:null}
+  ];
+  const m = s => { const [y,mo] = s.split("-").map(Number); return y*12 + (mo-1); };
+  const now = new Date(), nowM = now.getFullYear()*12 + now.getMonth();
+  const t0 = m("2022-07"), t1 = Math.max(nowM + 2, m("2027-01")), span = t1 - t0;
+  const pct = v => ((v - t0) / span * 100).toFixed(2) + "%";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-      </div>
+  const years = [];
+  for (let y = 2023; y*12 < t1; y++) years.push(y);
+  document.getElementById("axis").innerHTML = years.map(y => `<span style="left:${pct(y*12)}">${y}</span>`).join("");
 
-      <!-- EDUCATION -->
-      <div class="card">
-        <h2>Education</h2>
+  document.getElementById("rows").innerHTML = roles.map((r,i) => {
+    const s = m(r.start), e = r.end ? m(r.end) : nowM;
+    return `<div class="row"><div class="lab">${esc(r.name)}<small>${esc(r.sub)}</small></div>
+      <div class="track">
+        <div class="bar${r.alt?" alt":""}${r.end?"":" now"}" style="left:${pct(s)};width:${((e-s)/span*100).toFixed(2)}%;animation-delay:${i*120}ms" title="${esc(r.name)}: ${esc(r.start)} to ${esc(r.end||"now")}"></div>
+      </div></div>`;
+  }).join("");
 
-        <div class="project-card">
-          <h3>MSc Data Analytics (2:1)</h3>
-          <p class="meta">National College of Ireland, Dublin | 2024 – 2025</p>
-        </div>
 
-        <div class="project-card">
-          <h3>BE Electronics &amp; Communications (7.9 CGPA)</h3>
-          <p class="meta">MVJ College of Engineering, Bengaluru | 2018 – 2022</p>
-        </div>
-      </div>
+  // Project filter
+  const grid = document.getElementById("projGrid");
+  document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const f = b.dataset.f;
+    grid.querySelectorAll(".card").forEach(c => c.classList.toggle("hide", f !== "all" && !c.dataset.tools.split(" ").includes(f)));
+  }));
+  // Hide thumbnails whose screenshot isn't uploaded yet (shows a drawn placeholder instead)
+  grid.querySelectorAll(".thumb img").forEach(img => {
+    const drop = () => {
+      const slug = (img.getAttribute("src").match(/images\/(.+)\.png/) || [,"x"])[1];
+      let h = 0; for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const bars = Array.from({length: 7}, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; return 25 + (h % 60); });
+      const rects = bars.map((v, i) => `<rect x="${24 + i * 40}" y="${150 - v * 1.6}" width="26" height="${v * 1.6}" rx="3" fill="var(--cob)" opacity="${i === bars.indexOf(Math.max(...bars)) ? 1 : .35}"/>`).join("");
+      const tmp = document.createElement("div");
+      tmp.innerHTML = `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="16" y1="150" x2="304" y2="150" stroke="var(--line)" stroke-width="2"/>${rects}<text x="304" y="170" text-anchor="end" font-size="11" fill="var(--mute)" font-family="Inter,sans-serif">Screenshot coming soon</text></svg>`;
+      img.replaceWith(tmp.firstChild);
+    };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener("error", drop);
+  });
 
-      <!-- CERTIFICATIONS -->
-      <div class="card">
-        <h2>Certifications</h2>
-        <ul>
-          <li>Artificial Intelligence Foundations: Machine Learning</li>
-          <li>Python Programming</li>
-          <li>Alteryx Designer Core</li>
-          <li>HSBC DAO Best Performance Award</li>
-        </ul>
-      </div>
-
-    </div>
-  </main>
-
-  <footer>
-    <p>© 2026 Gowtham Sudharsan | <a href="mailto:gowthamreddy710@gmail.com">gowthamreddy710@gmail.com</a></p>
-  </footer>
-
+  document.getElementById("yr").textContent = now.getFullYear();
+}
+</script>
 </body>
 </html>
