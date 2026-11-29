@@ -69,7 +69,8 @@
   .term{background:#0d1117;color:#d6deeb;border-radius:12px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.5);border:1px solid #1f2937}
   .term-bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#161b22}
   .term-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
-  .term-bar span{flex:1;text-align:center;font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin-right:45px}
+  .term-bar span{flex:1;text-align:center;font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e}
+  .term-replay{font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e;background:none;border:1px solid #30363d;border-radius:6px;padding:2px 8px;cursor:pointer}.term-replay:hover{color:#d6deeb;border-color:#8b949e}.term-replay[hidden]{display:inline-block;visibility:hidden}
   .term-b{margin:0;padding:16px 18px;min-height:330px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
   .term-b .p{color:#7ee787}.term-b .k{color:#79c0ff}.term-b .c{color:#8b949e}.term-b .s{color:#ffa657}
   .term-b .h{color:#8b949e}.term-b .d{color:#3d4654}
@@ -145,26 +146,33 @@
       : t === "l" ? line.split(", ").map((x, i) => `<span class="t${i % 4 + 1}">${esc(x)}</span>`).join('<span class="d">, </span>')
       : esc(line);
     const pre = con.querySelector(".term-b");
-    pre.innerHTML = '<span class="cur"></span>';
+    const replay = document.createElement("button");
+    replay.type = "button"; replay.className = "term-replay"; replay.textContent = "Replay"; replay.hidden = true;
+    con.querySelector(".term-bar").appendChild(replay);
+    pre.innerHTML = '<span class="p">&gt;</span> <span class="cur"></span>';
+    let timer = 0, running = false;
     const run = () => {
-      if (reduce) { pre.innerHTML = script.map(fmt).join("\n"); return; }
+      clearTimeout(timer); running = true; replay.hidden = true;
       const done = [];
       let li = 0, ci = 0;
       const tick = () => {
-        if (li >= script.length) { pre.innerHTML = done.join("\n") + '\n<span class="cur"></span>'; return; }
+        if (li >= script.length) { pre.innerHTML = done.join("\n") + '\n<span class="p">&gt;</span> <span class="cur"></span>'; running = false; replay.hidden = false; return; }
         const [t, line] = script[li];
-        if (t === "q" && ci < line.length) {
-          ci += 2;
-          pre.innerHTML = [...done, `<span class="p">&gt;</span> ${esc(line.slice(0, ci))}<span class="cur"></span>`].join("\n");
-          return setTimeout(tick, 26);
+        const isQ = t === "q";
+        if (ci < line.length) {
+          ci = Math.min(line.length, ci + (isQ ? 1 : 3));
+          const partial = isQ ? `<span class="p">&gt;</span> ${esc(line.slice(0, ci))}` : esc(line.slice(0, ci));
+          pre.innerHTML = [...done, partial + '<span class="cur"></span>'].join("\n");
+          return (timer = setTimeout(tick, isQ ? 38 + Math.random() * 40 : 9));
         }
         done.push(fmt(script[li])); li++; ci = 0;
-        pre.innerHTML = done.join("\n") + (li < script.length && script[li][0] !== "q" ? "" : '\n<span class="cur"></span>');
-        setTimeout(tick, t === "q" ? 380 : script[li] && script[li][0] === "q" ? 700 : 140);
+        pre.innerHTML = done.join("\n") + '<span class="cur"></span>';
+        timer = setTimeout(tick, isQ ? 450 : script[li] && script[li][0] === "q" ? 800 : 90);
       };
       tick();
     };
-    const termObs = new IntersectionObserver(([en]) => { if (en.isIntersecting) { termObs.disconnect(); setTimeout(run, 300); } }, { threshold: 0.35 });
+    replay.addEventListener("click", run);
+    const termObs = new IntersectionObserver(([en]) => { if (en.isIntersecting && !running) { termObs.disconnect(); timer = setTimeout(run, 250); } }, { rootMargin: "0px 0px -30% 0px", threshold: 0.15 });
     termObs.observe(pre);
   }
 
