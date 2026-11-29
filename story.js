@@ -33,12 +33,12 @@
   .g-buddy.left svg{transform:scaleX(-1)}
   .g-buddy .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:60px 150px}
   .g-buddy .legL{transform-origin:50px 150px}.g-buddy .legR{transform-origin:70px 150px}
-  .g-buddy.walking .legL{animation:step .48s ease-in-out infinite alternate}
-  .g-buddy.walking .legR{animation:step .48s ease-in-out infinite alternate-reverse}
+  .g-buddy.walking .legL{animation:step .26s ease-in-out infinite alternate}
+  .g-buddy.walking .legR{animation:step .26s ease-in-out infinite alternate-reverse}
   @keyframes step{from{transform:rotate(20deg)}to{transform:rotate(-20deg)}}
-  .g-buddy.walking .bob{animation:walkBob .24s ease-in-out infinite alternate}
+  .g-buddy.walking .bob{animation:walkBob .13s ease-in-out infinite alternate}
   @keyframes walkBob{to{transform:translateY(-3px)}}
-  .g-buddy.walking .arm{animation:swing .48s ease-in-out infinite alternate}
+  .g-buddy.walking .arm{animation:swing .26s ease-in-out infinite alternate}
   @keyframes swing{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
   @keyframes bob{50%{transform:translateY(-4px)}}
   .g-buddy .arm{transform-origin:86px 112px}
@@ -255,14 +255,14 @@
   const q = s => document.querySelector(s);
   const stops = [
     { el: q(".hero"),        at: 0.86, text: "Hi, I'm Gowtham, a data analyst in Dublin. Walk with me and I'll tell you my story. Tap Next, or just scroll." },
-    { el: q("#standout"),    at: 0.06, text: "Why hire me? Real results: cleaner data at HSBC, hours of manual work automated at Vhi, and tools other teams ask to adopt." },
+    { el: q("#standout"),    at: 0.06, text: "Why me? I raised data accuracy from 83% to 96% across 5.8M records, cut a 3-hour job to 2 minutes, and build AI agents. Other teams adopt my tools." },
     { el: q("#about"),       at: 0.88, text: "I think in SQL, so here's my career as three queries. Watch them run." },
     { el: cases[0],          at: 0.08, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
     { el: cases[1],          at: 0.86, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
     { el: cases[2],          at: 0.08, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
     { el: q("#projects"),    at: 0.86, text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
     { el: q("#skills"),      at: 0.08, text: "My daily kit: SQL, Python, Tableau and Power BI, plus Copilot agents that automate the routine work. Certified in Tableau Desktop II and Prep I." },
-    { el: q("#contact"),     at: 0.62, text: "That's my story so far. If you need an analyst who turns data into decisions, let's talk." }
+    { el: q("#contact"),     at: 0.62, text: "That's my story so far. Questions? Tap the chat button and my assistant will answer, or help you get in touch." }
   ].filter(s => s.el);
   if (!stops.length) return;
 
@@ -316,7 +316,8 @@
   let current = -1, timer = null, autoHide = null, walkTimer = null, token = 0, x = null;
 
   // ---- walking ----
-  const spotFor = i => Math.round(stops[i].at * Math.max(0, vw() - bw()));
+  // Keep clear of the chat button in the bottom-right corner.
+  const spotFor = i => Math.min(Math.round(stops[i].at * Math.max(0, vw() - bw())), Math.max(0, vw() - bw() - 88));
   const faceCentre = () => buddy.classList.toggle("left", x + bw() / 2 > vw() / 2);
   const placeBubble = () => {
     const right = x + bw() / 2 < vw() / 2;            // guide on the left half: bubble opens to the right
@@ -331,7 +332,7 @@
     if (x === null) { jumpTo(tx); faceCentre(); arrived(); return; }
     const dist = Math.abs(tx - x);
     if (dist < 6) { buddy.classList.remove("walking"); faceCentre(); arrived(); return; }
-    const secs = Math.min(4, Math.max(0.7, dist / 190));   // ~190px per second
+    const secs = Math.min(1.1, Math.max(0.35, dist / 900));   // brisk: keeps up with fast scrolling
     buddy.classList.toggle("left", tx < x);                // face the way we walk
     buddy.classList.add("walking");
     walker.style.transition = `transform ${secs}s linear`;
@@ -339,6 +340,8 @@
     x = tx;
     walkTimer = setTimeout(() => { buddy.classList.remove("walking"); faceCentre(); arrived(); }, secs * 1000);
   };
+
+  document.addEventListener("chat:open", () => { clearInterval(timer); buddy.classList.remove("talk"); bubble.classList.add("hidden"); });
 
   // ---- talking ----
   const scheduleAutoHide = () => { clearTimeout(autoHide); autoHide = setTimeout(() => bubble.classList.add("hidden"), 7000); };
@@ -361,10 +364,10 @@
     para.textContent = "";
     buddy.classList.add("talk");
     timer = setInterval(() => {
-      n += 2;
+      n += 4;
       para.textContent = text.slice(0, n);
       if (n >= text.length) { clearInterval(timer); buddy.classList.remove("talk"); bubble.classList.add("done"); scheduleAutoHide(); }
-    }, 28);
+    }, 14);
   };
 
   const say = i => {
@@ -374,7 +377,7 @@
     clearInterval(timer); clearTimeout(autoHide);
     buddy.classList.remove("talk", "waving");
     bubble.classList.add("hidden");
-    walkTo(spotFor(i), () => { if (my === token && !hidden) speak(i); });
+    walkTo(spotFor(i), () => { if (my === token && !hidden && !document.body.classList.contains("chat-open")) speak(i); });
   };
 
   const setHidden = h => {
@@ -409,7 +412,7 @@
     return best;
   };
   let settle = null;
-  window.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => say(pick()), 180); }, { passive: true });
+  window.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => say(pick()), 90); }, { passive: true });
   window.addEventListener("resize", () => {
     if (current < 0) return;
     clearTimeout(walkTimer); buddy.classList.remove("walking");
