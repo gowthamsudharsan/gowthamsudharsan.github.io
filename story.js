@@ -65,13 +65,16 @@
   .mq-r span{margin-right:14px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--zone);font-weight:500;white-space:nowrap}
   .mq:hover .mq-r{animation-play-state:paused}
   @keyframes mq{to{transform:translateX(-50%)}}
+  .con-scroll{min-height:260vh;padding-block:0}
+  .con-scroll .con-grid{position:sticky;top:max(80px,calc(50vh - 220px));padding-block:clamp(24px,4vw,48px)}
+  .con-hint{font-weight:600;color:var(--cob);transition:opacity .3s}
   .con-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
   .term{background:#0d1117;color:#d6deeb;border-radius:12px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.5);border:1px solid #1f2937}
   .term-bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#161b22}
   .term-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
   .term-bar span{flex:1;text-align:center;font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e}
-  .term-replay{font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e;background:none;border:1px solid #30363d;border-radius:6px;padding:2px 8px;cursor:pointer}.term-replay:hover{color:#d6deeb;border-color:#8b949e}.term-replay[hidden]{display:inline-block;visibility:hidden}
-  .term-b{margin:0;padding:16px 18px;min-height:330px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+
+  .term-b{margin:0;padding:16px 18px;min-height:340px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
   .term-b .p{color:#7ee787}.term-b .k{color:#79c0ff}.term-b .c{color:#8b949e}.term-b .s{color:#ffa657}
   .term-b .h{color:#8b949e}.term-b .d{color:#3d4654}
   .term-b .v1{color:#ffa657;font-weight:700}.term-b .v2{color:#7ee787;font-weight:600}.term-b .v3{color:#d2a8ff}.term-b .v4{color:#79c0ff;font-weight:600}
@@ -112,7 +115,7 @@
     const con = document.createElement("section");
     con.className = "band"; con.id = "about";
     con.innerHTML = `<div class="wrap con-grid">
-      <div><h2>My story, as a query</h2><p class="lede">I think in SQL, so here is who I am in three queries. Scroll here and watch them run.</p></div>
+      <div><h2>My story, as a query</h2><p class="lede">I think in SQL, so here is who I am in three queries. Scroll down and watch them type out.</p></div>
       <div class="term" aria-label="SQL console showing a summary of Gowtham's career"><div class="term-bar"><i></i><i></i><i></i><span>gowtham.sql</span></div><pre class="term-b"></pre></div>
     </div>`;
     mq.after(con);
@@ -146,34 +149,34 @@
       : t === "l" ? line.split(", ").map((x, i) => `<span class="t${i % 4 + 1}">${esc(x)}</span>`).join('<span class="d">, </span>')
       : esc(line);
     const pre = con.querySelector(".term-b");
-    const replay = document.createElement("button");
-    replay.type = "button"; replay.className = "term-replay"; replay.textContent = "Replay"; replay.hidden = true;
-    con.querySelector(".term-bar").appendChild(replay);
-    pre.innerHTML = '<span class="p">&gt;</span> <span class="cur"></span>';
-    let timer = 0, running = false;
-    const run = () => {
-      clearTimeout(timer); running = true; replay.hidden = true;
-      const done = [];
-      let li = 0, ci = 0;
-      const tick = () => {
-        if (li >= script.length) { pre.innerHTML = done.join("\n") + '\n<span class="p">&gt;</span> <span class="cur"></span>'; running = false; replay.hidden = false; return; }
-        const [t, line] = script[li];
-        const isQ = t === "q";
-        if (ci < line.length) {
-          ci = Math.min(line.length, ci + (isQ ? 1 : 3));
-          const partial = isQ ? `<span class="p">&gt;</span> ${esc(line.slice(0, ci))}` : esc(line.slice(0, ci));
-          pre.innerHTML = [...done, partial + '<span class="cur"></span>'].join("\n");
-          return (timer = setTimeout(tick, isQ ? 38 + Math.random() * 40 : 9));
-        }
-        done.push(fmt(script[li])); li++; ci = 0;
-        pre.innerHTML = done.join("\n") + '<span class="cur"></span>';
-        timer = setTimeout(tick, isQ ? 450 : script[li] && script[li][0] === "q" ? 800 : 90);
-      };
-      tick();
+    con.classList.add("con-scroll");
+    const hint = document.createElement("p");
+    hint.className = "con-hint"; hint.textContent = "Keep scrolling to run the queries";
+    con.querySelector(".con-grid > div").appendChild(hint);
+    const total = script.reduce((n, [, line]) => n + line.length, 0);
+    let shown = -1, raf = 0;
+    const render = () => {
+      raf = 0;
+      const r = con.getBoundingClientRect(), vh = innerHeight;
+      // progress runs from the console reaching the screen to the end of the tall section
+      const start = vh * 0.55, span = Math.max(1, r.height - vh * 0.75);
+      const p = Math.max(0, Math.min(1, (start - r.top) / span));
+      const n = Math.round(p * total);
+      if (n === shown) return; shown = n;
+      const out = []; let left = n;
+      for (const row of script) {
+        const [t, line] = row;
+        if (left >= line.length) { out.push(fmt(row)); left -= line.length; continue; }
+        if (left > 0 || t === "q") { const part = esc(line.slice(0, left)); out.push((t === "q" ? '<span class="p">&gt;</span> ' : "") + part + '<span class="cur"></span>'); }
+        left = -1; break;
+      }
+      if (left >= 0) out.push('<span class="p">&gt;</span> <span class="cur"></span>');
+      pre.innerHTML = out.join("\n");
+      hint.style.opacity = p >= 1 ? 0 : 1;
     };
-    replay.addEventListener("click", run);
-    const termObs = new IntersectionObserver(([en]) => { if (en.isIntersecting && !running) { termObs.disconnect(); timer = setTimeout(run, 250); } }, { rootMargin: "0px 0px -30% 0px", threshold: 0.15 });
-    termObs.observe(pre);
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(render); }, { passive: true });
+    addEventListener("resize", render);
+    render();
   }
 
   /* ---------- word-by-word heading fill + scroll progress + timeline ---------- */
@@ -264,7 +267,7 @@
   const stops = [
     { el: q(".hero"),        at: 0.86, text: "Hi, I'm Gowtham, a data analyst in Dublin. Walk with me and I'll tell you my story. Tap Next, or just scroll." },
     { el: q("#standout"),    at: 0.06, text: "Why me? I raised data accuracy from 83% to 96% across 5.8M records, cut a 3-hour job to 2 minutes, and build AI agents. Other teams adopt my tools." },
-    { el: q("#about"),       at: 0.88, text: "I think in SQL, so here's my career as three queries. Watch them run." },
+    { el: q("#about"),       at: 0.88, text: "I think in SQL, so here's my career as three queries. Keep scrolling and watch them type." },
     { el: cases[0],          at: 0.08, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
     { el: cases[1],          at: 0.86, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
     { el: cases[2],          at: 0.08, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
