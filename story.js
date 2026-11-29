@@ -174,7 +174,7 @@
       pre.innerHTML = out.join("\n");
       hint.style.opacity = p >= 1 ? 0 : 1;
     };
-    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(render); }, { passive: true });
+    addEventListener("scroll", render, { passive: true });
     addEventListener("resize", render);
     render();
   }
