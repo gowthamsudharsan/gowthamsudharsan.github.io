@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, encouraging game for a working analyst; plain words, never childish
+   IDEA: an adventure world map — each SQL concept is a stop on the trail through 8 lands
+   PICTURE: illustrated landscape map (village, forest, mines, bridges, caves, peaks, citadel, observatory) with level nodes, plus a glasses-wearing owl guide
+   COLOUR and TYPE: sky #4fb3e8 field, white panels, ink #10223a, orange #ff7a1a for XP/progress; night #0b1726. Fredoka titles, Nunito body, JetBrains Mono code
+   LAYOUT: top HUD bar; map band full width; world cards; chapter = lesson card + quest console side by side, stacked under 1100px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f9fd,#0b1726);--band:light-dark(#4fb3e8,#0f2a47);--ink:light-dark(#10223a,#e6eef8);--mut:light-dark(#51667d,#9db1c7);
+--card:light-dark(#ffffff,#13253d);--line:light-dark(#d6e4ef,#24405f);--acc:#ff7a1a;--acc2:light-dark(#e2620a,#ff9a4d);
+--ok:light-dark(#178a4a,#4ade80);--okbg:light-dark(#e3f6ea,#123826);--bad:light-dark(#c8352a,#ff8a7e);--badbg:light-dark(#fdeceb,#3a1b1d);
+--code:#0e1b2e;--codeln:#1c2d47;
+--sky1:light-dark(#6cc0ef,#071427);--sky2:light-dark(#d7f0ff,#1b3a5c);--g1:light-dark(#8fcf74,#2a5a3f);--g2:light-dark(#69b45d,#1f4631);--g3:light-dark(#4f9a4a,#173826);--trail:light-dark(#fff4d6,#cdb98a);--far:light-dark(#a9d6ee,#22405f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:light-dark(#eaf3fa,#1b3150);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px Fredoka,sans-serif;color:var(--ink);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.rank{display:flex;align-items:center;gap:10px;margin-inline-start:auto;flex-wrap:wrap}
+.rk{font-weight:800;font-size:14px}.rk small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.xpbar{width:150px;height:12px;border-radius:9px;background:light-dark(#e3edf5,#203653);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb067,var(--acc));border-radius:9px;transition:width .6s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:light-dark(#fff1e5,#3a2614);color:var(--acc2);font-weight:800;font-size:14px;white-space:nowrap}
+.nav{display:flex;gap:6px}
+.btn{min-height:44px;padding:9px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--band)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 0 #c45608}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #c45608}
+.btn.on{border-color:var(--band);background:light-dark(#e6f4fd,#16365a)}
+/* MAP */
+.mapband{background:var(--band);padding:22px max(4vw,14px) 26px}
+.maptop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;max-width:1400px;margin:0 auto 14px;color:#fff}
+.maptop h1{font-size:clamp(30px,4vw,46px)}.maptop p{margin:4px 0 0;font-size:17px;opacity:.95;max-width:62ch}
+.owl{width:84px;height:84px;flex:none}
+.mapwrap{max-width:1400px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(5,30,60,.35);border:4px solid rgba(255,255,255,.6)}
+.mapwrap .scroll{display:block}
+#map{display:block;width:100%;min-width:900px;height:auto}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible circle.ring{stroke:var(--acc);stroke-width:6}
+.node .ring{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.node:hover .ring{transform:scale(1.12)}
+.skystar{fill:light-dark(rgba(255,255,255,0),#fff)}.sun{fill:light-dark(#ffd75e,#f1efe0)}.river{fill:light-dark(#5fb8ea,#2b6c9e)}.cl{fill:light-dark(#fff,#2a4466)}.cl2{fill:light-dark(#e3f1fb,#22395a)}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.35);opacity:.15}}
+.maplegend{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;max-width:1400px;margin:14px auto 0;color:#fff;font-weight:700;font-size:14px}
+.maplegend .btn{min-height:40px;font-size:14px}
+/* WORLDS */
+.wrap{max-width:1400px;margin:0 auto;padding:28px max(4vw,14px) 60px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.world{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+.world h3{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.world h3 b{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:16px;flex:none}
+.chl{list-style:none;margin:0;padding:0}
+.chl button{width:100%;display:flex;align-items:center;gap:10px;text-align:start;background:none;border:0;padding:8px 6px;border-radius:10px;color:var(--ink);min-height:44px}
+.chl button:hover{background:light-dark(#f0f7fc,#1a3150)}
+.chl button[disabled]{opacity:.45;cursor:not-allowed}
+.chl .n{font:600 14px Fredoka;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:light-dark(#e8f1f8,#21395a);flex:none}
+.chl .t{flex:1;font-weight:700;font-size:15px}
+.stars{color:#f5b301;font-size:15px;letter-spacing:1px;white-space:nowrap}.stars .e{color:light-dark(#cfdbe5,#34506f)}
+.secthead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.secthead h2{font-size:32px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--mut)}.stat b{color:var(--ink);font:600 20px Fredoka;margin-inline-end:4px}
+/* CHAPTER */
+.chhead{background:var(--band);color:#fff;padding:20px max(4vw,14px)}
+.chhead .in{max-width:1500px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.chhead h1{font-size:clamp(28px,3.4vw,40px)}
+.crumb{font-weight:800;font-size:14px;opacity:.9}
+.chhead .grow{flex:1;min-width:220px}
+.chhead .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:#fff}
+.chgrid{max-width:1500px;margin:0 auto;padding:22px max(4vw,14px) 60px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media(max-width:1100px){.chgrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.2vw,26px)}
+.lesson h2{font-size:24px;margin-bottom:8px}
+.lesson p,.lesson li{max-width:68ch}
+.lesson ul,.lesson ol{padding-inline-start:20px}
+.lesson pre,.lesson .ex pre{font:14px/1.6 'JetBrains Mono',monospace;background:var(--code);color:#dbe7f5;padding:14px 16px;border-radius:12px;overflow-x:auto;margin:12px 0}
+.ex{margin-top:18px}.ex h3{font-size:18px;margin-bottom:6px}
+.tipbox{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border-radius:14px;background:light-dark(#fff4e9,#2c2116);border:1px solid light-dark(#ffd9b8,#5a3a1d)}
+.tipbox svg{width:56px;height:56px;flex:none}.tipbox p{margin:0;font-weight:600}
+.quest{position:sticky;top:76px}
+@media(max-width:1100px){.quest{position:static}}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:6px}
+.tab small{font-weight:700;color:var(--mut);font-size:13px}
+.tab.cur{border-color:var(--acc);background:light-dark(#fff4ea,#33230f)}
+.tab.done small{color:var(--ok)}
+.q{font-size:17px;margin:0 0 12px;font-weight:600}
+.lvl{display:inline-block;font:600 13px Fredoka;padding:3px 10px;border-radius:99px;margin-inline-end:8px;color:#fff;vertical-align:2px}
+.l0{background:#2fa36b}.l1{background:#e09a00}.l2{background:#d9483b}
+/* editor */
+.ed{position:relative;border-radius:14px;background:var(--code);border:2px solid var(--codeln);height:190px;resize:vertical;overflow:hidden}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:15px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;border:0;overflow:auto}
+.ed pre{color:#dbe7f5;pointer-events:none}
+.ed textarea{background:transparent;color:transparent;caret-color:#ffb067;resize:none;outline:none;font-size:15px}
+.ed:focus-within{border-color:var(--acc)}
+.ed textarea::selection{background:rgba(255,176,103,.35);color:transparent}
+.k{color:#ff9e5e;font-weight:600}.f{color:#7cd4ff}.s{color:#b5e48c}.nm{color:#f7c873}.cm{color:#7f93ad;font-style:italic}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bar .sp{flex:1}
+.kbd{font-size:12px;opacity:.85;font-weight:700}
+.verdict{border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-weight:700;display:none;gap:10px;align-items:flex-start}
+.verdict.show{display:flex}.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.info{background:light-dark(#e8f3fb,#16304e);color:var(--ink)}
+.verdict p{margin:0;font-weight:600;color:var(--ink)}
+.res{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:360px}
+.res table{border-collapse:collapse;width:100%;font-size:14px}
+.res th{position:sticky;top:0;background:light-dark(#eef5fa,#1a3150);text-align:start;padding:8px 10px;font-weight:800;white-space:nowrap}
+.res td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13px}
+.res td.num{text-align:end}.res td.nul{color:var(--mut);font-style:italic}
+.meta{font-size:13px;color:var(--mut);font-weight:700;margin:6px 2px}
+.hint{display:none;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:light-dark(#f2f8fd,#152b46);border-inline-start:4px solid var(--band)}
+.hint.show{display:block}.hint pre{white-space:pre-wrap;margin:6px 0 0;font:13px/1.55 'JetBrains Mono',monospace}
+details.schema{margin-top:16px}
+details.schema summary{cursor:pointer;font:600 17px Fredoka;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.tbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.tbl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.tbl b{font-family:'JetBrains Mono',monospace;font-size:14px}.tbl span{color:var(--mut);font-weight:700;float:inline-end}
+.tbl button{background:none;border:0;padding:2px 4px;margin:1px;border-radius:6px;color:var(--ink);font:12px 'JetBrains Mono',monospace;background:light-dark(#eef5fa,#1a3150)}
+.tbl button:hover{background:var(--acc);color:#fff}
+.tbl .tn{font-size:14px;font-weight:600;background:none;padding:0}
+.done-banner{display:none;margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#ffb067,#ff7a1a);color:#fff;align-items:center;gap:14px}
+.done-banner.show{display:flex}.done-banner h3{font-size:22px}.done-banner p{margin:2px 0 0;font-weight:700}
+.done-banner .btn{margin-inline-start:auto;background:#fff;color:#c45608;border-color:#fff}
+/* overlays */
+#loading{position:fixed;inset:0;z-index:99;background:var(--band);display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
+#loading h1{font-size:44px}#loading p{font-weight:700}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;z-index:60;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:14px;font-weight:800;transition:.35s;pointer-events:none;max-width:calc(100vw - 30px);text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(6,20,40,.55);display:none;place-items:center;padding:20px}
+.modal.show{display:grid}.modal .card{max-width:420px;text-align:center}
+.modal h2{font-size:30px;margin:8px 0}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:65;width:100%;height:100%}
+.sandbox{max-width:1300px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.sandbox .ed{height:240px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
+@media(max-width:600px){.maptop{grid-template-columns:auto minmax(0,1fr)}.maptop .stats{grid-column:1/-1}.owl{width:64px;height:64px}.xpbar{width:90px}.hud{gap:8px}.rk small{display:none}.tab{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loading"><div><svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><h1>SQL Quest</h1><p id="loadmsg">Loading the SQL engine…</p></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="owlsym" viewBox="0 0 100 100">
+<ellipse cx="50" cy="94" rx="28" ry="5" fill="rgba(0,0,0,.18)"/>
+<path d="M20 40 Q18 12 34 18 L40 26 Q50 22 60 26 L66 18 Q82 12 80 40 Q86 80 50 90 Q14 80 20 40Z" fill="#c8682a"/>
+<path d="M24 44 Q24 22 38 26 Q50 24 62 26 Q76 22 76 44 Q80 76 50 84 Q20 76 24 44Z" fill="#ef8a3d"/>
+<ellipse cx="50" cy="66" rx="17" ry="16" fill="#ffd7a3"/>
+<path d="M42 60 q4 3 8 0 q4 3 8 0 M40 68 q5 3 10 0 q5 3 10 0" stroke="#e7a865" stroke-width="2" fill="none"/>
+<circle cx="37" cy="42" r="11" fill="#fff"/><circle cx="63" cy="42" r="11" fill="#fff"/>
+<circle cx="38" cy="43" r="5.5" fill="#10223a"/><circle cx="62" cy="43" r="5.5" fill="#10223a"/>
+<circle cx="40" cy="41" r="1.8" fill="#fff"/><circle cx="64" cy="41" r="1.8" fill="#fff"/>
+<circle cx="37" cy="42" r="13" fill="none" stroke="#10223a" stroke-width="3"/><circle cx="63" cy="42" r="13" fill="none" stroke="#10223a" stroke-width="3"/><path d="M48 41 h4" stroke="#10223a" stroke-width="3"/>
+<path d="M46 52 L50 58 L54 52Z" fill="#f6b400"/>
+<path d="M22 56 Q14 70 26 80 M78 56 Q86 70 74 80" stroke="#b55a22" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M40 88 v4 M46 89 v4 M54 89 v4 M60 88 v4" stroke="#f6b400" stroke-width="3" stroke-linecap="round"/>
+</symbol></defs></svg>
+
+<header class="hud">
+ <a class="logo" href="#map" aria-label="SQL Quest home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg>SQL Quest</a>
+ <nav class="nav"><button class="btn" id="navMap">Map</button><button class="btn" id="navSand">Sandbox</button></nav>
+ <div class="rank"><div class="rk" id="rkName">Data Intern<small id="rkNext">100 XP to next rank</small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/87</span></div>
+</header>
+
+<main id="view"></main>
+<footer>SQL Quest · practice dataset "BrightMart" is invented sample data · runs real SQLite in your browser · progress saved on this device</footer>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><svg class="owl" viewBox="0 0 100 100" aria-hidden="true" style="width:96px;height:96px"><use href="#owlsym"/></svg><h2 id="mTitle">Rank up!</h2><p id="mText"></p><button class="btn pri" id="mClose">Keep going</button></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ---------- DATASET: BrightMart, an online + in-store retailer (sample data) ---------- */
+function buildSeedSQL(){
+  let s=20241;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const q=v=>v===null?'NULL':typeof v==='number'?String(v):"'"+String(v).replace(/'/g,"''")+"'";
+  const pad=n=>String(n).padStart(2,'0');
+  const addDays=(d0,n)=>{const d=new Date(Date.UTC(...d0));d.setUTCDate(d.getUTCDate()+n);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+  const out=[];
+  out.push(`CREATE TABLE customers(customer_id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, email TEXT, city TEXT, country TEXT, signup_date TEXT, segment TEXT);
+CREATE TABLE products(product_id INTEGER PRIMARY KEY, product_name TEXT, category TEXT, unit_price REAL, unit_cost REAL);
+CREATE TABLE orders(order_id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(customer_id), order_date TEXT, status TEXT, channel TEXT);
+CREATE TABLE order_items(item_id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(order_id), product_id INTEGER REFERENCES products(product_id), quantity INTEGER, discount REAL);
+CREATE TABLE employees(employee_id INTEGER PRIMARY KEY, full_name TEXT, department TEXT, job_title TEXT, manager_id INTEGER, salary INTEGER, hire_date TEXT);
+CREATE TABLE monthly_targets(month TEXT PRIMARY KEY, revenue_target REAL);
+CREATE TABLE web_events(event_id INTEGER PRIMARY KEY, customer_id INTEGER, event_type TEXT, event_date TEXT);
+CREATE TABLE raw_leads(lead_id INTEGER PRIMARY KEY, full_name TEXT, email TEXT, phone TEXT, budget TEXT, source TEXT);`);
+  const first=['Aoife','Liam','Sophie','Conor','Emma','Noah','Chloe','Jack','Grace','Oisin','Mia','Lucas','Hannah','Daniel','Amelie','Mateo','Clara','Finn','Lea','Hugo','Sara','Ryan','Ella','Marco','Niamh','Paul','Ines','Sean','Julia','Ravi'];
+  const last=['Murphy','Kelly','Byrne','Walsh','Martin','Smith','Dubois','Muller','Garcia','Ryan','OBrien','Rossi','Schmidt','Lopez','Moreau','Fischer','Doyle','Novak','Brennan','Petit','Hughes','Weber','Ortiz','Collins','Bernard','Murray','Silva','Keane','Lambert','Nair'];
+  const geo={Ireland:['Dublin','Cork','Galway','Limerick'],UK:['London','Manchester','Belfast'],France:['Paris','Lyon'],Germany:['Berlin','Munich','Hamburg'],Spain:['Madrid','Barcelona']};
+  const countries=['Ireland','Ireland','Ireland','UK','UK','France','Germany','Germany','Spain','Ireland'];
+  const domains=['gmail.com','gmail.com','outlook.com','yahoo.com','company.ie','mail.de'];
+  const segs=['Consumer','Consumer','Corporate','Small Business'];
+  const used=new Set();
+  for(let i=1;i<=30;i++){const c=pick(countries);let d;do{d=Math.floor(r()*540)}while(used.has(d));used.add(d);
+    const city=(i%9===4)?null:pick(geo[c]);
+    out.push(`INSERT INTO customers VALUES(${i},${q(first[i-1])},${q(last[i-1])},${q(first[i-1].toLowerCase()+'.'+last[i-1].toLowerCase()+'@'+pick(domains))},${q(city)},${q(c)},${q(addDays([2023,0,1],d))},${q(pick(segs))});`)}
+  const prods=[['Wireless Earbuds','Electronics',79.99,38],['4K Monitor','Electronics',329,210],['Laptop Stand','Office',45.5,18],['Mechanical Keyboard','Electronics',119,62],['Ergonomic Chair','Office',249,140],['Desk Organiser','Office',24.99,8.5],['Smart Speaker','Electronics',59.99,31],['Yoga Mat','Sports',29.95,9],['Running Shoes','Sports',94.5,47],['Water Bottle','Sports',14.99,4.2],['Coffee Maker','Home',89,46],['Air Purifier','Home',199,118],['Throw Blanket','Home',39.5,14],['Standing Desk','Office',459,300],['Fitness Tracker','Sports',129.99,70]];
+  prods.forEach((p,i)=>out.push(`INSERT INTO products VALUES(${i+1},${q(p[0])},${q(p[1])},${p[2]},${p[3]});`));
+  const buyers=[];for(let i=1;i<=30;i++)if(![7,16,23].includes(i))buyers.push(i);
+  const heavy=[2,5,11,19];
+  let item=1;
+  for(let o=1001;o<=1120;o++){const cust=r()<0.3?pick(heavy):pick(buyers);
+    const st=r();const status=st<0.68?'Delivered':st<0.82?'Shipped':st<0.92?'Cancelled':'Returned';
+    const ch=r();const channel=ch<0.5?'Web':ch<0.8?'App':'Store';
+    const date=addDays([2024,0,1],Math.floor((o-1001)*3.04+r()*3));
+    out.push(`INSERT INTO orders VALUES(${o},${cust},${q(date)},${q(status)},${q(channel)});`);
+    const n=1+Math.floor(r()*3);const got=new Set();
+    for(let k=0;k<n;k++){let p;do{p=1+Math.floor(r()*13)}while(got.has(p));got.add(p);if(p===13&&r()<0.5)p=15;
+      const dr=r();const disc=dr<0.15?null:dr<0.6?0:dr<0.85?0.05:0.1;
+      out.push(`INSERT INTO order_items VALUES(${item++},${o},${p},${1+Math.floor(r()*4)},${q(disc)});`)}}
+  const emps=[[1,'Margaret Doyle','Executive','CEO',null,165000,'2015-03-01'],[2,'Tom Keane','Data','Head of Data',1,98000,'2017-06-12'],[3,'Priya Shah','Sales','Sales Director',1,95000,'2016-09-05'],[4,'Lucas Meyer','Operations','Ops Manager',1,82000,'2018-01-15'],[5,'Ciara Nolan','Data','Senior Analyst',2,76000,'2019-04-01'],[6,'Ben Carter','Data','Data Analyst',2,58000,'2021-08-23'],[7,'Hana Ito','Data','Data Engineer',2,101000,'2020-02-10'],[8,'Diego Ruiz','Sales','Account Executive',3,61000,'2020-11-02'],[9,'Fiona Quinn','Sales','Account Executive',3,97000,'2018-05-14'],[10,'Mark Lee','Operations','Logistics Lead',4,54000,'2022-03-07'],[11,'Eva Novak','Operations','Warehouse Analyst',10,49000,'2023-01-09'],[12,'Rory Walsh','Data','Junior Analyst',5,42000,'2024-02-19']];
+  emps.forEach(e=>out.push(`INSERT INTO employees VALUES(${e.map(q).join(',')});`));
+  const tg=[3000,3200,3400,3400,3600,3800,3600,3400,3800,4000,4600,5200];
+  tg.forEach((t,i)=>out.push(`INSERT INTO monthly_targets VALUES('2024-${pad(i+1)}',${t});`));
+  let ev=1;
+  for(let c=1;c<=30;c++){if(c===23)continue;let day=Math.floor(r()*300);
+    const steps=['visit','add_to_cart','checkout','purchase'];const go=[1,0.72,0.55,0.8];
+    for(let k=0;k<4;k++){if(r()>go[k])break;out.push(`INSERT INTO web_events VALUES(${ev++},${c},'${steps[k]}','${addDays([2024,0,1],day)}');`);day+=Math.floor(r()*3)}}
+  const leads=[[1,'  aoife byrne','Aoife.Byrne@Gmail.com ','087 123 4567','€1,200','LinkedIn'],[2,'TOM HUGHES','tom.hughes@outlook.com','(01) 555-0199','950','Website'],[3,'Sara Silva ','sara.silva@mail.de','+49 30 1234','€2,000','Referral'],[4,'aoife BYRNE','aoife.byrne@gmail.com','0871234567',' 1,200 ','Website'],[5,'Ravi Nair','RAVI.NAIR@company.ie','086-765-4321','€3,500','Event'],[6,'tom hughes','  tom.hughes@outlook.com','01 555 0199','€950','LinkedIn'],[7,'Lea Petit','lea.petit@yahoo.com','06 12 34 56','€700','Website'],[8,' Ravi  Nair','ravi.nair@company.ie','(086) 765 4321','3,500','Referral'],[9,'Ines Ortiz','ines.ortiz@gmail.com','612-000-111','€1,050','Event'],[10,'Hugo Moreau','hugo.moreau@gmail.com','06 99 88 77',null,'Website']];
+  leads.forEach(l=>out.push(`INSERT INTO raw_leads VALUES(${l.map(q).join(',')});`));
+  return out.join('\n');
+}
+
+const REV="oi.quantity * p.unit_price * (1 - COALESCE(oi.discount, 0))";
+/* ---------- WORLDS & CHAPTERS ---------- */
+const WORLDS=[
+ {name:'Basics Village',hue:'#f6c445'},{name:'Function Forest',hue:'#58b368'},{name:'Aggregation Mines',hue:'#c98b4f'},
+ {name:'Join Bridges',hue:'#4aa3df'},{name:'Subquery Caves',hue:'#8a7bd8'},{name:'Window Peaks',hue:'#e86a5c'},
+ {name:"Builder's Citadel",hue:'#7b8b9a'},{name:"Analyst's Observatory",hue:'#2bb3a3'}];
+
+const CHAPTERS=[
+/* ===== WORLD 1 ===== */
+{w:0,t:'SELECT & FROM',k:'Picking columns from a table',
+ l:`<p>A database is a set of <b>tables</b>, like sheets in Excel. Every table has <b>columns</b> (the headers) and <b>rows</b> (the records).</p>
+<p><code>SELECT</code> says <i>which columns</i> you want. <code>FROM</code> says <i>which table</i> they live in. That's it — every query starts here.</p>
+<p>Think of it like ordering at a café: "I'd like the <b>name</b> and the <b>city</b> (SELECT) from the <b>customers</b> menu (FROM)."</p>
+<ul><li><code>*</code> means "all columns" — handy for a first look at a table.</li><li><code>AS</code> renames a column in the output (an <b>alias</b>). Analysts use it to make reports readable.</li><li>End statements with <code>;</code>. Keywords aren't case-sensitive, but writing them in CAPITALS keeps queries easy to read.</li></ul>`,
+ ex:`SELECT first_name, last_name AS surname, country
+FROM customers;`,
+ tip:'On a new dataset, always start with SELECT * FROM table LIMIT 10; to see what the data looks like before analysing it.',
+ c:[{q:'Show the <b>product_name</b> and <b>unit_price</b> of every product.',h:'SELECT column1, column2 FROM table;',s:`SELECT product_name, unit_price FROM products;`},
+    {q:'Show <b>every column</b> of the <b>employees</b> table.',h:'The star * means all columns.',s:`SELECT * FROM employees;`},
+    {q:'For every product show <b>product_name</b> renamed as <b>item</b> and <b>unit_price - unit_cost</b> renamed as <b>profit_per_unit</b>.',h:'You can do maths inside SELECT, then name the result with AS.',s:`SELECT product_name AS item, unit_price - unit_cost AS profit_per_unit FROM products;`}]},
+{w:0,t:'WHERE — filtering rows',k:'Keep only the rows you need',
+ l:`<p>SELECT picks columns. <code>WHERE</code> picks <b>rows</b>. It's the Excel filter button, written as a sentence.</p>
+<p>Comparison operators: <code>=</code> <code>&lt;&gt;</code> (not equal, also <code>!=</code>) <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>. Text goes in <b>single quotes</b>: <code>'Ireland'</code>.</p>
+<p>Combine conditions with <code>AND</code> (both must be true), <code>OR</code> (either is true) and <code>NOT</code>. When you mix AND and OR, use <b>brackets</b> — AND is evaluated first, which surprises a lot of people.</p>`,
+ ex:`SELECT order_id, status, channel
+FROM orders
+WHERE channel = 'Store' AND status <> 'Cancelled';`,
+ tip:'Text matching is exact in most databases: \'ireland\' and \'Ireland\' are different values.',
+ c:[{q:'Show all columns for customers whose <b>country</b> is <b>Ireland</b>.',h:"WHERE country = 'Ireland'",s:`SELECT * FROM customers WHERE country = 'Ireland';`},
+    {q:'Show <b>product_name</b> and <b>unit_price</b> for <b>Electronics</b> products costing <b>more than 100</b>.',h:'Two conditions joined with AND.',s:`SELECT product_name, unit_price FROM products WHERE category = 'Electronics' AND unit_price > 100;`},
+    {q:'Show <b>order_id, status, channel</b> for orders that are either (<b>Delivered</b> through <b>Web</b>) or (through <b>App</b> and <b>not Cancelled</b>).',h:'Wrap each pair in brackets: (A AND B) OR (C AND D).',s:`SELECT order_id, status, channel FROM orders WHERE (status = 'Delivered' AND channel = 'Web') OR (channel = 'App' AND status <> 'Cancelled');`}]},
+{w:0,t:'IN, BETWEEN & LIKE',k:'Shortcuts for smarter filters',
+ l:`<p>Three shortcuts that save you writing long chains of OR:</p>
+<ul><li><code>IN ('A','B','C')</code> — value is one of a list. Same as <code>= 'A' OR = 'B' OR = 'C'</code>.</li>
+<li><code>BETWEEN x AND y</code> — value is in a range, <b>including both ends</b>. Works on numbers and dates.</li>
+<li><code>LIKE</code> — pattern matching on text. <code>%</code> means "any number of characters", <code>_</code> means "exactly one character". <code>'A%'</code> = starts with A, <code>'%.com'</code> = ends with .com, <code>'%data%'</code> = contains data.</li></ul>
+<p>Put <code>NOT</code> in front of any of them: <code>NOT IN</code>, <code>NOT BETWEEN</code>, <code>NOT LIKE</code>.</p>`,
+ ex:`SELECT product_name, unit_price
+FROM products
+WHERE category IN ('Home', 'Sports')
+  AND unit_price BETWEEN 20 AND 100;`,
+ tip:'Dates stored as YYYY-MM-DD text sort correctly, so BETWEEN \'2024-01-01\' AND \'2024-03-31\' works for a quarter.',
+ c:[{q:'Show <b>first_name, last_name, country</b> for customers in <b>France</b> or <b>Germany</b> (use IN).',h:"country IN ('France','Germany')",s:`SELECT first_name, last_name, country FROM customers WHERE country IN ('France','Germany');`},
+    {q:'Show <b>order_id</b> and <b>order_date</b> for orders placed in <b>Q1 2024</b> (1 Jan – 31 Mar).',h:"BETWEEN '2024-01-01' AND '2024-03-31'",s:`SELECT order_id, order_date FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-03-31';`},
+    {q:'Show <b>first_name</b> and <b>email</b> of customers with a <b>gmail.com</b> email who live <b>outside Ireland and the UK</b>.',h:"LIKE '%@gmail.com' AND country NOT IN (...)",s:`SELECT first_name, email FROM customers WHERE email LIKE '%@gmail.com' AND country NOT IN ('Ireland','UK');`}]},
+{w:0,t:'NULL — the missing value',k:'Handling blanks properly',
+ l:`<p><code>NULL</code> means <b>unknown / missing</b>. It isn't zero and it isn't an empty string — it's "we don't know".</p>
+<p>Because it's unknown, <code>city = NULL</code> is never true (is unknown equal to unknown? nobody knows!). Always use <code>IS NULL</code> or <code>IS NOT NULL</code>.</p>
+<p><code>COALESCE(a, b, c)</code> returns the first value that isn't NULL — perfect for filling gaps: <code>COALESCE(city, 'Unknown')</code>.</p>
+<p>Real-life analyst trap: a filter like <code>discount = 0</code> silently <b>drops</b> rows where discount is NULL. Always ask "what happens to the NULLs?"</p>`,
+ ex:`SELECT item_id, discount,
+       COALESCE(discount, 0) AS discount_filled
+FROM order_items
+WHERE discount IS NULL;`,
+ tip:'Any maths with NULL gives NULL: 5 + NULL = NULL. Wrap nullable columns in COALESCE before calculating.',
+ c:[{q:'Show <b>customer_id</b> and <b>first_name</b> of customers with <b>no city</b> recorded.',h:'WHERE city IS NULL',s:`SELECT customer_id, first_name FROM customers WHERE city IS NULL;`},
+    {q:"Show <b>customer_id, first_name</b> and <b>city</b> for all customers, but show <b>'Unknown'</b> where city is missing (keep the column name city).",h:"COALESCE(city, 'Unknown') AS city",s:`SELECT customer_id, first_name, COALESCE(city, 'Unknown') AS city FROM customers;`},
+    {q:'Show <b>item_id, quantity, discount</b> for order items where the discount is <b>missing or zero</b>.',h:'You need two conditions: IS NULL OR = 0.',s:`SELECT item_id, quantity, discount FROM order_items WHERE discount IS NULL OR discount = 0;`}]},
+{w:0,t:'ORDER BY, LIMIT & DISTINCT',k:'Sorting, top-N and removing duplicates',
+ l:`<ul><li><code>ORDER BY col</code> sorts results — <code>ASC</code> (smallest first, the default) or <code>DESC</code> (largest first). Sort by several columns: <code>ORDER BY country, signup_date DESC</code>.</li>
+<li><code>LIMIT n</code> keeps only the first n rows — this is how you build "Top 10" reports. <code>OFFSET k</code> skips the first k rows (useful for paging).</li>
+<li><code>SELECT DISTINCT</code> removes duplicate rows — "which unique values exist in this column?"</li></ul>
+<p>Without ORDER BY, the database can return rows in <b>any</b> order. If order matters, always say so.</p>`,
+ ex:`SELECT DISTINCT country
+FROM customers
+ORDER BY country;`,
+ tip:'SQL Server uses SELECT TOP 5 instead of LIMIT 5; Oracle uses FETCH FIRST 5 ROWS ONLY. Same idea.',
+ c:[{q:'List the <b>distinct categories</b> in the products table.',h:'SELECT DISTINCT category ...',s:`SELECT DISTINCT category FROM products;`},
+    {q:'Show the <b>top 5 most expensive</b> products: <b>product_name, unit_price</b>, highest first.',h:'ORDER BY unit_price DESC LIMIT 5',s:`SELECT product_name, unit_price FROM products ORDER BY unit_price DESC LIMIT 5;`,o:1},
+    {q:'Show <b>first_name</b> and <b>signup_date</b> of the <b>3rd, 4th and 5th</b> most recent signups (newest first).',h:'LIMIT 3 OFFSET 2',s:`SELECT first_name, signup_date FROM customers ORDER BY signup_date DESC LIMIT 3 OFFSET 2;`,o:1}]},
+/* ===== WORLD 2 ===== */
+{w:1,t:'Calculations & text functions',k:'Maths and string tools',
+ l:`<p>You can calculate inside SELECT: <code>+ - * /</code>. Careful: in SQLite and SQL Server, <b>integer ÷ integer = integer</b> (7/2 = 3). Multiply by <code>1.0</code> or <code>100.0</code> to get decimals.</p>
+<p>Handy functions:</p><ul><li><code>ROUND(x, 2)</code>, <code>ABS(x)</code></li><li><code>UPPER()</code>, <code>LOWER()</code>, <code>LENGTH()</code>, <code>TRIM()</code></li><li><code>SUBSTR(text, start, length)</code> — cut a piece out of text (positions start at 1)</li><li><code>INSTR(text, 'x')</code> — position of 'x' inside text</li><li><code>a || b</code> — glue text together (CONCAT in MySQL/SQL Server)</li></ul>`,
+ ex:`SELECT product_name,
+       ROUND((unit_price - unit_cost) * 100.0 / unit_price, 1) AS margin_pct,
+       UPPER(SUBSTR(category, 1, 3)) AS cat_code
+FROM products;`,
+ tip:'Margin % = (price − cost) ÷ price × 100. Markup % uses cost as the divisor instead. Interviewers love that difference.',
+ c:[{q:'Show <b>product_name</b> and <b>margin_pct</b> = (unit_price − unit_cost) × 100 ÷ unit_price, rounded to <b>1 decimal</b>.',h:'ROUND((unit_price - unit_cost) * 100.0 / unit_price, 1)',s:`SELECT product_name, ROUND((unit_price - unit_cost) * 100.0 / unit_price, 1) AS margin_pct FROM products;`},
+    {q:'For customers in <b>Spain</b>, show <b>full_name</b> (first name, a space, last name) and their <b>email in UPPER case</b>.',h:"first_name || ' ' || last_name",s:`SELECT first_name || ' ' || last_name AS full_name, UPPER(email) AS email FROM customers WHERE country = 'Spain';`},
+    {q:'List each <b>distinct email domain</b> (the part after @) used by customers, as a column called <b>domain</b>.',h:"SUBSTR(email, INSTR(email, '@') + 1)",s:`SELECT DISTINCT SUBSTR(email, INSTR(email, '@') + 1) AS domain FROM customers;`}]},
+{w:1,t:'Working with dates',k:'Months, weekdays and date gaps',
+ l:`<p>Dates are an analyst's bread and butter: monthly trends, days to deliver, customer tenure.</p>
+<p>In SQLite (used here) dates are text like <code>'2024-03-15'</code>. Key tools:</p>
+<ul><li><code>strftime('%Y-%m', order_date)</code> → '2024-03' (year-month). <code>%Y</code> year, <code>%m</code> month, <code>%d</code> day, <code>%w</code> weekday (0 = Sunday).</li>
+<li><code>date(order_date, '+7 days')</code>, <code>date('2024-01-31', 'start of month')</code></li>
+<li><code>julianday(b) - julianday(a)</code> → number of days between two dates.</li></ul>
+<p>Other databases, same ideas: <code>DATE_TRUNC('month', d)</code> (Postgres/Snowflake), <code>EXTRACT(MONTH FROM d)</code>, <code>DATEDIFF(day, a, b)</code> (SQL Server), <code>TRUNC(d, 'MM')</code> (Oracle).</p>`,
+ ex:`SELECT order_id, order_date,
+       strftime('%Y-%m', order_date) AS order_month,
+       date(order_date, '+3 days') AS expected_delivery
+FROM orders
+LIMIT 5;`,
+ tip:'Group trends by year-month text (\'2024-03\'), never by month number alone, or March 2024 and March 2025 get merged.',
+ c:[{q:'Show <b>order_id</b> and <b>order_date</b> for orders placed in <b>March 2024</b>, using strftime.',h:"WHERE strftime('%Y-%m', order_date) = '2024-03'",s:`SELECT order_id, order_date FROM orders WHERE strftime('%Y-%m', order_date) = '2024-03';`},
+    {q:"Show <b>first_name, signup_date</b> and <b>days_as_customer</b> = whole days from signup_date to <b>'2024-12-31'</b>.",h:"CAST(julianday('2024-12-31') - julianday(signup_date) AS INTEGER)",s:`SELECT first_name, signup_date, CAST(julianday('2024-12-31') - julianday(signup_date) AS INTEGER) AS days_as_customer FROM customers;`},
+    {q:'Show <b>order_id</b> and <b>order_date</b> for orders placed on a <b>weekend</b> (Saturday or Sunday).',h:"strftime('%w', ...) returns '0' for Sunday and '6' for Saturday.",s:`SELECT order_id, order_date FROM orders WHERE strftime('%w', order_date) IN ('0','6');`}]},
+{w:1,t:'CASE WHEN — if/else in SQL',k:'Creating categories and flags',
+ l:`<p><code>CASE</code> is SQL's IF statement. It checks conditions top to bottom and returns the value for the <b>first</b> one that's true.</p>
+<pre>CASE
+  WHEN condition1 THEN 'A'
+  WHEN condition2 THEN 'B'
+  ELSE 'C'
+END AS new_column</pre>
+<p>Analysts use it constantly: price bands, age groups, "is this order late?" flags, and turning messy codes into readable labels. Order matters — put the most specific rule first.</p>`,
+ ex:`SELECT order_id, status,
+       CASE WHEN status IN ('Cancelled','Returned') THEN 1 ELSE 0 END AS is_lost
+FROM orders;`,
+ tip:'Without ELSE, unmatched rows get NULL. Always add an ELSE so nothing slips through.',
+ c:[{q:"Show <b>product_name, unit_price</b> and <b>price_band</b>: 'Budget' if under 50, 'Mid' if under 200, otherwise 'Premium'.",h:'WHEN unit_price < 50 THEN ... WHEN unit_price < 200 THEN ... ELSE ...',s:`SELECT product_name, unit_price, CASE WHEN unit_price < 50 THEN 'Budget' WHEN unit_price < 200 THEN 'Mid' ELSE 'Premium' END AS price_band FROM products;`},
+    {q:"Show <b>first_name, country</b> and <b>market</b>: 'Domestic' for Ireland, 'UK' for UK, otherwise 'EU'.",h:'CASE WHEN country = ... ',s:`SELECT first_name, country, CASE WHEN country = 'Ireland' THEN 'Domestic' WHEN country = 'UK' THEN 'UK' ELSE 'EU' END AS market FROM customers;`},
+    {q:"Show <b>full_name, salary, band</b> for employees: 'Leadership' for the Executive department (always), then 'Senior' if salary ≥ 80000, 'Mid' if ≥ 55000, else 'Junior'.",h:'The Executive rule must come first so it wins.',s:`SELECT full_name, salary, CASE WHEN department = 'Executive' THEN 'Leadership' WHEN salary >= 80000 THEN 'Senior' WHEN salary >= 55000 THEN 'Mid' ELSE 'Junior' END AS band FROM employees;`}]},
+/* ===== WORLD 3 ===== */
+{w:2,t:'Aggregate functions',k:'COUNT, SUM, AVG, MIN, MAX',
+ l:`<p>Aggregates squash many rows into <b>one number</b> — the heart of every KPI.</p>
+<ul><li><code>COUNT(*)</code> counts rows. <code>COUNT(col)</code> counts rows where col is <b>not NULL</b>. <code>COUNT(DISTINCT col)</code> counts unique values.</li>
+<li><code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code> — all of them <b>ignore NULLs</b>.</li></ul>
+<p>Like the status bar at the bottom of Excel when you highlight a column: sum, count, average.</p>`,
+ ex:`SELECT COUNT(*)           AS orders,
+       MIN(order_date)    AS first_order,
+       MAX(order_date)    AS last_order
+FROM orders;`,
+ tip:'AVG ignores NULLs, so AVG(discount) is the average of recorded discounts only. Use AVG(COALESCE(discount,0)) if NULL means "no discount".',
+ c:[{q:'How many customers are there? Return one column called <b>total_customers</b>.',h:'COUNT(*)',s:`SELECT COUNT(*) AS total_customers FROM customers;`},
+    {q:'From order_items return <b>total_units</b> (sum of quantity) and <b>avg_units</b> (average quantity, rounded to 2 decimals).',h:'SUM(quantity), ROUND(AVG(quantity), 2)',s:`SELECT SUM(quantity) AS total_units, ROUND(AVG(quantity), 2) AS avg_units FROM order_items;`},
+    {q:'In one row from customers return <b>total_rows</b> (all rows), <b>with_city</b> (rows with a city) and <b>countries</b> (number of distinct countries).',h:'COUNT(*), COUNT(city), COUNT(DISTINCT country)',s:`SELECT COUNT(*) AS total_rows, COUNT(city) AS with_city, COUNT(DISTINCT country) AS countries FROM customers;`}]},
+{w:2,t:'GROUP BY',k:'One summary row per group',
+ l:`<p><code>GROUP BY</code> splits rows into buckets and runs the aggregate on each bucket — exactly like a <b>Pivot Table</b>. "Orders per channel", "revenue per month", "customers per country".</p>
+<p>The golden rule: every column in SELECT must either be <b>in the GROUP BY</b> or <b>inside an aggregate</b>.</p>
+<p>Order of a query as you write it: <code>SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT</code>. WHERE filters rows <i>before</i> grouping.</p>`,
+ ex:`SELECT channel, COUNT(*) AS orders
+FROM orders
+WHERE status <> 'Cancelled'
+GROUP BY channel
+ORDER BY orders DESC;`,
+ tip:'Group by every non-aggregated column. MySQL sometimes lets you skip this and returns random values — don\'t rely on it.',
+ c:[{q:'Show each <b>country</b> and its number of customers as <b>customers</b>.',h:'GROUP BY country',s:`SELECT country, COUNT(*) AS customers FROM customers GROUP BY country;`},
+    {q:'Count orders for every combination of <b>channel</b> and <b>status</b>: columns channel, status, orders.',h:'GROUP BY channel, status',s:`SELECT channel, status, COUNT(*) AS orders FROM orders GROUP BY channel, status;`},
+    {q:'Show the number of <b>Delivered</b> orders per month: <b>month</b> (YYYY-MM) and <b>delivered_orders</b>, sorted by month.',h:"strftime('%Y-%m', order_date) AS month ... GROUP BY month ORDER BY month",s:`SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS delivered_orders FROM orders WHERE status = 'Delivered' GROUP BY month ORDER BY month;`,o:1}]},
+{w:2,t:'HAVING',k:'Filtering groups after aggregating',
+ l:`<p><code>WHERE</code> filters <b>rows</b> before grouping. <code>HAVING</code> filters <b>groups</b> after grouping — so it can use aggregates like <code>COUNT(*) &gt; 5</code>.</p>
+<p>Example: "Which customers placed more than 5 orders?" You can't know someone's order count until you've grouped, so it must be HAVING.</p>
+<p>You can use both in one query: WHERE to drop cancelled orders, HAVING to keep only big groups.</p>`,
+ ex:`SELECT category, COUNT(*) AS products
+FROM products
+GROUP BY category
+HAVING COUNT(*) >= 4;`,
+ tip:'If a condition doesn\'t involve an aggregate, put it in WHERE — it\'s faster because fewer rows get grouped.',
+ c:[{q:'Show <b>countries</b> with <b>more than 5</b> customers: country, customers.',h:'GROUP BY country HAVING COUNT(*) > 5',s:`SELECT country, COUNT(*) AS customers FROM customers GROUP BY country HAVING COUNT(*) > 5;`},
+    {q:'Show <b>customer_id</b> and <b>orders</b> for customers who placed <b>at least 8</b> orders (any status).',h:'HAVING COUNT(*) >= 8',s:`SELECT customer_id, COUNT(*) AS orders FROM orders GROUP BY customer_id HAVING COUNT(*) >= 8;`},
+    {q:'Show <b>category, avg_price</b> (rounded 2) and <b>n</b> (product count) for categories with an average price <b>above 80</b> and <b>at least 4</b> products.',h:'HAVING AVG(unit_price) > 80 AND COUNT(*) >= 4',s:`SELECT category, ROUND(AVG(unit_price), 2) AS avg_price, COUNT(*) AS n FROM products GROUP BY category HAVING AVG(unit_price) > 80 AND COUNT(*) >= 4;`}]},
+/* ===== WORLD 4 ===== */
+{w:3,t:'INNER JOIN',k:'Combining tables on a shared key',
+ l:`<p>Real data is split across tables: orders know a <code>customer_id</code>, customers know the name. A <b>JOIN</b> glues them back together on that shared key — like <b>VLOOKUP / XLOOKUP</b>, but for whole tables.</p>
+<pre>FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id</pre>
+<p><code>o</code> and <code>c</code> are <b>table aliases</b> — short nicknames so you can write <code>c.first_name</code>.</p>
+<p><code>INNER JOIN</code> (or just <code>JOIN</code>) keeps only rows that have a match in <b>both</b> tables.</p>
+<p><b>Revenue in this game</b> = <code>quantity × unit_price × (1 − discount)</code>, treating a missing discount as 0.</p>`,
+ ex:`SELECT o.order_id, o.order_date, c.first_name, c.country
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.country = 'Spain';`,
+ tip:'Always check the row count after a join. If it jumps unexpectedly, your key isn\'t unique and rows are being duplicated.',
+ c:[{q:'Show <b>order_id, order_date</b> and the customer\'s <b>first_name</b> for every order.',h:'JOIN customers c ON o.customer_id = c.customer_id',s:`SELECT o.order_id, o.order_date, c.first_name FROM orders o JOIN customers c ON o.customer_id = c.customer_id;`},
+    {q:'For every order item show <b>order_id, product_name, quantity</b> and <b>line_revenue</b> (rounded to 2).',h:`ROUND(${REV}, 2)`,s:`SELECT oi.order_id, p.product_name, oi.quantity, ROUND(${REV}, 2) AS line_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id;`},
+    {q:'Show total <b>revenue</b> per <b>category</b> for <b>Delivered</b> orders only, rounded to 2, highest first.',h:'Join three tables: order_items → products, order_items → orders. Then GROUP BY category.',s:`SELECT p.category, ROUND(SUM(${REV}), 2) AS revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status = 'Delivered' GROUP BY p.category ORDER BY revenue DESC;`,o:1}]},
+{w:3,t:'LEFT JOIN',k:'Keep everything from the left table',
+ l:`<p><code>LEFT JOIN</code> keeps <b>every</b> row from the first (left) table, and fills the right side with NULL where no match exists.</p>
+<p>This is how analysts find what's <b>missing</b>: customers who never ordered, products that never sold, leads never contacted. Join, then filter <code>WHERE right_table.key IS NULL</code>.</p>
+<ul><li><code>RIGHT JOIN</code> — the mirror image (keep everything from the right).</li><li><code>FULL OUTER JOIN</code> — keep everything from both sides.</li><li><code>CROSS JOIN</code> — every row with every row (handy for building grids).</li></ul>`,
+ ex:`SELECT p.product_name, COUNT(oi.item_id) AS times_sold
+FROM products p
+LEFT JOIN order_items oi ON p.product_id = oi.product_id
+GROUP BY p.product_name
+ORDER BY times_sold;`,
+ tip:'Count the right table\'s column (COUNT(o.order_id)), not COUNT(*), or customers with zero orders will show 1.',
+ c:[{q:'Show every customer\'s <b>customer_id, first_name</b> and number of <b>orders</b> — including customers with 0.',h:'LEFT JOIN orders, then COUNT(o.order_id) and GROUP BY',s:`SELECT c.customer_id, c.first_name, COUNT(o.order_id) AS orders FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name;`},
+    {q:'Find customers who have <b>never placed an order</b>: customer_id, first_name.',h:'LEFT JOIN ... WHERE o.order_id IS NULL',s:`SELECT c.customer_id, c.first_name FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL;`},
+    {q:'Find <b>products that have never been sold</b>: product_name and category.',h:'LEFT JOIN order_items ... WHERE oi.item_id IS NULL',s:`SELECT p.product_name, p.category FROM products p LEFT JOIN order_items oi ON p.product_id = oi.product_id WHERE oi.item_id IS NULL;`}]},
+{w:3,t:'Multi-table & self joins',k:'Chaining joins, joining a table to itself',
+ l:`<p>You can chain as many joins as you need: customers → orders → order_items → products gives "revenue by country".</p>
+<p>A <b>self join</b> joins a table to <b>itself</b> using two different aliases. Classic case: the employees table has a <code>manager_id</code> that points to another row in the same table.</p>
+<pre>FROM employees e
+JOIN employees m ON e.manager_id = m.employee_id</pre>
+<p>Read it as: "for each employee <code>e</code>, find the row <code>m</code> that is their manager".</p>`,
+ ex:`SELECT e.full_name AS employee, m.full_name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;`,
+ tip:'Draw the tables as boxes and the keys as lines before writing a big join. It prevents most join mistakes.',
+ c:[{q:'Show each employee who has a manager, with columns <b>employee</b> and <b>manager</b> (their names).',h:'Self join: employees e JOIN employees m ON e.manager_id = m.employee_id',s:`SELECT e.full_name AS employee, m.full_name AS manager FROM employees e JOIN employees m ON e.manager_id = m.employee_id;`},
+    {q:'Show total <b>revenue</b> by customer <b>country</b> (rounded 2), excluding <b>Cancelled</b> orders, highest first.',h:'customers → orders → order_items → products',s:`SELECT c.country, ROUND(SUM(${REV}), 2) AS revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY c.country ORDER BY revenue DESC;`,o:1},
+    {q:'Find employees who <b>earn more than their manager</b>: employee, salary, manager, manager_salary.',h:'Self join, then WHERE e.salary > m.salary',s:`SELECT e.full_name AS employee, e.salary, m.full_name AS manager, m.salary AS manager_salary FROM employees e JOIN employees m ON e.manager_id = m.employee_id WHERE e.salary > m.salary;`}]},
+{w:3,t:'UNION, INTERSECT & EXCEPT',k:'Stacking and comparing result sets',
+ l:`<p>Joins put tables side by side. Set operators stack results <b>on top of each other</b>. Both queries must return the same number of columns.</p>
+<ul><li><code>UNION</code> — combine and remove duplicates. <code>UNION ALL</code> — combine and keep duplicates (faster).</li>
+<li><code>INTERSECT</code> — rows that appear in <b>both</b> results.</li>
+<li><code>EXCEPT</code> — rows in the first result but <b>not</b> the second (<code>MINUS</code> in Oracle).</li></ul>
+<p>Think of two circles in a Venn diagram: union is both circles, intersect is the overlap, except is the left circle minus the overlap.</p>`,
+ ex:`SELECT customer_id FROM orders WHERE channel = 'Store'
+EXCEPT
+SELECT customer_id FROM orders WHERE channel = 'Web';`,
+ tip:'Use UNION ALL unless you really need de-duplication — UNION has to sort everything to find duplicates.',
+ c:[{q:"Build one list of <b>names</b>: customers' first_name || ' ' || last_name, plus employees' full_name, with no duplicates.",h:'SELECT ... FROM customers UNION SELECT full_name FROM employees',s:`SELECT first_name || ' ' || last_name AS name FROM customers UNION SELECT full_name FROM employees;`},
+    {q:'Find <b>customer_id</b>s that ordered through <b>both Web and App</b>.',h:'... INTERSECT ...',s:`SELECT customer_id FROM orders WHERE channel = 'Web' INTERSECT SELECT customer_id FROM orders WHERE channel = 'App';`},
+    {q:'Find <b>customer_id</b>s of customers who have <b>never had a Delivered order</b> (including those with no orders).',h:'All customers EXCEPT customers with a Delivered order',s:`SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders WHERE status = 'Delivered';`}]},
+/* ===== WORLD 5 ===== */
+{w:4,t:'Subqueries',k:'A query inside a query',
+ l:`<p>A <b>subquery</b> is a query in brackets used inside another query. It answers a small question first, then the outer query uses the answer.</p>
+<ul><li><b>Scalar</b> (one value): <code>WHERE unit_price &gt; (SELECT AVG(unit_price) FROM products)</code></li>
+<li><b>List</b>: <code>WHERE customer_id IN (SELECT customer_id FROM orders ...)</code></li>
+<li><b>Derived table</b> in FROM: <code>FROM (SELECT ... GROUP BY ...) AS t</code> — summarise first, then summarise the summary.</li></ul>`,
+ ex:`SELECT product_name, unit_price,
+       (SELECT ROUND(AVG(unit_price), 2) FROM products) AS overall_avg
+FROM products;`,
+ tip:'Read subqueries inside-out: run the inner query alone first to check it returns what you expect.',
+ c:[{q:'Show <b>product_name, unit_price</b> for products priced <b>above the overall average</b>.',h:'WHERE unit_price > (SELECT AVG(unit_price) FROM products)',s:`SELECT product_name, unit_price FROM products WHERE unit_price > (SELECT AVG(unit_price) FROM products);`},
+    {q:'Show <b>first_name, last_name</b> of customers who placed an order in <b>December 2024</b> (use IN with a subquery).',h:"customer_id IN (SELECT customer_id FROM orders WHERE order_date LIKE '2024-12%')",s:`SELECT first_name, last_name FROM customers WHERE customer_id IN (SELECT customer_id FROM orders WHERE order_date LIKE '2024-12%');`},
+    {q:'What is the <b>average number of orders per customer</b>, counting only customers who ordered? One column <b>avg_orders</b>, rounded 2.',h:'FROM (SELECT customer_id, COUNT(*) AS n FROM orders GROUP BY customer_id)',s:`SELECT ROUND(AVG(n), 2) AS avg_orders FROM (SELECT customer_id, COUNT(*) AS n FROM orders GROUP BY customer_id) t;`}]},
+{w:4,t:'Correlated subqueries & EXISTS',k:'Subqueries that look at the current row',
+ l:`<p>A <b>correlated</b> subquery refers to the outer row, so it runs once <b>per row</b>: "is this product's price above the average <i>of its own category</i>?"</p>
+<pre>WHERE p.unit_price > (SELECT AVG(p2.unit_price)
+                      FROM products p2
+                      WHERE p2.category = p.category)</pre>
+<p><code>EXISTS (subquery)</code> is true if the subquery returns <b>at least one row</b>. It's the cleanest way to ask "does this customer have any…?" <code>NOT EXISTS</code> asks the opposite.</p>`,
+ ex:`SELECT c.first_name
+FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o
+                  WHERE o.customer_id = c.customer_id);`,
+ tip:'NOT IN breaks if the subquery returns any NULL (nothing matches!). NOT EXISTS is the safer habit.',
+ c:[{q:'Using <b>EXISTS</b>, show the <b>first_name</b> of customers who have <b>at least one Cancelled</b> order.',h:"WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'Cancelled')",s:`SELECT c.first_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'Cancelled');`},
+    {q:'Show <b>product_name, category, unit_price</b> for products priced above <b>their own category\'s</b> average.',h:'Correlated: WHERE p2.category = p.category',s:`SELECT p.product_name, p.category, p.unit_price FROM products p WHERE p.unit_price > (SELECT AVG(p2.unit_price) FROM products p2 WHERE p2.category = p.category);`},
+    {q:'Show each customer\'s <b>most recent order</b>: customer_id, order_id, order_date.',h:'WHERE o.order_date = (SELECT MAX(o2.order_date) FROM orders o2 WHERE o2.customer_id = o.customer_id)',s:`SELECT o.customer_id, o.order_id, o.order_date FROM orders o WHERE o.order_date = (SELECT MAX(o2.order_date) FROM orders o2 WHERE o2.customer_id = o.customer_id);`}]},
+{w:4,t:'CTEs — WITH clauses',k:'Naming steps to keep queries readable',
+ l:`<p>A <b>Common Table Expression</b> gives a subquery a name, at the top of your query:</p>
+<pre>WITH step1 AS (SELECT ...),
+     step2 AS (SELECT ... FROM step1)
+SELECT * FROM step2;</pre>
+<p>It's like doing your analysis in tidy helper columns before the final answer. Analysts love CTEs because a 60-line query becomes a readable story: <i>clean → summarise → compare</i>.</p>`,
+ ex:`WITH order_value AS (
+  SELECT oi.order_id, SUM(${REV}) AS value
+  FROM order_items oi JOIN products p ON oi.product_id = p.product_id
+  GROUP BY oi.order_id
+)
+SELECT ROUND(AVG(value), 2) AS avg_order_value FROM order_value;`,
+ tip:'Name CTEs after what they contain (monthly_revenue, active_customers), not step1/step2.',
+ c:[{q:'Write a CTE <b>delivered</b> holding only Delivered orders, then count them per <b>channel</b>: channel, orders.',h:"WITH delivered AS (SELECT * FROM orders WHERE status = 'Delivered') SELECT ...",s:`WITH delivered AS (SELECT * FROM orders WHERE status = 'Delivered') SELECT channel, COUNT(*) AS orders FROM delivered GROUP BY channel;`},
+    {q:'Using a CTE of revenue per customer (excluding Cancelled orders), show <b>customer_id</b> and <b>revenue</b> (rounded 2) for customers with revenue <b>above 2000</b>.',h:'WITH customer_revenue AS (... GROUP BY o.customer_id) SELECT ... WHERE revenue > 2000',s:`WITH customer_revenue AS (SELECT o.customer_id, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY o.customer_id) SELECT customer_id, ROUND(revenue, 2) AS revenue FROM customer_revenue WHERE revenue > 2000;`},
+    {q:"Compare monthly revenue (excl. Cancelled) with <b>monthly_targets</b>: month, revenue (rounded 2), revenue_target, hit ('Yes' if revenue ≥ target else 'No'), sorted by month.",h:"CTE monthly AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(...) ...) then JOIN monthly_targets USING the month",s:`WITH monthly AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY month) SELECT m.month, ROUND(m.revenue, 2) AS revenue, t.revenue_target, CASE WHEN m.revenue >= t.revenue_target THEN 'Yes' ELSE 'No' END AS hit FROM monthly m JOIN monthly_targets t ON m.month = t.month ORDER BY m.month;`,o:1}]},
+/* ===== WORLD 6 ===== */
+{w:5,t:'Ranking window functions',k:'ROW_NUMBER, RANK, DENSE_RANK, NTILE',
+ l:`<p><b>Window functions</b> calculate across a set of rows <b>without collapsing them</b> (unlike GROUP BY). Each row keeps its detail and gains a new column.</p>
+<pre>RANK() OVER (PARTITION BY department ORDER BY salary DESC)</pre>
+<ul><li><code>OVER (...)</code> defines the window. <code>PARTITION BY</code> = restart for each group. <code>ORDER BY</code> = the ranking order.</li>
+<li><code>ROW_NUMBER()</code> 1,2,3,4 — always unique. <code>RANK()</code> 1,2,2,4 — ties share, then skip. <code>DENSE_RANK()</code> 1,2,2,3 — ties share, no gaps.</li>
+<li><code>NTILE(4)</code> splits rows into 4 equal buckets (quartiles).</li></ul>
+<p>The famous interview question "top N per group" = rank inside a CTE, then filter on the rank.</p>`,
+ ex:`SELECT full_name, department, salary,
+       DENSE_RANK() OVER (ORDER BY salary DESC) AS pay_rank
+FROM employees;`,
+ tip:'You can\'t filter on a window function in WHERE (it runs later). Wrap it in a CTE or subquery, then filter.',
+ c:[{q:'Number products from most to least expensive: <b>product_name, unit_price, rn</b> using ROW_NUMBER.',h:'ROW_NUMBER() OVER (ORDER BY unit_price DESC) AS rn',s:`SELECT product_name, unit_price, ROW_NUMBER() OVER (ORDER BY unit_price DESC) AS rn FROM products;`},
+    {q:'Rank employees by salary <b>within each department</b> (highest = 1): full_name, department, salary, dept_rank using RANK.',h:'RANK() OVER (PARTITION BY department ORDER BY salary DESC)',s:`SELECT full_name, department, salary, RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS dept_rank FROM employees;`},
+    {q:'Show the <b>top 2 products by revenue in each category</b> (all statuses except Cancelled): category, product_name, revenue (rounded 2).',h:'CTE with revenue per product + DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC), then WHERE rnk <= 2',s:`WITH pr AS (SELECT p.category, p.product_name, SUM(${REV}) AS revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' GROUP BY p.category, p.product_name), ranked AS (SELECT *, DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk FROM pr) SELECT category, product_name, ROUND(revenue, 2) AS revenue FROM ranked WHERE rnk <= 2;`}]},
+{w:5,t:'Running totals & moving averages',k:'SUM and AVG as window functions',
+ l:`<p>Put an aggregate in front of <code>OVER()</code> and it becomes a window aggregate:</p>
+<ul><li><code>AVG(unit_price) OVER (PARTITION BY category)</code> — category average next to every product.</li>
+<li><code>SUM(revenue) OVER (ORDER BY month)</code> — <b>running total</b> (year-to-date).</li>
+<li><code>AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code> — <b>3-month moving average</b>, smoothing out noisy months.</li>
+<li><code>SUM(x) OVER ()</code> — grand total on every row, great for "% of total".</li></ul>`,
+ ex:`SELECT product_name, category, unit_price,
+       ROUND(unit_price * 100.0 / SUM(unit_price) OVER (PARTITION BY category), 1) AS pct_of_category
+FROM products;`,
+ tip:'The "frame" (ROWS BETWEEN ...) controls which rows are included. Without it, ORDER BY gives you a running total by default.',
+ c:[{q:'Show <b>product_name, category, unit_price</b> and <b>cat_avg</b>: the average unit_price of that product\'s category (rounded 2).',h:'AVG(unit_price) OVER (PARTITION BY category)',s:`SELECT product_name, category, unit_price, ROUND(AVG(unit_price) OVER (PARTITION BY category), 2) AS cat_avg FROM products;`},
+    {q:'Monthly revenue (excl. Cancelled) with a <b>running_total</b>: month, revenue, running_total (both rounded 2), ordered by month.',h:'CTE of monthly revenue, then SUM(revenue) OVER (ORDER BY month)',s:`WITH m AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY month) SELECT month, ROUND(revenue, 2) AS revenue, ROUND(SUM(revenue) OVER (ORDER BY month), 2) AS running_total FROM m ORDER BY month;`,o:1},
+    {q:'Monthly revenue (excl. Cancelled) with a <b>3-month moving average</b> ma3 (current + 2 previous months): month, revenue, ma3 (rounded 2), ordered by month.',h:'AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)',s:`WITH m AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY month) SELECT month, ROUND(revenue, 2) AS revenue, ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS ma3 FROM m ORDER BY month;`,o:1}]},
+{w:5,t:'LAG & LEAD',k:'Comparing with the previous or next row',
+ l:`<p><code>LAG(col)</code> grabs the value from the <b>previous</b> row; <code>LEAD(col)</code> from the <b>next</b> row (in the window's order). Perfect for:</p>
+<ul><li>Month-over-month growth: <code>(this − last) / last × 100</code></li><li>Days between a customer's orders (repeat purchase gap)</li><li>Spotting changes in status</li></ul>
+<p><code>LAG(col, 2)</code> looks 2 rows back; <code>LAG(col, 1, 0)</code> uses 0 when there's no previous row.</p>`,
+ ex:`SELECT order_id, customer_id, order_date,
+       LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS previous_order
+FROM orders
+ORDER BY customer_id, order_date;`,
+ tip:'The first row of each partition has no previous row, so LAG returns NULL there — that\'s expected, not an error.',
+ c:[{q:'Show monthly order counts (all statuses) with the previous month\'s count: <b>month, orders, prev_orders</b>, ordered by month.',h:'LAG(orders) OVER (ORDER BY month)',s:`WITH m AS (SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders FROM orders GROUP BY month) SELECT month, orders, LAG(orders) OVER (ORDER BY month) AS prev_orders FROM m ORDER BY month;`,o:1},
+    {q:'Monthly revenue (excl. Cancelled) with <b>growth_pct</b> vs the previous month, rounded to 1: month, revenue (rounded 2), growth_pct.',h:'(revenue - LAG(revenue)) * 100.0 / LAG(revenue)',s:`WITH m AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY month) SELECT month, ROUND(revenue, 2) AS revenue, ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0 / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct FROM m ORDER BY month;`,o:1},
+    {q:'For every order show <b>customer_id, order_id, order_date</b> and <b>days_since_prev</b>: whole days since that customer\'s previous order (order by date, then order_id).',h:'julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id))',s:`SELECT customer_id, order_id, order_date, CAST(julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id)) AS INTEGER) AS days_since_prev FROM orders;`}]},
+{w:5,t:'Recursive CTEs',k:'Number series, date spines and hierarchies',
+ l:`<p>A <b>recursive CTE</b> refers to itself, building rows step by step until a stop condition:</p>
+<pre>WITH RECURSIVE n(x) AS (
+  SELECT 1              -- starting row
+  UNION ALL
+  SELECT x + 1 FROM n   -- next row
+  WHERE x < 10          -- stop condition
+)
+SELECT x FROM n;</pre>
+<p>Analyst uses: a <b>date spine</b> (every day of a month, so days with zero sales still show up in a chart) and walking an <b>org chart</b> or category tree.</p>`,
+ ex:`WITH RECURSIVE days(d) AS (
+  SELECT '2024-02-01'
+  UNION ALL
+  SELECT date(d, '+1 day') FROM days WHERE d < '2024-02-07'
+)
+SELECT d FROM days;`,
+ tip:'Always include a stop condition, or the query loops forever.',
+ c:[{q:'Generate the numbers <b>1 to 10</b> in a column called <b>x</b>.',h:'WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 10)',s:`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 10) SELECT x FROM n;`},
+    {q:'Build a date spine for <b>December 2024</b> and show <b>day</b> and number of <b>orders</b> that day, <b>including days with 0</b>, ordered by day.',h:'Recursive CTE of dates, LEFT JOIN orders ON o.order_date = d.day, COUNT(o.order_id)',s:`WITH RECURSIVE days(day) AS (SELECT '2024-12-01' UNION ALL SELECT date(day, '+1 day') FROM days WHERE day < '2024-12-31') SELECT d.day, COUNT(o.order_id) AS orders FROM days d LEFT JOIN orders o ON o.order_date = d.day GROUP BY d.day ORDER BY d.day;`,o:1},
+    {q:'Show the org chart depth: <b>employee_id, full_name, level</b> where the CEO (no manager) is level 1, their reports level 2, and so on.',h:'Anchor: WHERE manager_id IS NULL. Recursive step: JOIN employees e ON e.manager_id = tree.employee_id, level + 1',s:`WITH RECURSIVE tree AS (SELECT employee_id, full_name, 1 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id, e.full_name, t.level + 1 FROM employees e JOIN tree t ON e.manager_id = t.employee_id) SELECT employee_id, full_name, level FROM tree;`}]},
+/* ===== WORLD 7 ===== */
+{w:6,t:'CREATE & ALTER tables',k:'Data types and constraints',
+ l:`<p>So far you've read data. Now you'll build the shelves. <code>CREATE TABLE</code> defines columns, their <b>data types</b> and <b>constraints</b> (rules the data must follow):</p>
+<ul><li>Types: <code>INTEGER</code>, <code>REAL</code> (decimals), <code>TEXT</code>, <code>DATE</code>. (Other DBs: VARCHAR(100), NUMERIC(10,2), TIMESTAMP…)</li>
+<li><code>PRIMARY KEY</code> — unique ID for each row. <code>NOT NULL</code> — must have a value. <code>UNIQUE</code> — no duplicates. <code>CHECK (expr)</code> — custom rule. <code>REFERENCES other(col)</code> — a <b>foreign key</b> linking tables.</li></ul>
+<p><code>ALTER TABLE t ADD COLUMN c TYPE</code> adds a column; <code>DROP TABLE t</code> deletes a table (careful!).</p>`,
+ ex:`CREATE TABLE stores (
+  store_id   INTEGER PRIMARY KEY,
+  store_name TEXT NOT NULL UNIQUE,
+  opened_on  TEXT
+);
+SELECT name, type FROM pragma_table_info('stores');`,
+ tip:'Constraints are free data-quality checks. A CHECK (price >= 0) stops bad data at the door instead of in your report.',
+ c:[{q:'Create a table <b>suppliers</b> with: <b>supplier_id INTEGER PRIMARY KEY</b>, <b>supplier_name TEXT NOT NULL</b>, <b>country TEXT</b>.',h:'CREATE TABLE suppliers (col TYPE constraints, ...);',s:`CREATE TABLE suppliers (supplier_id INTEGER PRIMARY KEY, supplier_name TEXT NOT NULL, country TEXT);`,ck:`SELECT name, UPPER(type), "notnull", pk FROM pragma_table_info('suppliers');`},
+    {q:'Add a column <b>supplier_id</b> of type <b>INTEGER</b> to the <b>products</b> table.',h:'ALTER TABLE products ADD COLUMN ...',s:`ALTER TABLE products ADD COLUMN supplier_id INTEGER;`,ck:`SELECT name, UPPER(type) FROM pragma_table_info('products');`},
+    {q:'Create table <b>returns</b>: <b>return_id INTEGER PRIMARY KEY</b>, <b>order_id INTEGER NOT NULL</b> referencing <b>orders(order_id)</b>, <b>reason TEXT</b>, <b>refund_amount REAL</b> with a CHECK that it is <b>&gt;= 0</b>.',h:'order_id INTEGER NOT NULL REFERENCES orders(order_id), refund_amount REAL CHECK (refund_amount >= 0)',s:`CREATE TABLE returns (return_id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(order_id), reason TEXT, refund_amount REAL CHECK (refund_amount >= 0));`,ck:`SELECT name, UPPER(type), "notnull", pk FROM pragma_table_info('returns') UNION ALL SELECT "table", "to", 'fk', 0 FROM pragma_foreign_key_list('returns') UNION ALL SELECT 'check', instr(lower(replace(sql,' ','')), 'check(refund_amount>=0)') > 0, '', 0 FROM sqlite_master WHERE name = 'returns';`}]},
+{w:6,t:'INSERT, UPDATE & DELETE',k:'Changing the data',
+ l:`<ul><li><code>INSERT INTO t (col1, col2) VALUES (v1, v2);</code> — add rows.</li>
+<li><code>UPDATE t SET col = value WHERE ...;</code> — change rows.</li>
+<li><code>DELETE FROM t WHERE ...;</code> — remove rows.</li></ul>
+<p><b>The #1 rule:</b> an UPDATE or DELETE without WHERE changes <b>every row</b>. Professionals run the WHERE as a SELECT first to see exactly which rows will be hit.</p>
+<p>In this game every challenge starts from a fresh copy of the database, so experiment freely.</p>`,
+ ex:`SELECT * FROM products WHERE category = 'Sports';   -- preview first
+UPDATE products SET unit_cost = unit_cost + 1 WHERE category = 'Sports';
+SELECT * FROM products WHERE category = 'Sports';`,
+ tip:'You can INSERT the result of a query: INSERT INTO archive SELECT * FROM orders WHERE order_date < \'2024-01-01\';',
+ c:[{q:"Insert a new product: id <b>16</b>, name <b>'Desk Lamp'</b>, category <b>'Home'</b>, unit_price <b>39.99</b>, unit_cost <b>15</b>.",h:"INSERT INTO products VALUES (16, 'Desk Lamp', 'Home', 39.99, 15);",s:`INSERT INTO products VALUES (16, 'Desk Lamp', 'Home', 39.99, 15);`,ck:`SELECT * FROM products WHERE product_id = 16;`},
+    {q:'Raise the unit_price of every <b>Office</b> product by <b>10%</b>, rounded to 2 decimals.',h:"UPDATE products SET unit_price = ROUND(unit_price * 1.10, 2) WHERE category = 'Office';",s:`UPDATE products SET unit_price = ROUND(unit_price * 1.10, 2) WHERE category = 'Office';`,ck:`SELECT product_id, unit_price FROM products;`},
+    {q:'Delete every order item that belongs to a <b>Cancelled</b> order.',h:"DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'Cancelled');",s:`DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'Cancelled');`,ck:`SELECT COUNT(*) AS remaining, (SELECT COUNT(*) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'Cancelled')) AS cancelled_left FROM order_items;`}]},
+{w:6,t:'Views & indexes',k:'Saved queries and faster lookups',
+ l:`<p>A <b>VIEW</b> is a saved query that behaves like a table: <code>CREATE VIEW v_name AS SELECT ...;</code>. Build one for logic you reuse (e.g. "valid orders"), and every report uses the same definition — one source of truth.</p>
+<p>An <b>INDEX</b> is like the index at the back of a book: the database finds rows without reading the whole table. <code>CREATE INDEX idx_name ON table(column);</code> Index columns you often filter or join on.</p>
+<p>Use <code>EXPLAIN QUERY PLAN SELECT ...</code> to see whether an index is used (look for "USING INDEX" instead of "SCAN").</p>`,
+ ex:`CREATE INDEX idx_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE order_date = '2024-05-01';`,
+ tip:'Indexes speed up reads but slow down writes a little. Don\'t index every column.',
+ c:[{q:"Create a view <b>v_delivered</b> containing all columns of orders whose status is <b>'Delivered'</b>.",h:"CREATE VIEW v_delivered AS SELECT * FROM orders WHERE status = 'Delivered';",s:`CREATE VIEW v_delivered AS SELECT * FROM orders WHERE status = 'Delivered';`,ck:`SELECT * FROM v_delivered;`},
+    {q:'Create an index called <b>idx_orders_customer</b> on the <b>customer_id</b> column of <b>orders</b>.',h:'CREATE INDEX idx_orders_customer ON orders(customer_id);',s:`CREATE INDEX idx_orders_customer ON orders(customer_id);`,ck:`SELECT name FROM pragma_index_info('idx_orders_customer');`},
+    {q:'Create a view <b>v_customer_summary</b> with <b>customer_id</b>, <b>orders</b> (number of distinct orders) and <b>revenue</b> (rounded 2), excluding Cancelled orders, for customers with at least one such order.',h:'Careful: joining order_items repeats each order — use COUNT(DISTINCT o.order_id).',s:`CREATE VIEW v_customer_summary AS SELECT o.customer_id, COUNT(DISTINCT o.order_id) AS orders, ROUND(SUM(${REV}), 2) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY o.customer_id;`,ck:`SELECT customer_id, orders, revenue FROM v_customer_summary;`}]},
+{w:6,t:'Transactions',k:'All-or-nothing changes',
+ l:`<p>A <b>transaction</b> groups several changes so they either <b>all</b> happen or <b>none</b> do. Think of a bank transfer: taking money from A and adding it to B must succeed together.</p>
+<ul><li><code>BEGIN;</code> — start. <code>COMMIT;</code> — save everything. <code>ROLLBACK;</code> — undo everything since BEGIN.</li>
+<li><code>SAVEPOINT name;</code> / <code>ROLLBACK TO name;</code> — undo only back to a checkpoint.</li></ul>
+<p>The four guarantees are called <b>ACID</b>: Atomic, Consistent, Isolated, Durable — a classic interview question.</p>`,
+ ex:`BEGIN;
+UPDATE products SET unit_price = 0;      -- oops!
+ROLLBACK;                                -- phew
+SELECT product_name, unit_price FROM products LIMIT 3;`,
+ tip:'When fixing data in production, wrap your change in BEGIN, check the result with a SELECT, and only then COMMIT.',
+ c:[{q:"In a transaction, insert customer <b>31</b> with first_name <b>'Aoife'</b>, last_name <b>'Byrne'</b>, country <b>'Ireland'</b> (other columns can be NULL), then commit.",h:"BEGIN; INSERT INTO customers (customer_id, first_name, last_name, country) VALUES (...); COMMIT;",s:`BEGIN; INSERT INTO customers (customer_id, first_name, last_name, country) VALUES (31, 'Aoife', 'Byrne', 'Ireland'); COMMIT;`,ck:`SELECT customer_id, first_name, last_name, country FROM customers WHERE customer_id = 31;`},
+    {q:"Begin a transaction, set <b>every</b> employee's salary to 0, then <b>roll it back</b>. Next, give everyone in the <b>Data</b> department a <b>5%</b> raise (round to whole numbers) and commit.",h:"BEGIN; UPDATE ...; ROLLBACK; BEGIN; UPDATE employees SET salary = ROUND(salary * 1.05) WHERE department = 'Data'; COMMIT;",s:`BEGIN; UPDATE employees SET salary = 0; ROLLBACK; BEGIN; UPDATE employees SET salary = ROUND(salary * 1.05) WHERE department = 'Data'; COMMIT;`,ck:`SELECT employee_id, salary FROM employees;`},
+    {q:"Begin; insert product <b>17 'Foam Roller'</b> (Sports, 24.99, 9); create <b>SAVEPOINT s1</b>; insert product <b>18 'Broken Item'</b> (Sports, 1, 1); <b>roll back to s1</b>; commit. Only product 17 should survive.",h:'BEGIN; INSERT ...; SAVEPOINT s1; INSERT ...; ROLLBACK TO s1; COMMIT;',s:`BEGIN; INSERT INTO products VALUES (17, 'Foam Roller', 'Sports', 24.99, 9); SAVEPOINT s1; INSERT INTO products VALUES (18, 'Broken Item', 'Sports', 1, 1); ROLLBACK TO s1; COMMIT;`,ck:`SELECT product_id, product_name FROM products WHERE product_id >= 16;`}]},
+/* ===== WORLD 8 ===== */
+{w:7,t:'Data cleaning',k:'TRIM, REPLACE, CAST and de-duplication',
+ l:`<p>Real data is messy: extra spaces, mixed case, duplicates, numbers stored as text with symbols. The <code>raw_leads</code> table is a typical export from a CRM.</p>
+<ul><li><code>TRIM(x)</code> removes spaces from both ends; <code>LOWER()</code>/<code>UPPER()</code> standardise case.</li>
+<li><code>REPLACE(x, 'old', 'new')</code> — nest them to remove several characters.</li>
+<li><code>CAST(x AS REAL)</code> / <code>CAST(x AS INTEGER)</code> turns text into numbers.</li>
+<li>De-duplicate by grouping on the <b>cleaned</b> key and keeping <code>MIN(id)</code>, or with <code>ROW_NUMBER() OVER (PARTITION BY clean_key ...) = 1</code>.</li></ul>`,
+ ex:`SELECT lead_id, full_name,
+       TRIM(LOWER(full_name)) AS name_clean,
+       LENGTH(full_name) - LENGTH(TRIM(full_name)) AS extra_spaces
+FROM raw_leads;`,
+ tip:'Never clean the original table in place. Build a cleaned view or a new table so you can always trace back to the raw values.',
+ c:[{q:'Show <b>lead_id</b> and a cleaned <b>email</b>: trimmed and in lower case.',h:'LOWER(TRIM(email)) AS email',s:`SELECT lead_id, LOWER(TRIM(email)) AS email FROM raw_leads;`},
+    {q:'De-duplicate leads by cleaned email: show <b>email</b> (lower + trim) and <b>first_lead_id</b> (the smallest lead_id for that email).',h:'GROUP BY LOWER(TRIM(email)), MIN(lead_id)',s:`SELECT LOWER(TRIM(email)) AS email, MIN(lead_id) AS first_lead_id FROM raw_leads GROUP BY LOWER(TRIM(email));`},
+    {q:"Turn the text <b>budget</b> into a number: show <b>lead_id</b> and <b>budget_eur</b> as a REAL, removing spaces, the '€' sign and thousands commas (NULL stays NULL).",h:"CAST(REPLACE(REPLACE(TRIM(budget), '€', ''), ',', '') AS REAL)",s:`SELECT lead_id, CAST(REPLACE(REPLACE(TRIM(budget), '€', ''), ',', '') AS REAL) AS budget_eur FROM raw_leads;`}]},
+{w:7,t:'Pivots, % of total & funnels',k:'Classic analyst report patterns',
+ l:`<p>Three patterns you'll write again and again at work:</p>
+<ul><li><b>Pivot</b> (rows → columns) with conditional aggregation: <code>SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered</code>.</li>
+<li><b>Percent of total</b>: <code>revenue * 100.0 / SUM(revenue) OVER ()</code>.</li>
+<li><b>Funnel</b>: count distinct users reaching each step (visit → add to cart → checkout → purchase) and the conversion rate from the first step.</li></ul>`,
+ ex:`SELECT channel,
+       SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,
+       SUM(CASE WHEN status = 'Returned'  THEN 1 ELSE 0 END) AS returned
+FROM orders
+GROUP BY channel;`,
+ tip:'COUNT(CASE WHEN cond THEN 1 END) works too — COUNT ignores the NULLs that CASE returns for non-matching rows.',
+ c:[{q:'In <b>one row</b>, count orders by status as columns: <b>delivered, shipped, cancelled, returned</b>.',h:"SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered, ...",s:`SELECT SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered, SUM(CASE WHEN status = 'Shipped' THEN 1 ELSE 0 END) AS shipped, SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned FROM orders;`},
+    {q:'Show each <b>category</b>, its <b>revenue</b> (excl. Cancelled, rounded 2) and <b>pct</b> of total revenue (rounded 1).',h:'Revenue per category in a CTE, then revenue * 100.0 / SUM(revenue) OVER ()',s:`WITH c AS (SELECT p.category, SUM(${REV}) AS revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN orders o ON oi.order_id = o.order_id WHERE o.status <> 'Cancelled' GROUP BY p.category) SELECT category, ROUND(revenue, 2) AS revenue, ROUND(revenue * 100.0 / SUM(revenue) OVER (), 1) AS pct FROM c;`},
+    {q:"Build the web funnel from <b>web_events</b>: <b>event_type</b>, <b>users</b> (distinct customers) and <b>pct_of_visits</b> (rounded 1), in funnel order visit → add_to_cart → checkout → purchase.",h:"Count distinct users per step, divide by the 'visit' count (a scalar subquery), ORDER BY a CASE that gives each step a number.",s:`WITH f AS (SELECT event_type, COUNT(DISTINCT customer_id) AS users FROM web_events GROUP BY event_type) SELECT event_type, users, ROUND(users * 100.0 / (SELECT users FROM f WHERE event_type = 'visit'), 1) AS pct_of_visits FROM f ORDER BY CASE event_type WHEN 'visit' THEN 1 WHEN 'add_to_cart' THEN 2 WHEN 'checkout' THEN 3 ELSE 4 END;`,o:1}]},
+{w:7,t:'Cohorts, segments & retention',k:'The final boss of analytics SQL',
+ l:`<p>A <b>cohort</b> is a group of customers who share a starting point — usually the month of their first order. Cohort analysis answers "do customers come back?"</p>
+<ol><li>Find each customer's first order month (<code>MIN(order_date)</code>).</li><li>Join back to all their orders.</li><li>Count how many customers are active in each later month.</li></ol>
+<p><b>Segmentation</b> with <code>NTILE(4)</code> splits customers into quartiles by spend — the "Monetary" part of RFM (Recency, Frequency, Monetary) analysis used by marketing teams.</p>`,
+ ex:`WITH first_order AS (
+  SELECT customer_id, MIN(order_date) AS first_date
+  FROM orders GROUP BY customer_id
+)
+SELECT strftime('%Y-%m', first_date) AS cohort, COUNT(*) AS new_customers
+FROM first_order
+GROUP BY cohort ORDER BY cohort;`,
+ tip:'You\'re now writing the same SQL that powers real retention dashboards. Put this on your CV!',
+ c:[{q:'Show how many customers <b>signed up</b> in each quarter: <b>signup_quarter</b> like "2023-Q1" and <b>customers</b>, ordered by quarter.',h:"strftime('%Y', d) || '-Q' || ((CAST(strftime('%m', d) AS INTEGER) + 2) / 3)",s:`SELECT strftime('%Y', signup_date) || '-Q' || ((CAST(strftime('%m', signup_date) AS INTEGER) + 2) / 3) AS signup_quarter, COUNT(*) AS customers FROM customers GROUP BY signup_quarter ORDER BY signup_quarter;`,o:1},
+    {q:'Split customers who ordered into <b>4 spend quartiles</b> (excl. Cancelled orders; quartile 1 = highest spenders): customer_id, revenue (rounded 2), quartile.',h:'CTE of revenue per customer, then NTILE(4) OVER (ORDER BY revenue DESC)',s:`WITH r AS (SELECT o.customer_id, SUM(${REV}) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status <> 'Cancelled' GROUP BY o.customer_id) SELECT customer_id, ROUND(revenue, 2) AS revenue, NTILE(4) OVER (ORDER BY revenue DESC) AS quartile FROM r;`},
+    {q:'Quarterly retention: for each customer\'s <b>first-order quarter</b> (cohort, e.g. "2024-Q1"), show <b>cohort</b>, <b>customers</b> (cohort size) and <b>returned_later</b> = how many of them ordered again in a <b>later quarter</b>. Order by cohort. Use all orders.',h:"Make a quarter label for every order, find each customer's MIN quarter, then check EXISTS an order with a greater quarter.",s:`WITH oq AS (SELECT customer_id, strftime('%Y', order_date) || '-Q' || ((CAST(strftime('%m', order_date) AS INTEGER) + 2) / 3) AS q FROM orders), firsts AS (SELECT customer_id, MIN(q) AS cohort FROM oq GROUP BY customer_id) SELECT f.cohort, COUNT(*) AS customers, SUM(CASE WHEN EXISTS (SELECT 1 FROM oq WHERE oq.customer_id = f.customer_id AND oq.q > f.cohort) THEN 1 ELSE 0 END) AS returned_later FROM firsts f GROUP BY f.cohort ORDER BY f.cohort;`,o:1}]}
+];
+if(typeof module!=='undefined')module.exports={buildSeedSQL,CHAPTERS,WORLDS};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XP=[10,20,35],LV=['Easy','Medium','Hard'],LVTAG=['Easy','Medium','Boss'];
+const RANKS=[[0,'Data Intern'],[100,'Junior Analyst'],[300,'Data Analyst'],[600,'Senior Analyst'],[1000,'Analytics Lead'],[1500,'SQL Wizard']];
+const KEY='sqlquest-v1';
+let SQL=null,SEEDBYTES=null,SCHEMA=[];
+let st=(()=>{try{return Object.assign({s:{},code:{},u:0,last:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},code:{},u:0,last:0}}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const TOTAL=CHAPTERS.length*3;
+
+/* ---------- progress ---------- */
+const xp=()=>Object.entries(st.s).reduce((t,[k,v])=>t+(v===1?XP[+k.split('-')[1]]:0),0);
+const stars=i=>[0,1,2].filter(j=>st.s[i+'-'+j]).length;
+const solvedCount=()=>Object.keys(st.s).length;
+const unlocked=i=>st.u||i===0||stars(i-1)>0;
+const rankOf=x=>{let r=0;RANKS.forEach((v,i)=>{if(x>=v[0])r=i});return r};
+function hud(){const x=xp(),r=rankOf(x),cur=RANKS[r][0],nx=RANKS[r+1];
+ $('#rkName').firstChild.textContent=RANKS[r][1];
+ $('#rkNext').textContent=nx?`${nx[0]-x} XP to ${nx[1]}`:'Max rank reached';
+ $('#xpFill').style.width=(nx?((x-cur)/(nx[0]-cur)*100):100)+'%';
+ $('#xpPill').textContent=x+' XP';$('#starPill').textContent='★ '+solvedCount()+'/'+TOTAL}
+const starStr=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+'★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'</span></span>';
+
+/* ---------- SQL helpers ---------- */
+const fresh=()=>new SQL.Database(SEEDBYTES);
+const KW=new Set('SELECT FROM WHERE AND OR NOT IN IS NULL AS ORDER BY GROUP HAVING LIMIT OFFSET JOIN LEFT RIGHT FULL OUTER INNER CROSS ON DISTINCT CASE WHEN THEN ELSE END UNION ALL INTERSECT EXCEPT WITH RECURSIVE OVER PARTITION ROWS RANGE BETWEEN PRECEDING FOLLOWING CURRENT ROW UNBOUNDED INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE VIEW INDEX ALTER ADD COLUMN DROP PRIMARY KEY REFERENCES CHECK UNIQUE DEFAULT BEGIN COMMIT ROLLBACK SAVEPOINT TO EXISTS LIKE ASC DESC EXPLAIN QUERY PLAN INTEGER TEXT REAL USING TRANSACTION FOREIGN IF RELEASE NATURAL GLOB'.split(' '));
+function hl(src){let out='',i=0;const re=/(--[^\n]*)|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)/g;let m;
+ while((m=re.exec(src))){out+=esc(src.slice(i,m.index));const t=esc(m[0]);
+  if(m[1])out+='<span class="cm">'+t+'</span>';else if(m[2])out+='<span class="s">'+t+'</span>';else if(m[3])out+='<span class="nm">'+t+'</span>';
+  else if(KW.has(m[4].toUpperCase()))out+='<span class="k">'+t+'</span>';else if(/^\s*\(/.test(src.slice(re.lastIndex)))out+='<span class="f">'+t+'</span>';else out+=t;
+  i=re.lastIndex}return out+esc(src.slice(i))}
+function friendly(msg){let m;
+ if((m=/no such column: (.+)/.exec(msg)))return`There's no column called <code>${esc(m[1])}</code>. Check the spelling in the Tables panel, or the table alias in front of it.`;
+ if((m=/no such table: (.+)/.exec(msg)))return`There's no table called <code>${esc(m[1])}</code>. Open the Tables panel below to see the table names.`;
+ if((m=/near "(.+?)": syntax error/.exec(msg)))return`Syntax error near <code>${esc(m[1])}</code>. Look for a missing comma, bracket or keyword just before it.`;
+ if(/incomplete input/.test(msg))return'The query ended too early: check for an unclosed bracket or quote.';
+ if(/misuse of aggregate/.test(msg))return'Aggregates like COUNT() or SUM() can\'t go in WHERE. Use HAVING to filter on them.';
+ if(/ambiguous column name: (.+)/.test(msg))return`That column exists in more than one table. Put the table alias in front, e.g. <code>c.${esc(/: (.+)/.exec(msg)[1])}</code>.`;
+ if(/Aborted|OOM/.test(msg))return'The engine ran out of memory (probably a query that never stops, like a recursive CTE with no stop condition). Please reload the page.';
+ return esc(msg)}
+function exec(db,sql){const r=db.exec(sql);return r.length?r[r.length-1]:null}
+function runChallenge(sql,ck){const db=fresh();try{const shown=exec(db,sql);const ch=db.getRowsModified();let cmp=shown;if(ck)cmp=exec(db,ck)||{columns:[],values:[]};return{shown,cmp,ch}}finally{db.close()}}
+const norm=v=>v===null?'∅':typeof v==='number'?String(Math.round(v*100)/100):String(v);
+function compare(a,b,ordered){
+ if(!a)return{ok:false,msg:'Your SQL ran, but it didn\'t return a table to check. Make sure the last statement is a SELECT.'};
+ if(a.columns.length!==b.columns.length)return{ok:false,msg:`Expected <b>${b.columns.length}</b> column${b.columns.length>1?'s':''}, you returned <b>${a.columns.length}</b>.`};
+ if(a.values.length!==b.values.length)return{ok:false,msg:`Expected <b>${b.values.length}</b> row${b.values.length!==1?'s':''}, you returned <b>${a.values.length}</b>. Check your filters and joins.`};
+ const A=a.values.map(r=>r.map(norm).join('|')),B=b.values.map(r=>r.map(norm).join('|'));
+ const same=(x,y)=>x.every((v,i)=>v===y[i]);
+ if(ordered&&same(A,B))return{ok:true};
+ const As=[...A].sort(),Bs=[...B].sort();
+ if(same(As,Bs))return ordered?{ok:false,msg:'Right rows, wrong order. Check your ORDER BY.'}:{ok:true};
+ return{ok:false,msg:'Right shape, but some values are different. Compare with the expected output.'}}
+function table(r,max=200){if(!r)return'';
+ const head='<tr>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+ const body=r.values.slice(0,max).map(row=>'<tr>'+row.map(v=>v===null?'<td class="nul">NULL</td>':typeof v==='number'?'<td class="num">'+esc(Math.round(v*1e4)/1e4)+'</td>':'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+ return'<div class="res"><table>'+head+body+'</table></div><div class="meta">'+r.values.length+' row'+(r.values.length!==1?'s':'')+(r.values.length>max?' (showing first '+max+')':'')+'</div>'}
+
+/* ---------- editor ---------- */
+function editor(el,val,onRun,onChange){
+ el.innerHTML='<div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL editor"></textarea></div>';
+ const ta=el.querySelector('textarea'),pre=el.querySelector('pre');
+ const paint=()=>{pre.innerHTML=hl(ta.value)+'\n';pre.scrollTop=ta.scrollTop};
+ ta.value=val;paint();
+ ta.addEventListener('input',()=>{paint();onChange&&onChange(ta.value)});
+ ta.addEventListener('scroll',()=>{pre.scrollTop=ta.scrollTop});
+ ta.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();onRun()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');paint();onChange&&onChange(ta.value)}});
+ return{get:()=>ta.value,set:v=>{ta.value=v;paint();onChange&&onChange(v)},insert:t=>{ta.focus();ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');paint();onChange&&onChange(ta.value)},focus:()=>ta.focus()}}
+function schemaHTML(){return'<details class="schema"><summary>Tables in BrightMart (click a name to insert it)</summary><div class="tbls">'+SCHEMA.map(t=>'<div class="tbl"><button class="tn" data-ins="'+esc(t.name)+'"><b>'+esc(t.name)+'</b></button><span>'+t.rows+' rows</span><div>'+t.cols.map(c=>'<button data-ins="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div></div>').join('')+'</div></details>'}
+
+/* ---------- map ---------- */
+function mapSVG(){
+ const W=1600,H=520,N=CHAPTERS.length;
+ const pts=CHAPTERS.map((c,i)=>({x:70+i*(W-140)/(N-1),y:388+62*Math.sin(i*0.82)}));
+ const zones=WORLDS.map((w,wi)=>{const idx=CHAPTERS.map((c,i)=>c.w===wi?i:-1).filter(i=>i>=0);return{x0:pts[idx[0]].x,x1:pts[idx[idx.length-1]].x,idx}});
+ const bounds=zones.map((z,i)=>({a:i?(zones[i-1].x1+z.x0)/2:0,b:i<zones.length-1?(z.x1+zones[i+1].x0)/2:W}));
+ let s=`<svg id="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="World map of SQL Quest with ${N} levels"><defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+ <linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+ <g id="tree"><ellipse cx="0" cy="2" rx="16" ry="5" fill="rgba(0,0,0,.18)"/><rect x="-3" y="-14" width="6" height="16" fill="#7a4b27"/><circle cx="0" cy="-30" r="20" fill="#2f8a43"/><circle cx="-6" cy="-36" r="10" fill="#4fae5a"/></g>
+ <g id="pine"><ellipse cx="0" cy="2" rx="13" ry="4" fill="rgba(0,0,0,.18)"/><rect x="-3" y="-10" width="6" height="12" fill="#6b4224"/><path d="M0-58 L18-10 H-18Z" fill="#23703a"/><path d="M0-58 L18-10 H4Z" fill="#185a2c"/></g>
+ <g id="house"><ellipse cx="0" cy="2" rx="26" ry="5" fill="rgba(0,0,0,.18)"/><rect x="-20" y="-28" width="40" height="30" fill="#fbe7c6"/><rect x="0" y="-28" width="20" height="30" fill="#ead2aa"/><path d="M-26-26 L0-50 L26-26Z" fill="#d9573f"/><path d="M0-50 L26-26 H0Z" fill="#b8402c"/><rect x="-12" y="-16" width="9" height="18" fill="#7a4b27"/><rect x="5" y="-20" width="9" height="8" fill="#8fd3ff"/></g>
+ </defs>
+ <rect width="${W}" height="${H}" fill="url(#sky)"/>
+ <circle cx="1450" cy="70" r="90" fill="url(#glow)"/><circle cx="1450" cy="70" r="34" class="sun"/>`;
+ for(let i=0;i<40;i++){const x=(i*397)%W,y=(i*131)%170+10;s+=`<circle cx="${x}" cy="${y}" r="${1+i%3*0.6}" class="skystar"/>`}
+ [[180,70,1],[560,50,.8],[930,90,1.1],[1250,60,.7]].forEach(([x,y,k])=>{s+=`<g transform="translate(${x} ${y}) scale(${k})" opacity=".92" class="cloud"><ellipse cx="0" cy="0" rx="52" ry="18" class="cl"/><ellipse cx="-18" cy="-12" rx="24" ry="18" class="cl"/><ellipse cx="16" cy="-16" rx="28" ry="22" class="cl"/><ellipse cx="0" cy="6" rx="52" ry="8" class="cl2"/></g>`});
+ s+=`<path d="M0 260 L120 190 L230 240 L360 170 L480 235 L620 180 L760 245 L900 175 L1040 240 L1180 160 L1320 230 L1460 175 L1600 220 V330 H0Z" style="fill:var(--far)" opacity=".9"/>`;
+ zones.forEach((z,i)=>{const b=bounds[i],w=WORLDS[i];s+=`<path d="M${b.a} ${265+(i%2)*14} Q${(b.a+b.b)/2} ${232+(i%3)*10} ${b.b} ${265+((i+1)%2)*14} V${H} H${b.a}Z" fill="url(#gnd)"/><path d="M${b.a} ${265+(i%2)*14} Q${(b.a+b.b)/2} ${232+(i%3)*10} ${b.b} ${265+((i+1)%2)*14} V${H} H${b.a}Z" fill="${w.hue}" opacity=".16"/>`});
+ const deco=[
+  (cx)=>`<use href="#house" x="${cx-60}" y="292"/><use href="#house" x="${cx+10}" y="282"/><use href="#tree" x="${cx+70}" y="296"/><use href="#house" x="${cx+120}" y="300"/>`,
+  (cx)=>[-80,-45,-10,25,60,95].map((d,k)=>`<use href="#${k%2?'tree':'pine'}" x="${cx+d}" y="${290+(k%3)*8}"/>`).join(''),
+  (cx)=>`<path d="M${cx-110} 300 Q${cx-20} 180 ${cx+90} 300Z" fill="#9a6a3c"/><path d="M${cx-20} 300 Q${cx+30} 210 ${cx+90} 300Z" fill="#83572f"/><path d="M${cx-48} 300 V268 Q${cx-28} 240 ${cx-8} 268 V300Z" fill="#2b1d12"/><path d="M${cx-48} 270 Q${cx-28} 242 ${cx-8} 270" stroke="#d6a160" stroke-width="5" fill="none"/><rect x="${cx+40}" y="286" width="28" height="14" rx="3" fill="#6d6d76"/><circle cx="${cx+46}" cy="302" r="4" fill="#333"/><circle cx="${cx+62}" cy="302" r="4" fill="#333"/><path d="M${cx+44} 286 l6-8 l6 8 l5-6 l5 6Z" fill="#f6c445"/>`,
+  (cx)=>`<path d="M${cx-30} 255 C${cx-50} 330 ${cx+10} 400 ${cx-20} 520 H${cx+40} C${cx+70} 400 ${cx+10} 330 ${cx+30} 255Z" class="river"/><path d="M${cx-80} 330 Q${cx} 270 ${cx+80} 330" stroke="#8a5a2f" stroke-width="10" fill="none"/><path d="M${cx-80} 330 Q${cx} 270 ${cx+80} 330" stroke="#b07a45" stroke-width="4" fill="none" transform="translate(0 -5)"/>${[-60,-30,0,30,60].map(d=>`<path d="M${cx+d} ${330-Math.round((1-(d/80)**2)*44)} v26" stroke="#7a4b27" stroke-width="4"/>`).join('')}`,
+  (cx)=>`<path d="M${cx-120} 305 Q${cx-60} 190 ${cx+10} 230 Q${cx+70} 180 ${cx+120} 305Z" fill="#6f639f"/><path d="M${cx+10} 230 Q${cx+70} 180 ${cx+120} 305 H${cx+20}Z" fill="#5b5089"/><path d="M${cx-40} 305 Q${cx-10} 250 ${cx+30} 305Z" fill="#1d1733"/><path d="M${cx-90} 305 l8-26 l8 26Z M${cx+60} 305 l7-22 l7 22Z" fill="#b9a8ff"/><path d="M${cx-82} 279 l8 26 h-8Z" fill="#8f7fe0"/>`,
+  (cx)=>`<path d="M${cx-140} 290 L${cx-50} 130 L${cx+30} 290Z" fill="#7d8ea3"/><path d="M${cx-50} 130 L${cx+30} 290 H${cx-30}Z" fill="#62738a"/><path d="M${cx-50} 130 L${cx-72} 170 L${cx-56} 162 L${cx-44} 176 L${cx-30} 166Z" fill="#fff"/><path d="M${cx-10} 290 L${cx+70} 160 L${cx+150} 290Z" fill="#8a9bb0"/><path d="M${cx+70} 160 L${cx+52} 190 L${cx+66} 184 L${cx+78} 196 L${cx+88} 188Z" fill="#fff"/><path d="M${cx+70} 160 L${cx+150} 290 H${cx+90}Z" fill="#6f8097"/>`,
+  (cx)=>`<ellipse cx="${cx}" cy="300" rx="96" ry="8" fill="rgba(0,0,0,.18)"/><rect x="${cx-70}" y="220" width="140" height="80" fill="#c5ccd6"/><rect x="${cx}" y="220" width="70" height="80" fill="#aab3bf"/>${[-90,-30,30,70].map((d,k)=>`<rect x="${cx+d}" y="${k%2?200:180}" width="24" height="${k%2?100:120}" fill="${k>1?'#aab3bf':'#d3d9e1'}"/><path d="M${cx+d-4} ${k%2?200:180} h32 l-16 -26Z" fill="#4a6fa5"/>`).join('')}<path d="M${cx-14} 300 v-30 q14 -16 28 0 v30Z" fill="#5a3a22"/><path d="M${cx-78} 154 v-28" stroke="#555" stroke-width="2"/><path d="M${cx-78} 126 l22 6 l-22 6Z" style="fill:var(--acc)"/>`,
+  (cx)=>`<ellipse cx="${cx}" cy="302" rx="80" ry="7" fill="rgba(0,0,0,.18)"/><rect x="${cx-50}" y="250" width="100" height="52" fill="#e9eef3"/><rect x="${cx}" y="250" width="50" height="52" fill="#cfd8e1"/><path d="M${cx-58} 252 A58 58 0 0 1 ${cx+58} 252Z" fill="#2bb3a3"/><path d="M${cx} 194 A58 58 0 0 1 ${cx+58} 252 H${cx}Z" fill="#1e8f82"/><rect x="${cx-4}" y="196" width="8" height="56" fill="#145f57"/><path d="M${cx+6} 214 L${cx+70} 170" stroke="#3b4a5a" stroke-width="10" stroke-linecap="round"/><path d="M${cx-8} 302 v-24 h16 v24Z" fill="#5a3a22"/>`];
+ zones.forEach((z,i)=>{const cx=(z.x0+z.x1)/2;s+=deco[i](cx)});
+ let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<N;i++){const p=pts[i-1],q=pts[i],mx=(p.x+q.x)/2;d+=` C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}`}
+ s+=`<path d="${d}" stroke="rgba(60,40,10,.28)" stroke-width="22" fill="none" stroke-linecap="round" transform="translate(0 5)"/><path d="${d}" style="stroke:var(--trail)" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#d9b56a" stroke-width="3" stroke-dasharray="2 14" fill="none" stroke-linecap="round"/>`;
+ zones.forEach((z,i)=>{const cx=(z.x0+z.x1)/2,w=WORLDS[i].name.length*8.6+26;s+=`<g transform="translate(${cx} 486)"><rect x="${-w/2}" y="-16" width="${w}" height="30" rx="15" fill="rgba(6,25,45,.62)"/><text y="5" text-anchor="middle" fill="#fff" font-family="Fredoka" font-weight="600" font-size="15">${esc(WORLDS[i].name)}</text></g>`});
+ const next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
+ pts.forEach((p,i)=>{const n=stars(i),lock=!unlocked(i),hue=WORLDS[CHAPTERS[i].w].hue;
+  const fill=lock?'#9aa7b4':n===3?'#ffcc33':'#fff',stroke=lock?'#6c7a88':n===3?'#d99a00':hue;
+  s+=`<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="Level ${i+1}: ${esc(CHAPTERS[i].t)}${lock?', locked':', '+n+' of 3 stars'}" transform="translate(${p.x} ${p.y})">`+
+  (i===next?`<circle r="26" style="fill:var(--acc)" class="pulse"/>`:'')+
+  `<ellipse cx="0" cy="22" rx="20" ry="5" fill="rgba(0,0,0,.25)"/><circle class="ring" r="22" fill="${fill}" stroke="${stroke}" stroke-width="5"/>`+
+  (lock?`<path d="M-7 -1 h14 v11 h-14Z M-4 -1 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="#fff" stroke-width="2.6"/>`:`<text y="7" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="19" fill="${n===3?'#7a4a00':'#10223a'}">${i+1}</text>`)+
+  (!lock&&n?`<text y="-30" text-anchor="middle" font-size="13" fill="#ffcc33" stroke="#7a4a00" stroke-width=".6">${'★'.repeat(n)}</text>`:'')+`</g>`});
+ if(next>=0){const p=pts[next];s+=`<use href="#owlsym" x="${p.x-28}" y="${p.y-104}" width="56" height="56"/>`}
+ return s+'</svg>'}
+
+/* ---------- views ---------- */
+function viewMap(){
+ const x=xp(),done=CHAPTERS.filter((c,i)=>stars(i)===3).length,next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
+ $('#view').innerHTML=`<section class="mapband"><div class="maptop"><svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><div><h1>Learn SQL by playing</h1><p>I'm Ollie, your query owl. Walk the trail from your first <b>SELECT</b> to cohort analysis. Each stop has a short lesson and three quests: Easy, Medium and a Boss.</p></div>
+ <div class="stats"><span class="stat"><b>${done}</b>/${CHAPTERS.length} levels mastered</span><span class="stat"><b>${solvedCount()}</b>/${TOTAL} quests</span></div></div>
+ <div class="mapwrap"><div class="scroll">${mapSVG()}</div></div>
+ <div class="maplegend"><span>Tap a stop to play · ★ = quests solved · a level opens after you solve any quest in the one before</span><span style="display:flex;gap:8px;flex-wrap:wrap">${next>=0?`<button class="btn pri" data-go="${next}">${solvedCount()?'Continue':'Start'}: Level ${next+1}</button>`:''}<button class="btn" id="unl">${st.u?'Re-lock levels':'Unlock all levels'}</button></span></div></section>
+ <section class="wrap"><div class="secthead"><h2>All ${CHAPTERS.length} levels</h2><div class="stats"><span class="stat"><b>${x}</b>XP earned</span><span class="stat"><b>${RANKS[rankOf(x)][1]}</b></span></div></div>
+ <div class="worlds">${WORLDS.map((w,wi)=>`<div class="world"><h3><b style="background:${w.hue}">${wi+1}</b>${esc(w.name)}</h3><ul class="chl">${CHAPTERS.map((c,i)=>c.w!==wi?'':`<li><button data-go="${i}" ${unlocked(i)?'':'disabled'}><span class="n">${i+1}</span><span class="t">${esc(c.t)}</span>${starStr(stars(i))}</button></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+ document.querySelectorAll('.node').forEach(n=>{const go=()=>{const i=+n.dataset.i;if(unlocked(i))location.hash='level-'+(i+1);else toast('Solve a quest in level '+i+' to open this one.')};n.addEventListener('click',go);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>location.hash='level-'+(+b.dataset.go+1)));
+ $('#unl').addEventListener('click',()=>{st.u=st.u?0:1;save();viewMap()});
+ navOn('navMap')}
+
+let cur={i:0,j:0,ed:null};
+function viewChapter(i){
+ if(!unlocked(i)){toast('That level is still locked.');location.hash='map';return}
+ st.last=i;save();
+ const c=CHAPTERS[i],w=WORLDS[c.w];
+ let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;cur={i,j,ed:null};
+ $('#view').innerHTML=`<section class="chhead" style="background:linear-gradient(90deg,var(--band),${w.hue})"><div class="in">
+ <div class="grow"><div class="crumb">World ${c.w+1} · ${esc(w.name)} · Level ${i+1} of ${CHAPTERS.length}</div><h1>${esc(c.t)}</h1></div>
+ <span id="chStars" style="font-size:22px">${starStr(stars(i))}</span>
+ <button class="btn" id="prev" ${i?'':'disabled'}>‹ Prev</button><button class="btn" id="next" ${i<CHAPTERS.length-1?'':'disabled'}>Next ›</button></div></section>
+ <div class="chgrid">
+ <article class="card lesson"><h2>${esc(c.k)}</h2>${c.l}
+  <div class="ex"><h3>Example</h3><pre>${hl(c.ex)}</pre><div class="bar"><button class="btn" id="tryEx">Run example</button><button class="btn" id="copyEx">Copy to editor</button></div><div id="exOut"></div></div>
+  <div class="tipbox"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><p><b>Ollie's analyst tip:</b> ${esc(c.tip)}</p></div>
+ </article>
+ <section class="card quest" aria-label="Quests"><div class="tabs" role="tablist">${[0,1,2].map(k=>`<button class="tab" role="tab" data-j="${k}">${LVTAG[k]}<small>+${XP[k]} XP</small></button>`).join('')}</div>
+  <p class="q" id="qText"></p><div class="hint" id="hint"></div><div id="edHost"></div>
+  <div class="bar"><button class="btn pri" id="run">Run &amp; check <span class="kbd">Ctrl+Enter</span></button><button class="btn" id="hintB">Hint</button><button class="btn" id="expB">Expected output</button><span class="sp"></span><button class="btn" id="solB">Solution</button><button class="btn" id="resetB">Clear</button></div>
+  <div class="verdict" id="verdict"></div><div id="out"></div><div id="expOut"></div>
+  <div class="done-banner" id="doneB"><div><h3>Level mastered!</h3><p>All three quests solved.</p></div>${i<CHAPTERS.length-1?'<button class="btn" id="nextB">Next level ›</button>':''}</div>
+  ${schemaHTML()}
+ </section></div>`;
+ $('#prev').onclick=()=>{if(i&&unlocked(i-1))location.hash='level-'+i};
+ $('#next').onclick=()=>{if(unlocked(i+1))location.hash='level-'+(i+2);else toast('Solve one quest here to open the next level.')};
+ $('#tryEx').onclick=()=>{const db=fresh();try{const r=db.exec(c.ex);$('#exOut').innerHTML=r.length?table(r[r.length-1],50):'<div class="meta">Ran OK.</div>'}catch(e){$('#exOut').innerHTML='<div class="verdict bad show">'+friendly(e.message)+'</div>'}finally{db.close()}};
+ $('#copyEx').onclick=()=>{cur.ed.set(c.ex);cur.ed.focus()};
+ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>pick(+t.dataset.j));
+ $('#run').onclick=check;
+ $('#hintB').onclick=()=>$('#hint').classList.toggle('show');
+ $('#expB').onclick=()=>{const ch=c.c[cur.j];const r=runChallenge(ch.s,ch.ck);$('#expOut').innerHTML=$('#expOut').innerHTML?'':'<div class="meta" style="margin-top:12px">Expected output'+(ch.ck?' (table check after your statement)':'')+':</div>'+table(r.cmp,60)};
+ $('#solB').onclick=()=>{const k=i+'-'+cur.j,ch=c.c[cur.j];if(!st.s[k]){st.s[k]=2;save();hud()}cur.ed.set(fmt(ch.s));verdict('info','<div><b>Solution loaded.</b><p>Run it and study each part. Quests solved with the solution count as stars but give no XP.</p></div>');refreshTabs()};
+ $('#resetB').onclick=()=>{cur.ed.set('');cur.ed.focus()};
+ if($('#nextB'))$('#nextB').onclick=()=>location.hash='level-'+(i+2);
+ document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>cur.ed.insert(b.dataset.ins+' '));
+ pick(j);navOn(null);window.scrollTo(0,0)}
+function fmt(s){return s.replace(/\s+(FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|LEFT JOIN|JOIN|UNION ALL|UNION|INTERSECT|EXCEPT|SELECT)\b/g,(m,k,o,str)=>{const b=str.slice(0,o);const depth=(b.match(/\(/g)||[]).length-(b.match(/\)/g)||[]).length;if(depth>0&&(k==='ORDER BY'||!/\(\s*$/.test(b)&&k==='SELECT'))return m;return(depth>0?'\n'+'  '.repeat(depth):'\n')+k}).replace(/;\s*(?=\S)/g,';\n').trim()}
+function pick(j){cur.j=j;const c=CHAPTERS[cur.i],ch=c.c[j],key=cur.i+'-'+j;
+ refreshTabs();
+ $('#qText').innerHTML=`<span class="lvl l${j}">${LV[j]}</span>${ch.q}`;
+ $('#hint').innerHTML='<b>Hint:</b><pre>'+esc(ch.h)+'</pre>';$('#hint').classList.remove('show');
+ $('#verdict').className='verdict';$('#out').innerHTML='';$('#expOut').innerHTML='';
+ cur.ed=editor($('#edHost'),st.code[key]??(st.s[key]?'':'-- Write your SQL here, then press Run & check\n'),check,v=>{st.code[key]=v;save()});}
+function refreshTabs(){document.querySelectorAll('.tab').forEach(t=>{const k=+t.dataset.j,v=st.s[cur.i+'-'+k];t.classList.toggle('cur',k===cur.j);t.classList.toggle('done',!!v);t.setAttribute('aria-selected',k===cur.j);t.querySelector('small').textContent=v?(v===1?'Solved ✓':'Solved with help'):'+'+XP[k]+' XP'});
+ $('#chStars').innerHTML=starStr(stars(cur.i));$('#doneB').classList.toggle('show',stars(cur.i)===3)}
+function verdict(kind,html){const v=$('#verdict');v.className='verdict show '+kind;v.innerHTML=html}
+function check(){const c=CHAPTERS[cur.i],ch=c.c[cur.j],key=cur.i+'-'+cur.j,sql=cur.ed.get();
+ if(!sql.replace(/--[^\n]*/g,'').trim()){verdict('bad','Type a query first.');return}
+ let mine;try{mine=runChallenge(sql,ch.ck)}catch(e){verdict('bad','<div>Oops — '+friendly(e.message)+'</div>');$('#out').innerHTML='';return}
+ const exp=runChallenge(ch.s,ch.ck);
+ $('#out').innerHTML=mine.shown?table(mine.shown):ch.ck?'<div class="meta">Statement ran · '+mine.ch+' row(s) changed. Table check:</div>'+table(mine.cmp,60):'<div class="meta">Statement ran with no table output.</div>';
+ const r=compare(mine.cmp,exp.cmp,ch.o);
+ if(r.ok){const was=st.s[key],before=xp(),rb=rankOf(before);
+  if(!was){st.s[key]=1;save()}
+  const gain=xp()-before;
+  let note='';if(mine.cmp.columns.join()!==exp.cmp.columns.join()&&!ch.ck)note='<p>Tip: the expected column names were <code>'+esc(exp.cmp.columns.join(', '))+'</code> — naming columns clearly with AS is a good habit.</p>';
+  verdict('ok','<div>Correct! '+(gain?'+'+gain+' XP':was===2?'Nice — solved (no XP after viewing the solution).':'Already solved — still correct.')+note+'</div>');
+  if(gain){burst();toast('+'+gain+' XP · '+LV[cur.j]+' quest cleared')}
+  hud();refreshTabs();const ra=rankOf(xp());if(ra>rb)setTimeout(()=>modal(RANKS[ra][1]),900);
+  else if(stars(cur.i)===3&&gain)toast('Level '+(cur.i+1)+' mastered! ★★★')}
+ else verdict('bad','<div>Not quite. '+r.msg+'<p>Use <b>Hint</b> or <b>Expected output</b> if you\'re stuck.</p></div>')}
+
+function viewSandbox(){
+ navOn('navSand');
+ $('#view').innerHTML=`<section class="chhead"><div class="in"><div class="grow"><div class="crumb">Free play</div><h1>Sandbox</h1></div><button class="btn" id="sbReset">Reset database</button></div></section>
+ <section class="sandbox"><div class="card"><p class="q" style="font-weight:600">Write any SQL against the BrightMart database. Changes stay until you reset. Try exploring each table, or practise interview questions.</p><div id="sbEd"></div><div class="bar"><button class="btn pri" id="sbRun">Run <span class="kbd">Ctrl+Enter</span></button></div><div class="verdict" id="verdict"></div><div id="sbOut"></div>${schemaHTML()}</div></section>`;
+ let db=window._sb||(window._sb=fresh());
+ const ed=editor($('#sbEd'),st.code.sb??"SELECT c.country, COUNT(DISTINCT o.order_id) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.country\nORDER BY orders DESC;",run,v=>{st.code.sb=v;save()});
+ function run(){try{const t=performance.now();const r=db.exec(ed.get());const ms=Math.round(performance.now()-t);$('#verdict').className='verdict';$('#sbOut').innerHTML=r.length?table(r[r.length-1],500).replace('</div><div class="meta">','</div><div class="meta">'+ms+' ms · '):'<div class="meta">Ran OK · '+db.getRowsModified()+' row(s) changed.</div>'}catch(e){verdict('bad','<div>'+friendly(e.message)+'</div>');$('#sbOut').innerHTML=''}}
+ $('#sbRun').onclick=run;
+ $('#sbReset').onclick=()=>{db.close();db=window._sb=fresh();toast('Database reset to the original data')};
+ document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>ed.insert(b.dataset.ins+' '))}
+
+/* ---------- fx ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
+function modal(rank){$('#mTitle').textContent='Rank up: '+rank+'!';$('#mText').textContent='You now have '+xp()+' XP. Ollie is impressed — keep climbing the trail.';$('#modal').classList.add('show');burst();$('#mClose').focus()}
+$('#mClose').onclick=()=>$('#modal').classList.remove('show');
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#ff7a1a','#ffcc33','#4fb3e8','#2fa36b','#e86a5c','#8a7bd8'];const P=Array.from({length:130},()=>({x:innerWidth/2,y:innerHeight*0.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));
+ let f=0;(function tick(){cx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.38;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});if(++f<90)requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height)})()}
+function navOn(id){['navMap','navSand'].forEach(n=>$('#'+n).classList.toggle('on',n===id))}
+$('#navMap').onclick=()=>location.hash='map';$('#navSand').onclick=()=>location.hash='sandbox';
+
+/* ---------- router ---------- */
+function route(){if(!SQL)return;const h=location.hash.slice(1);let m;
+ if((m=/^level-(\d+)$/.exec(h))&&+m[1]>=1&&+m[1]<=CHAPTERS.length)viewChapter(+m[1]-1);else if(h==='sandbox')viewSandbox();else viewMap();hud()}
+addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+const SRC=['https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm-memory-growth.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm-memory-growth.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js','https://unpkg.com/sql.js@1.10.3/dist/sql-asm.js'];
+function load(k){if(k>=SRC.length){$('#loadmsg').textContent='Could not load the SQL engine. Check your connection and reload.';return}
+ const s=document.createElement('script');s.src=SRC[k];s.onload=()=>{initSqlJs().then(S=>{SQL=S;const d=new S.Database();d.exec(buildSeedSQL());
+  SCHEMA=d.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(([n])=>({name:n,cols:d.exec(`SELECT name FROM pragma_table_info('${n}')`)[0].values.map(v=>v[0]),rows:d.exec(`SELECT COUNT(*) FROM ${n}`)[0].values[0][0]}));
+  SEEDBYTES=d.export();d.close();$('#loading').remove();route()}).catch(e=>{$('#loadmsg').textContent='Engine error: '+e.message})};
+ s.onerror=()=>{s.remove();load(k+1)};document.head.appendChild(s)}
+hud();load(0);
+}
+</script>
+</body>
+</html>
