@@ -101,6 +101,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cob);outline-offset
 .case ul{margin:0;padding-left:18px}
 .case li{margin-bottom:8px}
 
+/* why I stand out */
+.edge{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:8px}
+.edge article{position:relative;background:var(--zone);border:1px solid var(--line);border-radius:12px;padding:22px 22px 20px;overflow:hidden}
+.edge article::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cob)}
+.edge .big{display:block;font:600 clamp(28px,3.4vw,38px)/1.05 "Space Grotesk",sans-serif;color:var(--cob);letter-spacing:-.01em}
+.edge h3{font-size:17px;margin:10px 0 6px}
+.edge p{margin:0;color:var(--mute);font-size:15px}
+
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;border-top:2px solid var(--ink)}
 .skills div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
@@ -128,7 +136,7 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute)}
 <header class="strip"><div class="wrap">
   <b>Gowtham Sudharsan</b>
   <nav aria-label="Sections">
-    <a href="#work">Work</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+    <a href="#standout">Why me</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
   </nav>
 </div></header>
 
@@ -157,6 +165,19 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute)}
       <div class="axis" id="axis"></div>
       <div class="rows" id="rows"></div>
     </figure>
+  </div>
+</div></section>
+
+<section class="band" id="standout"><div class="wrap">
+  <h2>Why I stand out</h2>
+  <p class="lede">Plenty of analysts know SQL and Tableau. These are the results behind my name, all from real roles.</p>
+  <div class="edge">
+    <article><span class="big">83% &rarr; 96%</span><h3>Data people can trust</h3><p>Raised data accuracy across 5.8M+ customer records at HSBC, cutting a backlog of about 100,000 data exceptions to 15,000.</p></article>
+    <article><span class="big">3 hrs &rarr; 2 min</span><h3>I automate the slow parts</h3><p>Turned a 2&ndash;3 hour weekly data load into a 1&ndash;2 minute Python job, and built a scorecard that saves about 3 hours a week for around 10 users.</p></article>
+    <article><span class="big">Adopted</span><h3>Work other teams ask for</h3><p>Another team at Vhi asked to adopt my automated scorecard design. I build reporting people choose to use, not just reporting that exists.</p></article>
+    <article><span class="big">AI builder</span><h3>Copilot agents, checked by a human</h3><p>I build Microsoft Copilot agents for everyday tasks and call-transcription summaries, and I check every AI output before it reaches a report.</p></article>
+    <article><span class="big">4 analysts</span><h3>Led a team early</h3><p>Led and mentored four analysts at HSBC and was named best performer for 2024, less than two years into the role.</p></article>
+    <article><span class="big">3 industries</span><h3>Boardroom to shop floor</h3><p>Banking, health insurance and retail. I've presented to a Chief Clinical Officer and been promoted to Trainee Manager in six months on a supermarket floor.</p></article>
   </div>
 </div></section>
 
