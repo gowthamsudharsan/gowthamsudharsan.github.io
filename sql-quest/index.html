@@ -662,9 +662,46 @@ const XP=[10,20,35],LV=['Easy','Medium','Hard'],LVTAG=['Easy','Medium','Boss'];
 const RANKS=[[0,'Data Intern'],[100,'Junior Analyst'],[300,'Data Analyst'],[600,'Senior Analyst'],[1000,'Analytics Lead'],[1500,'SQL Wizard']];
 const KEY='sqlquest-v1';
 let SQL=null,SEEDBYTES=null,SCHEMA=[];
-let st=(()=>{try{return Object.assign({s:{},code:{},u:0,last:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},code:{},u:0,last:0}}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.QuestSync&&window.QuestSync.changed()};
-window.QuestGame={id:'sql',get:()=>({s:st.s,u:st.u}),apply:p=>{st.s=p.s||{};st.u=p.u||0;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}hud();if(typeof route==='function')route()}};
+/* ---------- players (local only) & resume ---------- */
+const PL_KEY=KEY+':players';
+let PL=(()=>{try{return Object.assign({list:[],cur:null,skip:0},JSON.parse(localStorage.getItem(PL_KEY)||'{}'))}catch(e){return{list:[],cur:null,skip:0}}})();
+const plSave=()=>{try{localStorage.setItem(PL_KEY,JSON.stringify(PL))}catch(e){}};
+const stKey=n=>n?KEY+':p:'+n.toLowerCase():KEY;
+function loadSt(n){try{return Object.assign({s:{},code:{},u:0,last:null},JSON.parse(localStorage.getItem(stKey(n))||'{}'))}catch(e){return {s:{},code:{},u:0,last:null}}}
+let st=loadSt(PL.cur);
+const save=()=>{try{localStorage.setItem(stKey(PL.cur),JSON.stringify(st))}catch(e){}};
+let resumeJ=null;
+const lastOf=()=>{const l=st.last;if(l&&typeof l==='object'&&CHAPTERS[l.i])return l;if(typeof l==='number'&&l>0&&CHAPTERS[l])return{i:l,j:0};return null};
+const goLevel=(i,j)=>{resumeJ=j;if(location.hash==='#level-'+(i+1))route();else location.hash='level-'+(i+1)};
+{const cs=document.createElement('style');cs.textContent=`#acct{position:relative}.pl-btn{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 14px inherit;font-family:inherit;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}.pl-btn:hover{border-color:var(--acc)}.pl-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#1a0d00;font-weight:800;font-size:13px}.pl-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:240px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:8px;display:none}.pl-menu.show{display:block}.pl-menu h4{margin:6px 10px 4px;font-size:12px;color:var(--mut)}.pl-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:42px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}.pl-menu button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.pl-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}.pl-modal{position:fixed;inset:0;z-index:90;background:rgba(5,15,25,.6);display:none;place-items:center;padding:20px}.pl-modal.show{display:grid}.pl-card{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;width:min(440px,100%);border:1px solid var(--line);text-align:center}.pl-card h2{margin:6px 0 8px;font-size:26px}.pl-card p{margin:0 0 14px;color:var(--mut);font-weight:600}.pl-card input{font:600 17px inherit;font-family:inherit;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}.pl-card input:focus{outline:none;border-color:var(--acc)}.pl-card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pl-card .err{color:var(--bad);font-size:14px;font-weight:700;min-height:20px;margin:-6px 0 8px}.pl-link{background:none;border:0;color:var(--mut);font:700 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;min-height:44px}`;document.head.appendChild(cs)}
+const plModal=document.createElement('div');plModal.className='pl-modal';plModal.setAttribute('role','dialog');plModal.setAttribute('aria-modal','true');document.body.appendChild(plModal);
+const closePl=()=>plModal.classList.remove('show');
+plModal.addEventListener('click',e=>{if(e.target===plModal)closePl()});
+const levelLabel=l=>'Level '+(l.i+1)+' · '+LV[l.j];
+function setPlayer(raw){const name=raw.trim().replace(/\s+/g,' ').slice(0,20);
+ if(!/^[\p{L}\p{N} ._'-]{1,20}$/u.test(name))return 'Use 1–20 letters, numbers or spaces.';
+ const ex=PL.list.find(n=>n.toLowerCase()===name.toLowerCase());
+ if(!ex){if(!PL.list.length&&!PL.cur&&Object.keys(st.s).length){try{localStorage.setItem(stKey(name),JSON.stringify(st))}catch(e){}}PL.list.push(name)}
+ PL.cur=ex||name;plSave();st=loadSt(PL.cur);hud();route();renderPlayer();return ex?'back':'new'}
+function askName(first){plModal.innerHTML=`<div class="pl-card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:84px;height:84px"><use href="#owlsym"/></svg><h2>${first?'Welcome, player!':'Add a player'}</h2><p>${first?'What should we call you? Your progress is saved under your name in this browser, so you can pick up where you left off.':'Each player on this device gets their own progress.'}</p><form><input id="plName" maxlength="20" autocomplete="nickname" placeholder="Your name" aria-label="Player name"><div class="err" id="plErr"></div><div class="row"><button class="btn pri" type="submit">Start playing</button></div></form>${first?'<button class="pl-link" id="plSkip">Play without a name</button>':''}</div>`;
+ plModal.classList.add('show');const I=plModal.querySelector('#plName');setTimeout(()=>I.focus(),50);
+ plModal.querySelector('form').onsubmit=e=>{e.preventDefault();const r=setPlayer(I.value);if(r==='new'||r==='back'){closePl();if(r==='back'&&lastOf())welcomeBack();else toast('Hi '+PL.cur+'! Your progress will be saved in this browser.')}else plModal.querySelector('#plErr').textContent=r};
+ const sk=plModal.querySelector('#plSkip');if(sk)sk.onclick=()=>{PL.skip=1;plSave();closePl()}}
+function welcomeBack(){const l=lastOf();if(!l)return;plModal.innerHTML=`<div class="pl-card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:84px;height:84px"><use href="#owlsym"/></svg><h2>Welcome back${PL.cur?', '+esc(PL.cur):''}!</h2><p>${xp()} XP · ${solvedCountPL()} of ${CHAPTERS.length*3} challenges solved.<br>You stopped at <b style="color:var(--ink)">${esc(levelLabel(l))}: ${esc(CHAPTERS[l.i].t)}</b>.</p><div class="row"><button class="btn pri" id="plGo">Continue where I left off</button><button class="btn" id="plMap">Go to the map</button></div></div>`;
+ plModal.classList.add('show');setTimeout(()=>plModal.querySelector('#plGo').focus(),50);plModal.querySelector('#plGo').onclick=()=>{closePl();goLevel(l.i,l.j)};plModal.querySelector('#plMap').onclick=closePl}
+const solvedCountPL=()=>Object.keys(st.s).length;
+function renderPlayer(){const host=$('#acct');if(!host)return;
+ if(!PL.cur){host.innerHTML='<button class="pl-btn" id="plSet"><span class="pl-av">?</span>Set your name</button>';host.querySelector('#plSet').onclick=()=>askName(true);return}
+ const l=lastOf();
+ host.innerHTML=`<button class="pl-btn" id="plMe" aria-haspopup="true" aria-expanded="false"><span class="pl-av">${esc(PL.cur[0].toUpperCase())}</span>${esc(PL.cur)}</button><div class="pl-menu" role="menu">${l?`<button role="menuitem" data-pl="resume">Continue: ${esc(levelLabel(l))}</button><hr>`:''}<h4>Players on this device</h4>${PL.list.map(n=>`<button role="menuitem" data-pl="sw" data-n="${esc(n)}"><span class="pl-av">${esc(n[0].toUpperCase())}</span>${esc(n)}${n===PL.cur?' ✓':''}</button>`).join('')}<hr><button role="menuitem" data-pl="add">Add another player</button></div>`;
+ const m=host.querySelector('.pl-menu');host.querySelector('#plMe').onclick=e=>{e.stopPropagation();m.classList.toggle('show');e.currentTarget.setAttribute('aria-expanded',m.classList.contains('show'))};
+ m.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{m.classList.remove('show');const a=b.dataset.pl;
+  if(a==='resume'){const l=lastOf();if(l)goLevel(l.i,l.j)}else if(a==='add')askName(false);else if(a==='sw'&&b.dataset.n!==PL.cur){setPlayer(b.dataset.n);toast('Switched to '+PL.cur);location.hash='map'}})}
+document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct .pl-menu')?.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePl();$('#acct .pl-menu')?.classList.remove('show')}});
+function playerBoot(){renderPlayer();const h=location.hash.slice(1);
+ if(PL.cur){if(lastOf()&&(!h||h==='map'))welcomeBack()}else if(!PL.skip){if(Object.keys(st.s).length||!h||h==='map')askName(true)}}
+
 const TOTAL=CHAPTERS.length*3;
 
 /* ---------- progress ---------- */
@@ -790,9 +827,9 @@ function viewMap(){
 let cur={i:0,j:0,ed:null};
 function viewChapter(i){
  if(!unlocked(i)){toast('That level is still locked.');location.hash='map';return}
- st.last=i;save();
+ 
  const c=CHAPTERS[i],w=WORLDS[c.w];
- let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;cur={i,j,ed:null};
+ let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;if(resumeJ!==null){j=resumeJ;resumeJ=null}cur={i,j,ed:null};
  $('#view').innerHTML=`<section class="chhead" style="background:linear-gradient(90deg,var(--band),${w.hue})"><div class="in">
  <div class="grow"><div class="crumb">World ${c.w+1} · ${esc(w.name)} · Level ${i+1} of ${CHAPTERS.length}</div><h1>${esc(c.t)}</h1></div>
  <span id="chStars" style="font-size:22px">${starStr(stars(i))}</span>
@@ -823,7 +860,7 @@ function viewChapter(i){
  document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>cur.ed.insert(b.dataset.ins+' '));
  pick(j);navOn(null);window.scrollTo(0,0)}
 function fmt(s){return s.replace(/\s+(FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|LEFT JOIN|JOIN|UNION ALL|UNION|INTERSECT|EXCEPT|SELECT)\b/g,(m,k,o,str)=>{const b=str.slice(0,o);const depth=(b.match(/\(/g)||[]).length-(b.match(/\)/g)||[]).length;if(depth>0&&(k==='ORDER BY'||!/\(\s*$/.test(b)&&k==='SELECT'))return m;return(depth>0?'\n'+'  '.repeat(depth):'\n')+k}).replace(/;\s*(?=\S)/g,';\n').trim()}
-function pick(j){cur.j=j;const c=CHAPTERS[cur.i],ch=c.c[j],key=cur.i+'-'+j;
+function pick(j){cur.j=j;st.last={i:cur.i,j};save();const c=CHAPTERS[cur.i],ch=c.c[j],key=cur.i+'-'+j;
  refreshTabs();
  $('#qText').innerHTML=`<span class="lvl l${j}">${LV[j]}</span>${ch.q}`;
  $('#hint').innerHTML='<b>Hint:</b><pre>'+esc(ch.h)+'</pre>';$('#hint').classList.remove('show');
@@ -879,11 +916,10 @@ const SRC=['https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm-memory-growt
 function load(k){if(k>=SRC.length){$('#loadmsg').textContent='Could not load the SQL engine. Check your connection and reload.';return}
  const s=document.createElement('script');s.src=SRC[k];s.onload=()=>{initSqlJs().then(S=>{SQL=S;const d=new S.Database();d.exec(buildSeedSQL());
   SCHEMA=d.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(([n])=>({name:n,cols:d.exec(`SELECT name FROM pragma_table_info('${n}')`)[0].values.map(v=>v[0]),rows:d.exec(`SELECT COUNT(*) FROM ${n}`)[0].values[0][0]}));
-  SEEDBYTES=d.export();d.close();$('#loading').remove();route()}).catch(e=>{$('#loadmsg').textContent='Engine error: '+e.message})};
+  SEEDBYTES=d.export();d.close();$('#loading').remove();route();playerBoot()}).catch(e=>{$('#loadmsg').textContent='Engine error: '+e.message})};
  s.onerror=()=>{s.remove();load(k+1)};document.head.appendChild(s)}
 hud();load(0);
 }
 </script>
-<script type="module" src="../quest-auth.js"></script>
 </body>
 </html>

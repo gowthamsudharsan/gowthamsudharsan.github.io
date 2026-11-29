@@ -481,9 +481,46 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const XP=[10,20,35],LV=['Easy','Medium','Boss'];
 const RANKS=[[0,'AI Curious'],[100,'Prompt Apprentice'],[300,'Model Builder'],[600,'ML Analyst'],[1000,'AI Analyst'],[1450,'AI Wizard']];
 const KEY='aiquest-v1',TOTAL=CHAPTERS.length*3,L=LABDATA;
-let st=(()=>{try{return Object.assign({s:{},u:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},u:0}}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.QuestSync&&window.QuestSync.changed()};
-window.QuestGame={id:'ai',get:()=>({s:st.s,u:st.u}),apply:p=>{st.s=p.s||{};st.u=p.u||0;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}hud();if(typeof route==='function')route()}};
+/* ---------- players (local only) & resume ---------- */
+const PL_KEY=KEY+':players';
+let PL=(()=>{try{return Object.assign({list:[],cur:null,skip:0},JSON.parse(localStorage.getItem(PL_KEY)||'{}'))}catch(e){return{list:[],cur:null,skip:0}}})();
+const plSave=()=>{try{localStorage.setItem(PL_KEY,JSON.stringify(PL))}catch(e){}};
+const stKey=n=>n?KEY+':p:'+n.toLowerCase():KEY;
+function loadSt(n){try{return Object.assign({s:{},u:0,last:null},JSON.parse(localStorage.getItem(stKey(n))||'{}'))}catch(e){return {s:{},u:0,last:null}}}
+let st=loadSt(PL.cur);
+const save=()=>{try{localStorage.setItem(stKey(PL.cur),JSON.stringify(st))}catch(e){}};
+let resumeJ=null;
+const lastOf=()=>{const l=st.last;if(l&&typeof l==='object'&&CHAPTERS[l.i])return l;if(typeof l==='number'&&l>0&&CHAPTERS[l])return{i:l,j:0};return null};
+const goLevel=(i,j)=>{resumeJ=j;if(location.hash==='#level-'+(i+1))route();else location.hash='level-'+(i+1)};
+{const cs=document.createElement('style');cs.textContent=`#acct{position:relative}.pl-btn{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 14px inherit;font-family:inherit;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}.pl-btn:hover{border-color:var(--acc)}.pl-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#1a0d00;font-weight:800;font-size:13px}.pl-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:240px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:8px;display:none}.pl-menu.show{display:block}.pl-menu h4{margin:6px 10px 4px;font-size:12px;color:var(--mut)}.pl-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:42px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}.pl-menu button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.pl-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}.pl-modal{position:fixed;inset:0;z-index:90;background:rgba(5,15,25,.6);display:none;place-items:center;padding:20px}.pl-modal.show{display:grid}.pl-card{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;width:min(440px,100%);border:1px solid var(--line);text-align:center}.pl-card h2{margin:6px 0 8px;font-size:26px}.pl-card p{margin:0 0 14px;color:var(--mut);font-weight:600}.pl-card input{font:600 17px inherit;font-family:inherit;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}.pl-card input:focus{outline:none;border-color:var(--acc)}.pl-card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pl-card .err{color:var(--bad);font-size:14px;font-weight:700;min-height:20px;margin:-6px 0 8px}.pl-link{background:none;border:0;color:var(--mut);font:700 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;min-height:44px}`;document.head.appendChild(cs)}
+const plModal=document.createElement('div');plModal.className='pl-modal';plModal.setAttribute('role','dialog');plModal.setAttribute('aria-modal','true');document.body.appendChild(plModal);
+const closePl=()=>plModal.classList.remove('show');
+plModal.addEventListener('click',e=>{if(e.target===plModal)closePl()});
+const levelLabel=l=>'Level '+(l.i+1)+' · '+LV[l.j];
+function setPlayer(raw){const name=raw.trim().replace(/\s+/g,' ').slice(0,20);
+ if(!/^[\p{L}\p{N} ._'-]{1,20}$/u.test(name))return 'Use 1–20 letters, numbers or spaces.';
+ const ex=PL.list.find(n=>n.toLowerCase()===name.toLowerCase());
+ if(!ex){if(!PL.list.length&&!PL.cur&&Object.keys(st.s).length){try{localStorage.setItem(stKey(name),JSON.stringify(st))}catch(e){}}PL.list.push(name)}
+ PL.cur=ex||name;plSave();st=loadSt(PL.cur);hud();route();renderPlayer();return ex?'back':'new'}
+function askName(first){plModal.innerHTML=`<div class="pl-card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:84px;height:84px"><use href="#byte"/></svg><h2>${first?'Welcome, player!':'Add a player'}</h2><p>${first?'What should we call you? Your progress is saved under your name in this browser, so you can pick up where you left off.':'Each player on this device gets their own progress.'}</p><form><input id="plName" maxlength="20" autocomplete="nickname" placeholder="Your name" aria-label="Player name"><div class="err" id="plErr"></div><div class="row"><button class="btn pri" type="submit">Start playing</button></div></form>${first?'<button class="pl-link" id="plSkip">Play without a name</button>':''}</div>`;
+ plModal.classList.add('show');const I=plModal.querySelector('#plName');setTimeout(()=>I.focus(),50);
+ plModal.querySelector('form').onsubmit=e=>{e.preventDefault();const r=setPlayer(I.value);if(r==='new'||r==='back'){closePl();if(r==='back'&&lastOf())welcomeBack();else toast('Hi '+PL.cur+'! Your progress will be saved in this browser.')}else plModal.querySelector('#plErr').textContent=r};
+ const sk=plModal.querySelector('#plSkip');if(sk)sk.onclick=()=>{PL.skip=1;plSave();closePl()}}
+function welcomeBack(){const l=lastOf();if(!l)return;plModal.innerHTML=`<div class="pl-card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:84px;height:84px"><use href="#byte"/></svg><h2>Welcome back${PL.cur?', '+esc(PL.cur):''}!</h2><p>${xp()} XP · ${solvedCountPL()} of ${CHAPTERS.length*3} challenges solved.<br>You stopped at <b style="color:var(--ink)">${esc(levelLabel(l))}: ${esc(CHAPTERS[l.i].t)}</b>.</p><div class="row"><button class="btn pri" id="plGo">Continue where I left off</button><button class="btn" id="plMap">Go to the map</button></div></div>`;
+ plModal.classList.add('show');setTimeout(()=>plModal.querySelector('#plGo').focus(),50);plModal.querySelector('#plGo').onclick=()=>{closePl();goLevel(l.i,l.j)};plModal.querySelector('#plMap').onclick=closePl}
+const solvedCountPL=()=>Object.keys(st.s).length;
+function renderPlayer(){const host=$('#acct');if(!host)return;
+ if(!PL.cur){host.innerHTML='<button class="pl-btn" id="plSet"><span class="pl-av">?</span>Set your name</button>';host.querySelector('#plSet').onclick=()=>askName(true);return}
+ const l=lastOf();
+ host.innerHTML=`<button class="pl-btn" id="plMe" aria-haspopup="true" aria-expanded="false"><span class="pl-av">${esc(PL.cur[0].toUpperCase())}</span>${esc(PL.cur)}</button><div class="pl-menu" role="menu">${l?`<button role="menuitem" data-pl="resume">Continue: ${esc(levelLabel(l))}</button><hr>`:''}<h4>Players on this device</h4>${PL.list.map(n=>`<button role="menuitem" data-pl="sw" data-n="${esc(n)}"><span class="pl-av">${esc(n[0].toUpperCase())}</span>${esc(n)}${n===PL.cur?' ✓':''}</button>`).join('')}<hr><button role="menuitem" data-pl="add">Add another player</button></div>`;
+ const m=host.querySelector('.pl-menu');host.querySelector('#plMe').onclick=e=>{e.stopPropagation();m.classList.toggle('show');e.currentTarget.setAttribute('aria-expanded',m.classList.contains('show'))};
+ m.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{m.classList.remove('show');const a=b.dataset.pl;
+  if(a==='resume'){const l=lastOf();if(l)goLevel(l.i,l.j)}else if(a==='add')askName(false);else if(a==='sw'&&b.dataset.n!==PL.cur){setPlayer(b.dataset.n);toast('Switched to '+PL.cur);location.hash='map'}})}
+document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct .pl-menu')?.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePl();$('#acct .pl-menu')?.classList.remove('show')}});
+function playerBoot(){renderPlayer();const h=location.hash.slice(1);
+ if(PL.cur){if(lastOf()&&(!h||h==='map'))welcomeBack()}else if(!PL.skip){if(Object.keys(st.s).length||!h||h==='map')askName(true)}}
+
 const xp=()=>Object.entries(st.s).reduce((t,[k,v])=>t+(v===1?XP[+k.split('-')[1]]:0),0);
 const stars=i=>[0,1,2].filter(j=>st.s[i+'-'+j]).length;
 const solved=()=>Object.keys(st.s).length;
@@ -708,7 +745,7 @@ function viewMap(){const x=xp(),done=CHAPTERS.filter((c,i)=>stars(i)===3).length
 
 let cur={i:0,j:0,api:null};
 function viewLevel(i){if(!unlocked(i)){toast('That level is still locked.');location.hash='map';return}
- const c=CHAPTERS[i],w=WORLDS[c.w];let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;cur={i,j,api:null};
+ const c=CHAPTERS[i],w=WORLDS[c.w];let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;if(resumeJ!==null){j=resumeJ;resumeJ=null}cur={i,j,api:null};
  $('#view').innerHTML=`<section class="lvhead"><div class="in"><div class="grow"><div class="crumb">Chip U${c.w+1} · ${esc(w.name)} · Level ${i+1} of ${CHAPTERS.length}</div><h1>${esc(c.t)}</h1></div><span id="lvStars" style="font-size:22px">${starStr(stars(i))}</span><button class="btn" id="prev" ${i?'':'disabled'}>‹ Prev</button><button class="btn" id="next" ${i<CHAPTERS.length-1?'':'disabled'}>Next ›</button></div></section>
  <div class="lvgrid"><article class="card lesson"><h2>${esc(c.k)}</h2>${c.l}<div class="exbox"><h3>Analyst example</h3><div>${c.ex}</div></div><div class="tipbox"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><p><b>Byte's tip:</b> ${esc(c.tip)}</p></div></article>
  <section class="card quest" aria-label="Challenges"><div class="tabs" role="tablist">${[0,1,2].map(k=>`<button class="tab" role="tab" data-j="${k}">${LV[k]}<small></small></button>`).join('')}</div>
@@ -723,7 +760,7 @@ function viewLevel(i){if(!unlocked(i)){toast('That level is still locked.');loca
  $('#revB').onclick=()=>{const k=i+'-'+cur.j;cur.api.reveal();if(!st.s[k]){st.s[k]=2;save();hud()}verdict('info','<b>Here is the answer.</b><p>'+CHAPTERS[i].c[cur.j].e+'</p><p style="color:var(--mut)">Answers you reveal count as a star but give no XP.</p>');lockQ();refreshTabs()};
  if($('#nextB'))$('#nextB').onclick=()=>location.hash='level-'+(i+2);
  pick(j);navOn(null);scrollTo(0,0)}
-function pick(j){cur.j=j;const c=CHAPTERS[cur.i],ch=c.c[j];refreshTabs();
+function pick(j){cur.j=j;st.last={i:cur.i,j};save();const c=CHAPTERS[cur.i],ch=c.c[j];refreshTabs();
  $('#qText').innerHTML=`<span class="lvl l${j}">${LV[j]}</span>${ch.q}`;$('#hint').innerHTML='<b>Hint:</b> '+esc(ch.h);$('#hint').classList.remove('show');
  $('#verdict').className='verdict';$('#chk').disabled=false;$('#revB').disabled=false;
  cur.api=R[ch.y]($('#cHost'),ch,cur.i*7+j*3+5)}
@@ -749,9 +786,8 @@ function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retur
  let f=0;(function tick(){cx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.38;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r);cx.restore()});if(++f<90)requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height)})()}
 $('#navMap').onclick=()=>location.hash='map';$('#navGl').onclick=()=>location.hash='glossary';
 function route(){const h=location.hash.slice(1);let m;if((m=/^level-(\d+)$/.exec(h))&&+m[1]>=1&&+m[1]<=CHAPTERS.length)viewLevel(+m[1]-1);else if(h==='glossary')viewGlossary();else viewMap();hud()}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();playerBoot();
 }
 </script>
-<script type="module" src="../quest-auth.js"></script>
 </body>
 </html>
