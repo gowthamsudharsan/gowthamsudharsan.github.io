@@ -13,9 +13,11 @@
   @keyframes chIn{to{opacity:1;transform:none}}
   .btn{transition:transform .2s ease}.btn:hover{transform:translateY(-2px)}
 
-  #guide{position:fixed;right:max(16px,2vw);bottom:16px;z-index:20;display:flex;align-items:flex-end;gap:8px;font:15px/1.5 Inter,system-ui,sans-serif;pointer-events:none}
+  #guide{position:fixed;left:0;right:0;bottom:10px;height:0;z-index:20;font:15px/1.5 Inter,system-ui,sans-serif;pointer-events:none}
   #guide>*{pointer-events:auto}
-  .g-bubble{position:relative;max-width:300px;background:var(--bg);color:var(--ink);border:2px solid var(--cob);border-radius:16px 16px 4px 16px;padding:14px 16px 10px;margin-bottom:70px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);transform-origin:100% 100%;transition:transform .3s cubic-bezier(.2,.8,.2,1.2),opacity .25s}
+  .g-walker{position:absolute;left:0;bottom:0;will-change:transform}
+  .g-bubble{position:absolute;bottom:118px;width:max-content;max-width:300px;background:var(--bg);color:var(--ink);border:2px solid var(--cob);border-radius:16px 16px 4px 16px;padding:14px 16px 10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);transform-origin:100% 100%;transition:transform .3s cubic-bezier(.2,.8,.2,1.2),opacity .25s}
+  .g-bubble.right{border-radius:16px 16px 16px 4px;transform-origin:0 100%}
   .g-bubble.hidden{transform:scale(.6);opacity:0;pointer-events:none}
   .g-bubble p{margin:0 0 10px;min-height:4.5em}
   .g-bubble p::after{content:"";display:inline-block;width:2px;height:1em;background:var(--cob);margin-left:2px;vertical-align:-2px;animation:caret 1s steps(1) infinite}
@@ -26,9 +28,18 @@
   .g-ctl button{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--cob);color:var(--cobInk);font:600 14px Inter,sans-serif;cursor:pointer}
   .g-ctl button.ghost{background:transparent;color:var(--mute);padding:0 6px}
   .g-ctl button:focus-visible,.g-buddy:focus-visible{outline:3px solid var(--cob);outline-offset:3px}
-  .g-buddy{width:110px;height:146px;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
-  .g-buddy svg{width:100%;height:100%;overflow:visible}
+  .g-buddy{display:block;width:96px;height:160px;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
+  .g-buddy svg{width:100%;height:100%;overflow:visible;transition:transform .3s ease}
+  .g-buddy.left svg{transform:scaleX(-1)}
   .g-buddy .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:60px 150px}
+  .g-buddy .legL{transform-origin:50px 150px}.g-buddy .legR{transform-origin:70px 150px}
+  .g-buddy.walking .legL{animation:step .48s ease-in-out infinite alternate}
+  .g-buddy.walking .legR{animation:step .48s ease-in-out infinite alternate-reverse}
+  @keyframes step{from{transform:rotate(20deg)}to{transform:rotate(-20deg)}}
+  .g-buddy.walking .bob{animation:walkBob .24s ease-in-out infinite alternate}
+  @keyframes walkBob{to{transform:translateY(-3px)}}
+  .g-buddy.walking .arm{animation:swing .48s ease-in-out infinite alternate}
+  @keyframes swing{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
   @keyframes bob{50%{transform:translateY(-4px)}}
   .g-buddy .arm{transform-origin:86px 112px}
   .g-buddy.waving .arm{animation:wave 1.6s ease-in-out 2}
@@ -41,8 +52,10 @@
   .g-buddy .barc rect{transform-origin:bottom;transform-box:fill-box;animation:barUp 2.4s ease-in-out infinite}
   .g-buddy .barc rect:nth-child(2){animation-delay:.3s}.g-buddy .barc rect:nth-child(3){animation-delay:.6s}
   @keyframes barUp{50%{transform:scaleY(.55)}}
-  @media(max-width:600px){.g-buddy{width:72px;height:96px}.g-bubble{max-width:calc(100vw - 110px);margin-bottom:44px;font-size:14px;padding:12px 12px 8px}}
-  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero h1 .ch{animation:none;opacity:1;transform:none}.g-buddy *{animation:none!important}}
+  @media(max-width:600px){.g-buddy{width:64px;height:107px}.g-bubble{bottom:112px;max-width:none;width:auto;font-size:14px;padding:12px 12px 8px}}
+  /* Reduced motion: idle animations stop, but the guide still walks between stops (it is the point of the guide). */
+  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero h1 .ch{animation:none;opacity:1;transform:none}
+    .g-buddy .bob,.g-buddy .lids,.g-buddy .barc rect,.g-buddy.waving .arm,.g-buddy.talk .mouth{animation:none}}
   @media print{#guide{display:none}}
   .sprog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--cob);transform-origin:0 50%;transform:scaleX(0);z-index:30;pointer-events:none}
   .mq{padding:24px 0;border-block:1px solid var(--line);overflow:hidden}
@@ -59,6 +72,9 @@
   .term-bar span{flex:1;text-align:center;font:12px ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin-right:45px}
   .term-b{margin:0;padding:16px 18px;min-height:330px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
   .term-b .p{color:#7ee787}.term-b .k{color:#79c0ff}.term-b .c{color:#8b949e}.term-b .s{color:#ffa657}
+  .term-b .h{color:#8b949e}.term-b .d{color:#3d4654}
+  .term-b .v1{color:#ffa657;font-weight:700}.term-b .v2{color:#7ee787;font-weight:600}.term-b .v3{color:#d2a8ff}.term-b .v4{color:#79c0ff;font-weight:600}
+  .term-b .t1{color:#ffa657;font-weight:600}.term-b .t2{color:#79c0ff;font-weight:600}.term-b .t3{color:#7ee787;font-weight:600}.term-b .t4{color:#f2cc60;font-weight:600}
   .term-b .cur{display:inline-block;width:8px;height:1.1em;background:#79c0ff;vertical-align:-3px;animation:caret 1s steps(1) infinite}
   .wd{transition:color .3s}.wd:not(.on){color:color-mix(in srgb,currentColor 28%,transparent)}
   #work .case{position:relative;padding-left:34px}
@@ -67,7 +83,13 @@
   #work .case.lit::after{background:var(--cob);transform:scale(1.15)}
   @media(max-width:860px){.con-grid{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:600px){.term-b{font-size:11.5px;min-height:290px;padding:14px}}
-  @media(prefers-reduced-motion:reduce){.mq-r{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.wd{color:inherit!important}}
+  @media(prefers-reduced-motion:reduce){
+    .mq{padding-inline:max(5vw,16px)}
+    .mq-v{-webkit-mask-image:none;mask-image:none}
+    .mq-r{animation:none;flex-wrap:wrap;width:auto;justify-content:center;gap:10px;max-width:1000px;margin:0 auto}
+    .mq-r span{margin-right:0}
+    .mq-r span[aria-hidden]{display:none}
+    .wd{color:inherit!important}}
   `;
   const st = document.createElement("style");
   st.textContent = css;
@@ -96,22 +118,30 @@
 
     const script = [
       ["q", "SELECT name, role, city FROM analysts WHERE id = 'gowtham';"],
-      ["r", "name               | role         | city"],
-      ["r", "-------------------+--------------+-------"],
-      ["r", "Gowtham Sudharsan  | Data Analyst | Dublin"],
+      ["h", "name               | role         | city"],
+      ["d", "-------------------+--------------+-------"],
+      ["r", "Gowtham Sudharsan  | Data Analyst | Dublin", ["v1", "v2", "v3"]],
       ["q", "SELECT employer, period, highlight FROM career ORDER BY start DESC;"],
-      ["r", "employer        | period    | highlight"],
-      ["r", "----------------+-----------+-------------------------------------"],
-      ["r", "Vhi Healthcare  | 2026-now  | Tableau dashboards, Python scorecard"],
-      ["r", "SuperValu       | 2025-2026 | Promoted to Trainee Manager"],
-      ["r", "HSBC            | 2022-2024 | Led 4 analysts, best performer 2024"],
+      ["h", "employer        | period    | highlight"],
+      ["d", "----------------+-----------+-------------------------------------"],
+      ["r", "Vhi Healthcare  | 2026-now  | Tableau dashboards, Python scorecard", ["v4", "v3", "v2"]],
+      ["r", "SuperValu       | 2025-2026 | Promoted to Trainee Manager", ["v4", "v3", "v2"]],
+      ["r", "HSBC            | 2022-2024 | Led 4 analysts, best performer 2024", ["v4", "v3", "v2"]],
       ["q", "SELECT tool FROM toolkit WHERE used_daily = TRUE;"],
-      ["r", "SQL, Python, Tableau, Power BI"],
+      ["l", "SQL, Python, Tableau, Power BI"],
       ["c", "-- 3 queries, 0 errors. Open to analyst roles in Ireland."]
     ];
+    const bar = '<span class="d">|</span>';
+    const fmtRow = (line, cls) => line.split("|").map((cell, i) => `<span class="${cls[i] || ""}">${esc(cell)}</span>`).join(bar);
     const kw = /\b(SELECT|FROM|WHERE|ORDER BY|DESC|TRUE)\b/g;
-    const fmt = ([t, line]) => t === "q" ? `<span class="p">&gt;</span> ${esc(line).replace(kw, '<span class="k">$1</span>').replace(/&#39;(.*?)&#39;/g, '<span class="s">&#39;$1&#39;</span>')}`
-                           : t === "c" ? `<span class="c">${esc(line)}</span>` : esc(line);
+    const fmt = ([t, line, cls]) =>
+        t === "q" ? `<span class="p">&gt;</span> ${esc(line).replace(kw, '<span class="k">$1</span>').replace(/&#39;(.*?)&#39;/g, '<span class="s">&#39;$1&#39;</span>')}`
+      : t === "c" ? `<span class="c">${esc(line)}</span>`
+      : t === "h" ? `<span class="h">${esc(line).replace(/\|/g, bar)}</span>`
+      : t === "d" ? `<span class="d">${esc(line)}</span>`
+      : t === "r" ? fmtRow(line, cls)
+      : t === "l" ? line.split(", ").map((x, i) => `<span class="t${i % 4 + 1}">${esc(x)}</span>`).join('<span class="d">, </span>')
+      : esc(line);
     const pre = con.querySelector(".term-b");
     pre.innerHTML = '<span class="cur"></span>';
     const run = () => {
@@ -219,22 +249,28 @@
     countObs.observe(b);
   });
 
-  /* ---------- story guide ---------- */
+  /* ---------- story guide: walks to each part of the page and tells that part of the story ---------- */
+  const q = s => document.querySelector(s);
   const stops = [
-    { el: document.querySelector(".hero"), text: "Hi, I'm Gowtham, a data analyst in Dublin. Let me show you around. Tap Next, or just scroll." },
-    { el: document.getElementById("about"), text: "I think in SQL, so here's my career as a query. Watch it run, then keep scrolling." },
-    { el: document.getElementById("work"), text: "At Vhi I own the reporting for a member-enrolment programme. At HSBC I led a team of four analysts. Here's what I built and what changed." },
-    { el: document.getElementById("projects"), text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
-    { el: document.getElementById("skills"), text: "My daily kit: SQL, Python, Tableau and Power BI. I also make sure the reports land on time, every week." },
-    { el: document.getElementById("contact"), text: "That's the tour! If you need an analyst who turns data into decisions, let's talk." }
+    { el: q(".hero"),        at: 0.86, text: "Hi, I'm Gowtham, a data analyst in Dublin. Walk with me and I'll tell you my story. Tap Next, or just scroll." },
+    { el: q("#about"),       at: 0.06, text: "I think in SQL, so here's my career as three queries. Watch them run." },
+    { el: cases[0],          at: 0.88, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme, from the first call to clinical onboarding." },
+    { el: cases[1],          at: 0.08, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
+    { el: cases[2],          at: 0.86, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
+    { el: q("#projects"),    at: 0.06, text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
+    { el: q("#skills"),      at: 0.86, text: "My daily kit: SQL, Python, Tableau and Power BI, backed by Salesforce's Tableau Desktop II and Tableau Prep I." },
+    { el: q("#contact"),     at: 0.62, text: "That's my story so far. If you need an analyst who turns data into decisions, let's talk." }
   ].filter(s => s.el);
   if (!stops.length) return;
 
-  const SUIT = "#1d2742", SKIN = "#b07a52", SKIN2 = "#9c6844", HAIR = "#17120f";
+  const SUIT = "#1d2742", SKIN = "#b07a52", SKIN2 = "#9c6844", HAIR = "#17120f", PANTS = "#141a2e", SHOE = "#0b0f1c";
   const svg = `
-  <svg viewBox="0 0 120 160" aria-hidden="true"><g class="bob">
-    <ellipse cx="60" cy="156" rx="34" ry="4" fill="#000" opacity=".15"/>
-    <path d="M20 156c0-30 15-50 40-50s40 20 40 50z" fill="${SUIT}"/>
+  <svg viewBox="0 0 120 200" aria-hidden="true">
+    <ellipse cx="60" cy="197" rx="30" ry="3.5" fill="#000" opacity=".18"/>
+    <g class="legL"><rect x="43" y="144" width="14" height="48" rx="6" fill="${PANTS}"/><ellipse cx="48" cy="192" rx="10" ry="4.5" fill="${SHOE}"/></g>
+    <g class="legR"><rect x="63" y="144" width="14" height="48" rx="6" fill="${PANTS}"/><ellipse cx="72" cy="192" rx="10" ry="4.5" fill="${SHOE}"/></g>
+    <g class="bob">
+    <path d="M24 158c0-30 13-52 36-52s36 22 36 52z" fill="${SUIT}"/>
     <path d="M48 106l12 30 12-30z" fill="#f4f6fb"/>
     <path d="M57 110h6l2 6-5 26-5-26z" fill="#141a2e"/>
     <path d="M47 106l13 22-8 6-9-24zM73 106l-13 22 8 6 9-24z" fill="#2a3558"/>
@@ -263,49 +299,94 @@
   const g = document.createElement("div");
   g.id = "guide";
   g.innerHTML = `
-    <div class="g-bubble" role="status" aria-live="polite">
+    <div class="g-bubble hidden" role="status" aria-live="polite">
       <p></p>
       <div class="g-ctl"><button class="ghost" data-a="hide" aria-label="Hide guide">Hide</button><small></small><button data-a="next">Next</button></div>
     </div>
-    <button class="g-buddy waving" aria-label="Show or hide the story guide">${svg}</button>`;
+    <div class="g-walker"><button class="g-buddy" aria-label="Show or hide the story guide">${svg}</button></div>`;
   document.body.appendChild(g);
 
   const bubble = g.querySelector(".g-bubble"), para = bubble.querySelector("p"), count = bubble.querySelector("small");
-  const nextBtn = bubble.querySelector('[data-a="next"]'), buddy = g.querySelector(".g-buddy");
-  let current = -1, timer = null;
+  const nextBtn = bubble.querySelector('[data-a="next"]'), walker = g.querySelector(".g-walker"), buddy = g.querySelector(".g-buddy");
+  const vw = () => document.documentElement.clientWidth;
+  const bw = () => buddy.offsetWidth;
+  let current = -1, timer = null, autoHide = null, walkTimer = null, token = 0, x = null;
 
-  const say = i => {
-    if (i === current) return;
-    current = i;
-    clearInterval(timer);
+  // ---- walking ----
+  const spotFor = i => Math.round(stops[i].at * Math.max(0, vw() - bw()));
+  const faceCentre = () => buddy.classList.toggle("left", x + bw() / 2 > vw() / 2);
+  const placeBubble = () => {
+    const right = x + bw() / 2 < vw() / 2;            // guide on the left half: bubble opens to the right
+    bubble.classList.toggle("right", right);
+    if (vw() <= 600) { bubble.style.left = "12px"; bubble.style.right = "12px"; return; }
+    if (right) { bubble.style.left = (x + bw() - 10) + "px"; bubble.style.right = "auto"; }
+    else { bubble.style.right = (vw() - x - 10) + "px"; bubble.style.left = "auto"; }
+  };
+  const jumpTo = tx => { x = tx; walker.style.transition = "none"; walker.style.transform = `translateX(${x}px)`; };
+  const walkTo = (tx, arrived) => {
+    clearTimeout(walkTimer);
+    if (x === null) { jumpTo(tx); faceCentre(); arrived(); return; }
+    const dist = Math.abs(tx - x);
+    if (dist < 6) { buddy.classList.remove("walking"); faceCentre(); arrived(); return; }
+    const secs = Math.min(4, Math.max(0.7, dist / 190));   // ~190px per second
+    buddy.classList.toggle("left", tx < x);                // face the way we walk
+    buddy.classList.add("walking");
+    walker.style.transition = `transform ${secs}s linear`;
+    walker.style.transform = `translateX(${tx}px)`;
+    x = tx;
+    walkTimer = setTimeout(() => { buddy.classList.remove("walking"); faceCentre(); arrived(); }, secs * 1000);
+  };
+
+  // ---- talking ----
+  const scheduleAutoHide = () => { clearTimeout(autoHide); autoHide = setTimeout(() => bubble.classList.add("hidden"), 7000); };
+  bubble.addEventListener("mouseenter", () => clearTimeout(autoHide));
+  bubble.addEventListener("mouseleave", () => { if (bubble.classList.contains("done")) scheduleAutoHide(); });
+
+  let hidden = false;
+  try { hidden = localStorage.getItem("guideHidden") === "1"; } catch (e) {}
+
+  const speak = i => {
     const text = stops[i].text;
     count.textContent = `${i + 1} / ${stops.length}`;
     nextBtn.textContent = i === stops.length - 1 ? "Back to top" : "Next";
-    bubble.classList.remove("done");
+    placeBubble();
+    bubble.classList.remove("hidden", "done");
     buddy.classList.remove("waving"); void buddy.offsetWidth;
     if (i === 0 || i === stops.length - 1) buddy.classList.add("waving");
-    if (reduce) { para.textContent = text; bubble.classList.add("done"); return; }
+    if (reduce) { para.textContent = text; bubble.classList.add("done"); scheduleAutoHide(); return; }
     let n = 0;
     para.textContent = "";
     buddy.classList.add("talk");
     timer = setInterval(() => {
       n += 2;
       para.textContent = text.slice(0, n);
-      if (n >= text.length) { clearInterval(timer); buddy.classList.remove("talk"); bubble.classList.add("done"); }
+      if (n >= text.length) { clearInterval(timer); buddy.classList.remove("talk"); bubble.classList.add("done"); scheduleAutoHide(); }
     }, 28);
   };
 
-  let hidden = false;
-  try { hidden = localStorage.getItem("guideHidden") === "1"; } catch (e) {}
+  const say = i => {
+    if (i === current) return;
+    current = i;
+    const my = ++token;
+    clearInterval(timer); clearTimeout(autoHide);
+    buddy.classList.remove("talk", "waving");
+    bubble.classList.add("hidden");
+    walkTo(spotFor(i), () => { if (my === token && !hidden) speak(i); });
+  };
+
   const setHidden = h => {
     hidden = h;
-    bubble.classList.toggle("hidden", h);
+    clearTimeout(autoHide);
     try { localStorage.setItem("guideHidden", h ? "1" : "0"); } catch (e) {}
-    if (!h) { const i = current; current = -1; say(Math.max(i, 0)); }
+    if (h) { clearInterval(timer); buddy.classList.remove("talk"); bubble.classList.add("hidden"); }
+    else { const i = current; current = -1; say(Math.max(i, 0)); }
   };
-  if (hidden) bubble.classList.add("hidden");
 
-  buddy.addEventListener("click", () => setHidden(!hidden));
+  buddy.addEventListener("click", () => {
+    // Bubble folded away on its own: repeat the current part instead of switching the guide off.
+    if (!hidden && bubble.classList.contains("hidden")) { const i = current; current = -1; say(Math.max(i, 0)); return; }
+    setHidden(!hidden);
+  });
   bubble.addEventListener("click", e => {
     const a = e.target.closest("button")?.dataset.a;
     if (a === "hide") setHidden(true);
@@ -316,14 +397,23 @@
     }
   });
 
-  const visible = new Map();
-  const stopObs = new IntersectionObserver(entries => {
-    entries.forEach(e => visible.set(e.target, e.isIntersecting ? e.intersectionRect.height : 0));
-    let best = 0, bestR = -1;
-    stops.forEach((s, i) => { const r = visible.get(s.el) || 0; if (r > bestR) { bestR = r; best = i; } });
-    if (bestR > 0 && !hidden) say(best);
-  }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
-  stops.forEach(s => stopObs.observe(s.el));
+  // ---- which part of the story is on screen ----
+  const pick = () => {
+    const vh = window.innerHeight, de = document.documentElement;
+    if (de.scrollTop + vh >= de.scrollHeight - 8) return stops.length - 1;
+    let best = 0;
+    stops.forEach((s, i) => { if (s.el.getBoundingClientRect().top < vh * 0.55) best = i; });
+    return best;
+  };
+  let settle = null;
+  window.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => say(pick()), 180); }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (current < 0) return;
+    clearTimeout(walkTimer); buddy.classList.remove("walking");
+    jumpTo(spotFor(current)); faceCentre(); placeBubble();
+  });
 
-  setTimeout(() => { if (!hidden && current < 0) say(0); }, reduce ? 0 : 900);
+  // Enter from the left edge, then walk to the first stop.
+  jumpTo(-bw() - 20);
+  setTimeout(() => say(pick()), reduce ? 200 : 700);
 })();
