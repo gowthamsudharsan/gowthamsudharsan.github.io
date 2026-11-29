@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Quest</title>
+<meta name="description" content="Learn AI for data analytics by playing: 26 levels, 78 challenges and hands-on machine learning labs in your browser.">
+<meta property="og:title" content="AI Quest: learn AI for data analytics by playing">
+<meta property="og:description" content="26 levels, 78 challenges and 14 hands-on machine learning labs, from AI basics to prompt engineering and responsible AI. Built with Claude AI.">
+<meta property="og:image" content="https://gowthamsudharsan.github.io/images/ai-quest.png">
+<meta property="og:url" content="https://gowthamsudharsan.github.io/ai-quest/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a real game for working analysts — encouraging, precise, plain words, no hype
+   IDEA: the world map is a circuit board; each concept is a solder pad that lights up like an LED when you master it
+   PICTURE: illustrated PCB with copper trace, 8 labelled chips (worlds), glowing pads and Byte the robot guide; labs are live charts you drag and click
+   COLOUR and TYPE: PCB green field, copper trace, silkscreen white, amber LED accent #ff8a00, green LED for mastery; Chakra Petch titles, Nunito body, JetBrains Mono numbers
+   LAYOUT: HUD bar; full-width board band; world cards; level = lesson card + challenge console side by side, stacked under 1100px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7f4,#07110c);--card:light-dark(#ffffff,#0f1e17);--ink:light-dark(#0e1e16,#e3eee7);--mut:light-dark(#4c6156,#97b0a3);--line:light-dark(#d6e3da,#21372b);
+--pcb:light-dark(#17724b,#0b3523);--pcb2:light-dark(#0f5a3a,#06251a);--copper:#d9964c;--silk:#f3f0e2;--acc:#ff8a00;--acc2:light-dark(#c45f00,#ffad4d);--led:#3dff8f;
+--ok:light-dark(#137a43,#4ade80);--okbg:light-dark(#e2f5ea,#0f3320);--bad:light-dark(#c2352a,#ff8a7e);--badbg:light-dark(#fdeceb,#3a1a1b);
+--p1:light-dark(#1f7fd0,#5fb4ff);--p2:light-dark(#e2483a,#ff7a6b);--p3:light-dark(#d98a00,#ffbb4d);--grid:light-dark(#e6eee9,#1a2d23);--plot:light-dark(#fbfdfb,#0b1812)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Chakra Petch',Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:light-dark(#e9f2ec,#183026);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{font:13.5px/1.6 'JetBrains Mono',monospace;background:#0b1a13;color:#d6e8dc;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:10px 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px 'Chakra Petch',sans-serif;color:var(--ink);text-decoration:none}.logo svg{width:36px;height:36px}
+.nav{display:flex;gap:6px}
+.rank{display:flex;align-items:center;gap:10px;margin-inline-start:auto;flex-wrap:wrap}
+.rk{font-weight:800;font-size:14px}.rk small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.xpbar{width:150px;height:12px;border-radius:9px;background:light-dark(#e1ebe4,#1c3326);overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffc266,var(--acc));transition:width .6s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:light-dark(#fff1e0,#33230c);color:var(--acc2);font-weight:800;font-size:14px;white-space:nowrap}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;justify-content:center}
+.btn:hover{border-color:var(--pcb)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d00;box-shadow:0 4px 0 #b25c00}.btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #b25c00}
+.btn.on{border-color:var(--pcb);background:light-dark(#e3f3ea,#143424)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+/* board */
+.board{background:var(--pcb);padding:22px max(4vw,14px) 24px;color:var(--silk)}
+.btop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;max-width:1400px;margin:0 auto 14px}
+.btop h1{font-size:clamp(30px,4vw,46px)}.btop p{margin:4px 0 0;font-size:17px;max-width:64ch;opacity:.95}
+.bot{width:84px;height:84px;flex:none}
+.mapwrap{max-width:1400px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px rgba(0,20,10,.4);border:4px solid light-dark(#0c4a30,#05200f)}
+#map{display:block;width:100%;min-width:900px;height:auto}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible .pad{stroke:var(--acc);stroke-width:7}
+.node:hover .pad{stroke:#ffd29a}
+.pulse{animation:pulse 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{50%{transform:scale(1.5);opacity:.1}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;max-width:1400px;margin:14px auto 0;font-weight:700;font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px}.stat b{font:600 20px 'Chakra Petch';margin-inline-end:4px}
+.wrap{max-width:1400px;margin:0 auto;padding:28px max(4vw,14px) 60px}
+.secthead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.secthead h2{font-size:32px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.world{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.world h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.chip{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#06140d;font:700 15px 'Chakra Petch';flex:none}
+.chl{list-style:none;margin:0;padding:0}
+.chl button{width:100%;display:flex;align-items:center;gap:10px;text-align:start;background:none;border:0;padding:8px 6px;border-radius:10px;min-height:44px}
+.chl button:hover{background:light-dark(#eef6f1,#16291f)}.chl button[disabled]{opacity:.45;cursor:not-allowed}
+.chl .n{font:600 14px 'Chakra Petch';width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:light-dark(#e6efe9,#1b3226);flex:none}
+.chl .t{flex:1;font-weight:700;font-size:15px}
+.stars{color:#f5b301;letter-spacing:1px;white-space:nowrap}.stars .e{color:light-dark(#cad8cf,#2f4a3b)}
+/* level */
+.lvhead{background:var(--pcb);color:var(--silk);padding:20px max(4vw,14px)}
+.lvhead .in{max-width:1500px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lvhead h1{font-size:clamp(28px,3.4vw,40px)}.crumb{font-weight:800;font-size:14px;opacity:.9}.grow{flex:1;min-width:220px}
+.lvhead .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:var(--silk)}
+.lvgrid{max-width:1500px;margin:0 auto;padding:22px max(4vw,14px) 60px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media(max-width:1100px){.lvgrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,26px)}
+.lesson h2{font-size:23px;margin-bottom:8px}.lesson p,.lesson li{max-width:68ch}.lesson ul,.lesson ol{padding-inline-start:20px}.lesson li{margin-bottom:4px}
+.exbox{margin-top:16px;padding:14px;border-radius:12px;background:light-dark(#eef7f1,#132a1e);border-inline-start:4px solid var(--pcb)}.exbox h3{font-size:16px;margin-bottom:6px}
+.tipbox{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;border-radius:12px;background:light-dark(#fff4e6,#2a1d0c);border:1px solid light-dark(#ffd7a8,#5b3a12)}
+.tipbox svg{width:54px;height:54px;flex:none}.tipbox p{margin:0;font-weight:600}
+table.mini{border-collapse:collapse;margin:8px 0;font-size:14px}table.mini th,table.mini td{border:1px solid var(--line);padding:5px 10px;text-align:end}table.mini th:first-child,table.mini td:first-child{text-align:start}table.mini th{background:light-dark(#eef5f0,#17291f)}
+.quest{position:sticky;top:76px}@media(max-width:1100px){.quest{position:static}}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:6px}
+.tab small{font-weight:700;color:var(--mut);font-size:13px}.tab.cur{border-color:var(--acc);background:light-dark(#fff3e4,#2e200c)}.tab.done small{color:var(--ok)}
+.q{font-size:17px;margin:0 0 12px;font-weight:600}
+.lvl{display:inline-block;font:600 13px 'Chakra Petch';padding:3px 10px;border-radius:99px;margin-inline-end:8px;color:#fff;vertical-align:2px}.l0{background:#1f9a5e}.l1{background:#c98400}.l2{background:#d4473a}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:11px 14px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.opt:hover{border-color:var(--pcb)}.opt .lt{font:600 13px 'JetBrains Mono';width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:light-dark(#e6efe9,#1b3226);flex:none;margin-top:1px}
+.opt.sel{border-color:var(--acc);background:light-dark(#fff6ec,#2c1f0d)}.opt.sel .lt{background:var(--acc);color:#1a0d00}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt[disabled]{cursor:default}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{font:600 18px 'JetBrains Mono',monospace;min-height:48px;width:220px;max-width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.numrow input:focus{border-color:var(--acc);outline:none}.unit{font-weight:800;color:var(--mut)}
+.ordarea h4{margin:10px 0 6px;font-size:14px;color:var(--mut)}
+.slots{display:grid;gap:6px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.slots .opt .lt{background:var(--pcb);color:var(--silk)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bar .sp{flex:1}
+.verdict{border-radius:12px;padding:12px 14px;margin:6px 0 12px;font-weight:700;display:none}
+.verdict.show{display:block}.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.info{background:light-dark(#e9f4ee,#132a1e);color:var(--ink)}
+.verdict p{margin:4px 0 0;font-weight:600;color:var(--ink)}
+.hint{display:none;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:light-dark(#eef7f1,#132a1e);border-inline-start:4px solid var(--pcb)}.hint.show{display:block}
+.done-banner{display:none;margin-top:14px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#1f9a5e,#17724b);color:#fff;align-items:center;gap:14px;flex-wrap:wrap}
+.done-banner.show{display:flex}.done-banner h3{font-size:22px}.done-banner p{margin:2px 0 0;font-weight:700}.done-banner .btn{margin-inline-start:auto;background:#fff;color:#0f5a3a;border-color:#fff}
+/* labs */
+.lab{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--plot)}
+.lab svg.plot{display:block;width:100%;height:auto;touch-action:manipulation}
+.lab .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 18px;margin-top:10px}
+.lab label{display:grid;gap:2px;font-weight:700;font-size:14px}
+.lab label span{display:flex;justify-content:space-between}.lab label b{font-family:'JetBrains Mono';color:var(--acc2)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--mut);background:var(--card)}.kpi b{display:block;font:600 18px 'JetBrains Mono';color:var(--ink)}
+.kpi.good b{color:var(--ok)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cm{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:4px;font-size:13px;font-weight:700;max-width:320px}
+.cm div{padding:6px 8px;border-radius:8px;text-align:center}.cm .h{color:var(--mut)}.cm .tp,.cm .tn{background:var(--okbg);color:var(--ok)}.cm .fp,.cm .fn{background:var(--badbg);color:var(--bad)}
+.cm b{display:block;font:600 18px 'JetBrains Mono'}
+.chips{display:grid;gap:8px}
+.pchip{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:10px 12px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.pchip .bx{width:20px;height:20px;border-radius:5px;border:2px solid var(--mut);flex:none;margin-top:1px;display:grid;place-items:center;font-size:13px}
+.pchip.sel{border-color:var(--acc)}.pchip.sel .bx{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+.preview{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto}
+/* glossary */
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:16px}
+.gl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.gl b{font-family:'Chakra Petch';font-size:17px}.gl p{margin:4px 0 0}
+.search{font:600 16px Nunito;min-height:48px;width:min(100%,420px);padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+/* overlays */
+#loading{display:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;z-index:60;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:12px;font-weight:800;transition:.35s;pointer-events:none;max-width:calc(100vw - 30px);text-align:center}.toast.show{transform:translate(-50%,0);opacity:1}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(3,15,9,.6);display:none;place-items:center;padding:20px}.modal.show{display:grid}.modal .card{max-width:420px;text-align:center}.modal h2{font-size:28px;margin:8px 0}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:65;width:100%;height:100%}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
+@media(max-width:600px){.btop{grid-template-columns:auto minmax(0,1fr)}.btop .stats{grid-column:1/-1}.bot{width:62px;height:62px}.xpbar{width:90px}.rk small{display:none}.hud{gap:8px}.tab{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="byte" viewBox="0 0 100 100">
+<ellipse cx="50" cy="95" rx="26" ry="4" fill="rgba(0,0,0,.2)"/>
+<path d="M50 6 v12" stroke="#7a8b84" stroke-width="3"/><circle cx="50" cy="6" r="5" fill="#ff8a00"/>
+<rect x="18" y="18" width="64" height="46" rx="14" fill="#e9efec"/><rect x="50" y="18" width="32" height="46" rx="14" fill="#d3ddd8"/><rect x="50" y="10" width="10" height="46" fill="#d3ddd8"/>
+<rect x="26" y="26" width="48" height="30" rx="9" fill="#0e2a1d"/>
+<circle cx="39" cy="40" r="5.5" fill="#3dff8f"/><circle cx="61" cy="40" r="5.5" fill="#3dff8f"/><path d="M42 49 q8 5 16 0" stroke="#3dff8f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="12" y="34" width="7" height="14" rx="3" fill="#ff8a00"/><rect x="81" y="34" width="7" height="14" rx="3" fill="#ff8a00"/>
+<rect x="30" y="66" width="40" height="22" rx="8" fill="#e9efec"/><rect x="50" y="66" width="20" height="22" rx="8" fill="#d3ddd8"/>
+<rect x="40" y="71" width="20" height="10" rx="3" fill="#17724b"/><circle cx="45" cy="76" r="2" fill="#3dff8f"/><circle cx="55" cy="76" r="2" fill="#ff8a00"/>
+<path d="M30 74 l-10 8 M70 74 l10 8" stroke="#9aa8a2" stroke-width="5" stroke-linecap="round"/>
+</symbol></defs></svg>
+
+<header class="hud">
+ <a class="logo" href="#map" aria-label="AI Quest home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg>AI Quest</a>
+ <nav class="nav"><button class="btn sm" id="navMap">Map</button><button class="btn sm" id="navGl">Glossary</button></nav>
+ <div class="rank"><div class="rk" id="rkName">AI Curious<small id="rkNext"></small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/78</span></div>
+</header>
+<main id="view"></main>
+<footer>AI Quest · all datasets are invented sample data for practice · general information, not legal advice · progress is saved on this device</footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:96px;height:96px"><use href="#byte"/></svg><h2 id="mTitle">Rank up!</h2><p id="mText"></p><button class="btn pri" id="mClose">Keep going</button></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ================= LAB DATA & MATHS (pure functions, sample data) ================= */
+const LABDATA=(()=>{
+  let s=7331;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const R={};
+  /* --- fitline: ad spend (k€) vs sales (k units) --- */
+  const fx=[1.5,3,4,5.5,7,8,9.5,11,12.5,14,16,18.5];
+  const fy=fx.map(x=>+(3.2*x+12+gauss()*4).toFixed(1));
+  const rmse=(m,b)=>Math.sqrt(fx.reduce((t,x,i)=>t+(fy[i]-(m*x+b))**2,0)/fx.length);
+  let best={m:0,b:0,r:1e9};
+  for(let m=0;m<=6.0001;m+=0.05)for(let b=0;b<=40.0001;b+=0.5){const r=rmse(m,b);if(r<best.r)best={m:+m.toFixed(2),b:+b.toFixed(1),r}}
+  R.fit={x:fx,y:fy,rmse,best};
+  /* --- degree: polynomial over/underfitting --- */
+  const dx=[],dy=[];for(let i=0;i<16;i++){const x=(i+0.3+rnd()*0.4)/16;dx.push(+x.toFixed(3));dy.push(+(Math.sin(2*Math.PI*x)+gauss()*0.22).toFixed(3))}
+  const val=[2,5,8,11,14];const trainIdx=dx.map((_,i)=>i).filter(i=>!val.includes(i));
+  function polyfit(xs,ys,d){const n=d+1,A=Array.from({length:n},()=>Array(n+1).fill(0));
+    xs.forEach((x0,k)=>{const x=2*x0-1;const p=[];for(let j=0;j<n;j++)p.push(x**j);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=p[i]*p[j];A[i][n]+=p[i]*ys[k]}});
+    for(let i=0;i<n;i++)A[i][i]+=1e-9;
+    for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;[A[c],A[piv]]=[A[piv],A[c]];
+      for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let j=c;j<=n;j++)A[r][j]-=f*A[c][j]}}
+    return A.map((row,i)=>row[n]/row[i])}
+  const peval=(co,x0)=>{const x=2*x0-1;return co.reduce((t,c,j)=>t+c*x**j,0)};
+  const deg=[];for(let d=1;d<=9;d++){const co=polyfit(trainIdx.map(i=>dx[i]),trainIdx.map(i=>dy[i]),d);
+    const e=idx=>Math.sqrt(idx.reduce((t,i)=>t+(dy[i]-peval(co,dx[i]))**2,0)/idx.length);deg.push({d,co,tr:e(trainIdx),va:e(val)})}
+  R.deg={x:dx,y:dy,val,trainIdx,deg,peval,best:deg.reduce((a,b)=>b.va<a.va?b:a).d};
+  /* --- threshold: churn probabilities --- */
+  const pos=[0.95,0.88,0.81,0.74,0.66,0.52,0.41,0.33],neg=[0.79,0.61,0.47,0.38,0.29,0.22,0.18,0.12,0.09,0.06,0.04,0.02];
+  const cust=[...pos.map(p=>({p,y:1})),...neg.map(p=>({p,y:0}))].sort((a,b)=>b.p-a.p).map((c,i)=>({...c,id:'C'+String(101+i)}));
+  const cm=t=>{let tp=0,fp=0,fn=0,tn=0;cust.forEach(c=>{const pr=c.p>=t-1e-9;if(pr&&c.y)tp++;else if(pr)fp++;else if(c.y)fn++;else tn++});
+    const prec=tp+fp?tp/(tp+fp):0,rec=tp/(tp+fn),f1=prec+rec?2*prec*rec/(prec+rec):0;return{tp,fp,fn,tn,prec,rec,f1,acc:(tp+tn)/cust.length}};
+  const ts=[];for(let t=0;t<=100;t++)ts.push(cm(t/100));
+  R.thr={cust,cm,minFPfullRecall:Math.min(...ts.filter(m=>m.rec===1).map(m=>m.fp)),bestF1:Math.max(...ts.map(m=>m.f1))};
+  /* --- split: loan defaults, Gini --- */
+  const inc=[22,28,31,35,38,42,45,48,52,55,60,64,70,75,82,90],debt=[0.62,0.55,0.48,0.66,0.35,0.58,0.30,0.52,0.25,0.44,0.20,0.38,0.15,0.28,0.12,0.18],def=[1,1,1,1,0,1,0,1,0,0,0,0,0,0,0,0];
+  const gini=(f,t)=>{const v=f==='income'?inc:debt;const L=[],Rr=[];v.forEach((x,i)=>(x<t?L:Rr).push(def[i]));
+    const g=a=>{if(!a.length)return 0;const p=a.reduce((s,x)=>s+x,0)/a.length;return 1-p*p-(1-p)**2};
+    return{w:(L.length*g(L)+Rr.length*g(Rr))/def.length,L,R:Rr}};
+  R.split={inc,debt,def,gini};
+  /* --- k-means blobs --- */
+  const centres=[[25,70],[70,75],[50,25]];const pts=[];
+  centres.forEach(([cx,cy])=>{for(let i=0;i<14;i++)pts.push([+(cx+gauss()*7).toFixed(1),+(cy+gauss()*7).toFixed(1)])});
+  const assign=(C)=>pts.map(p=>{let bi=0,bd=1e9;C.forEach((c,i)=>{const d=(p[0]-c[0])**2+(p[1]-c[1])**2;if(d<bd){bd=d;bi=i}});return bi});
+  const inertia=(C,a)=>pts.reduce((t,p,i)=>t+(p[0]-C[a[i]][0])**2+(p[1]-C[a[i]][1])**2,0);
+  const update=(C,a)=>C.map((c,k)=>{const m=pts.filter((_,i)=>a[i]===k);return m.length?[m.reduce((t,p)=>t+p[0],0)/m.length,m.reduce((t,p)=>t+p[1],0)/m.length]:c});
+  const runK=(C)=>{for(let it=0;it<50;it++){const a=assign(C);const N=update(C,a);if(N.every((c,i)=>c[0]===C[i][0]&&c[1]===C[i][1]))break;C=N}return C};
+  const elbow=[];for(let k=1;k<=6;k++){let bestI=1e12,bestC=null;for(let r=0;r<12;r++){let C=[];const idx=new Set();while(C.length<k){const j=Math.floor(rnd()*pts.length);if(!idx.has(j)){idx.add(j);C.push(pts[j].slice())}}C=runK(C);const I=inertia(C,assign(C));if(I<bestI){bestI=I;bestC=C}}elbow.push({k,I:bestI,C:bestC})}
+  R.km={pts,assign,inertia,update,runK,elbow,best:elbow[2].I,centres};
+  /* --- z-score fraud --- */
+  const amt=[];for(let d=0;d<30;d++)amt.push(Math.round(120+gauss()*18));
+  amt[7]=410;amt[18]=385;amt[25]=455;amt[13]=210;
+  const mean=amt.reduce((t,x)=>t+x,0)/amt.length,sd=Math.sqrt(amt.reduce((t,x)=>t+(x-mean)**2,0)/amt.length);
+  R.z={amt,fraud:[7,18,25],mean,sd,z:amt.map(x=>(x-mean)/sd)};
+  /* --- forecasting --- */
+  const sales=[];for(let t=0;t<24;t++)sales.push(Math.round(200+t+60*Math.sin(2*Math.PI*(t-2)/12)+gauss()*5));
+  const fc=(m,t)=>m==='season'?sales[t-12]:sales.slice(t-m,t).reduce((a,b)=>a+b,0)/m;
+  const methods=[1,2,3,4,5,6,'season'];
+  const mae=m=>{let e=0;for(let t=12;t<24;t++)e+=Math.abs(sales[t]-fc(m,t));return e/12};
+  R.fc={sales,fc,methods,mae,best:methods.reduce((a,b)=>mae(b)<mae(a)?b:a)};
+  /* --- perceptron: study hours vs practice tests --- */
+  const P=[[1,2,0],[2,1,0],[2,4,0],[3,3,0],[1,6,0],[4,2,0],[3,5,0],[5,3,0],[2,7,0],[6,1,0],[5,8,1],[7,6,1],[6,7,1],[8,4,1],[9,5,1],[7,8,1],[4,9,1],[9,2,1],[8,8,1],[6,9,1]];
+  R.per={pts:P,acc:(w1,w2,b)=>P.filter(([x,y,l])=>((w1*x+w2*y+b)>=0?1:0)===l).length/P.length};
+  return R;
+})();
+
+/* ================= WORLDS & CHAPTERS ================= */
+const WORLDS=[{name:'AI Foundations',hue:'#ffb000'},{name:'Data Docks',hue:'#4fb3e8'},{name:'Regression Ridge',hue:'#ff7a5c'},{name:'Classification Core',hue:'#b48cff'},{name:'Pattern Caves',hue:'#3fd0a6'},{name:'Neural Network Hub',hue:'#ff6fae'},{name:'GenAI Lab',hue:'#7fd1ff'},{name:'Responsible AI',hue:'#c7e86b'}];
+
+const CHAPTERS=[
+/* ---------- WORLD 1 ---------- */
+{w:0,t:'What AI really is',k:'AI, machine learning, deep learning and GenAI',
+ l:`<p><b>Artificial intelligence (AI)</b> is any computer system doing tasks that normally need human thinking: spotting patterns, making predictions, understanding language.</p>
+<p>Think of it as nesting dolls:</p><ul><li><b>AI</b> — the big doll: any "smart" behaviour, even hand-written rules.</li><li><b>Machine learning (ML)</b> — learns patterns <i>from data</i> instead of you writing every rule.</li><li><b>Deep learning</b> — ML using many-layered <b>neural networks</b>; great for images, speech and text.</li><li><b>Generative AI</b> — deep learning models that <i>create</i> new content: text, code, images. <b>Large language models (LLMs)</b> such as Claude, GPT and Gemini are the best known.</li></ul>
+<p>The key shift: with a rule you tell the computer <i>how</i>. With ML you show it <i>examples</i> and it works out the how.</p>`,
+ ex:`<b>Rule:</b> IF claim_amount &gt; 10,000 THEN flag.<br><b>Machine learning:</b> learn from 50,000 past claims which combination of amount, timing, provider and history predicts fraud — including patterns nobody thought to write down.`,
+ tip:'In interviews, "AI" is a buzzword. Say which kind you mean: a forecasting model, a classifier, or an LLM summarising text.',
+ c:[{y:'mcq',q:'Which of these is <b>machine learning</b> rather than a hand-written rule?',o:['IF age > 65 THEN segment = "Senior"','A model that learned from 50,000 past claims which new claims are likely to be fraud','A VLOOKUP that pulls a product price','A pivot table summing sales by region'],a:1,h:'Which one learned its logic from examples?',e:'Only the fraud model learned its logic from historical data. The others follow rules a person wrote.'},
+    {y:'order',q:'Put these in order from the <b>broadest</b> idea to the <b>most specific</b>.',o:['Artificial intelligence','Machine learning','Deep learning','Large language models'],h:'Each one is a subset of the one before.',e:'LLMs are a type of deep learning model, deep learning is a type of ML, and ML is one way to build AI.'},
+    {y:'multi',q:'Which of these tasks are <b>generative AI</b>? Select all that apply.',o:['Drafting a summary of 200 survey comments','Forecasting next month\'s call volume with regression','Writing a first-draft SQL query from a plain-English request','Creating a chart image from a text description','Clustering customers into segments'],a:[0,2,3],h:'Generative = it creates new content.',e:'Summaries, SQL drafts and images are new content created by a model. Forecasting and clustering are classic (non-generative) ML.'}]},
+{w:0,t:'How machines learn',k:'Features, labels, training and prediction',
+ l:`<p>Every ML project has the same building blocks:</p><ul><li><b>Features</b> — the input columns the model looks at (tenure, monthly fee, support calls).</li><li><b>Label / target</b> — the answer you want to predict (did they churn: yes/no).</li><li><b>Training</b> — the model sees many rows <i>with</i> answers and adjusts its internal numbers (<b>parameters</b>) to make fewer mistakes.</li><li><b>Prediction (inference)</b> — the trained model gets new rows <i>without</i> answers and makes its best guess.</li></ul>
+<p>It's like a student learning from worked examples with the answers at the back, then sitting the exam.</p>`,
+ ex:`A trained model might be as simple as <code>price = 2,000 × size_m2 + 50,000</code>. Training found the numbers 2,000 and 50,000 from past sales.`,
+ tip:'When someone hands you a dataset, the first question is always: "What exactly are we predicting, and what do we know at the moment we predict it?"',
+ c:[{y:'mcq',q:'A table has columns <code>tenure_months</code>, <code>monthly_fee</code>, <code>support_calls</code>, <code>churned</code>. You want to predict who will leave. Which column is the <b>label</b>?',o:['tenure_months','monthly_fee','support_calls','churned'],a:3,h:'The label is the thing you want to predict.',e:'churned is the answer the model learns to predict. The other three are features.'},
+    {y:'multi',q:'You want to predict <b>tomorrow\'s call volume</b>. Which are sensible features? Select all that apply.',o:['Day of the week','Public holiday flag','Tomorrow\'s actual call volume','Call volume on the same day last week','The names of agents who worked last month'],a:[0,1,3],h:'A feature must be known before the prediction is made, and plausibly related.',e:'Day, holiday and last week\'s volume are known in advance and predictive. Tomorrow\'s actual volume is the label itself (that would be cheating), and agent names are irrelevant.'},
+    {y:'num',q:'A model predicts <code>price = 2,000 × size_m2 + 50,000</code>. What does it predict for a <b>120 m²</b> apartment?',a:290000,tol:0,unit:'€',h:'2,000 × 120, then add 50,000.',e:'2,000 × 120 = 240,000, plus 50,000 = €290,000.'}]},
+{w:0,t:'Types of machine learning',k:'Supervised, unsupervised and reinforcement',
+ l:`<ul><li><b>Supervised learning</b> — you have labelled examples. Two flavours:<ul><li><b>Regression</b> predicts a <i>number</i> (claim cost, sales next month).</li><li><b>Classification</b> predicts a <i>category</i> (churn yes/no, call reason).</li></ul></li>
+<li><b>Unsupervised learning</b> — no labels. The model finds structure by itself: <b>clustering</b> (customer segments), <b>anomaly detection</b> (odd transactions), dimensionality reduction.</li>
+<li><b>Reinforcement learning</b> — an agent learns by trial and error from rewards (game playing, robotics, tuning recommendations).</li></ul>
+<p>LLMs are pre-trained with <b>self-supervised</b> learning: the "label" is simply the next word in billions of sentences.</p>`,
+ ex:`"Will this member renew?" → classification. "How much will they claim?" → regression. "What natural groups of members exist?" → clustering.`,
+ tip:'Most analyst-facing ML is supervised. If you can name the label column, it\'s supervised.',
+ c:[{y:'mcq',q:'You need to split 10,000 members into groups with similar behaviour, with <b>no predefined groups</b>. Which type of ML is this?',o:['Supervised regression','Supervised classification','Unsupervised clustering','Reinforcement learning'],a:2,h:'Are there labels?',e:'No labels and you want natural groups — that is unsupervised clustering.'},
+    {y:'mcq',q:'Predicting the <b>number of claims next quarter</b> is…',o:['Supervised classification','Supervised regression','Unsupervised clustering','Reinforcement learning'],a:1,h:'Is the answer a number or a category?',e:'The target is a number learned from past quarters, so it is supervised regression.'},
+    {y:'multi',q:'Which of these are <b>classification</b> problems? Select all that apply.',o:['Will this customer churn (yes/no)?','Predict the claim amount in €','Tag a call into one of 8 call reasons','Predict the number of days until discharge','Flag an email as spam or not spam'],a:[0,2,4],h:'Classification answers are categories.',e:'Churn, call reason and spam are categories. Claim amount and days are numbers (regression).'}]},
+/* ---------- WORLD 2 ---------- */
+{w:1,t:'Preparing data for AI',k:'Missing values, outliers, duplicates and scaling',
+ l:`<p><b>Garbage in, garbage out.</b> Most of an ML project is data preparation:</p><ul><li><b>Missing values</b> — drop rows (only if few), fill with the <b>median</b> or most common value, and often add a flag column like <code>age_missing</code>.</li><li><b>Outliers</b> — investigate first (error or real?), then cap, keep or remove.</li><li><b>Duplicates and inconsistent labels</b> — "Dublin", "dublin ", "DUBLIN" must become one value.</li><li><b>Scaling</b> — many models want features on similar ranges. <b>Min-max</b>: (x − min) ÷ (max − min) gives 0–1. <b>Standardising</b>: (x − mean) ÷ std.</li></ul>
+<p>The median is <b>robust</b>: a few huge values barely move it, while they drag the mean.</p>`,
+ ex:`Incomes €30k, €35k, €40k, €45k, €5,000k → mean €1,030k (misleading), median €40k (sensible).`,
+ tip:'Document every cleaning decision. "We filled 3% of missing ages with the median" belongs in your write-up.',
+ c:[{y:'mcq',q:'An income column has a few billionaires and some blanks. What is the best simple value to fill the blanks with?',o:['The mean income','Zero','The median income','Delete the whole column'],a:2,h:'Which average ignores extreme values?',e:'The median is not pulled up by a few huge incomes, so it is a fairer fill. Zero would be wrong, and the mean is distorted.'},
+    {y:'num',q:'Min-max scale the value <b>70</b> where the column min is <b>20</b> and the max is <b>120</b>.',a:0.5,tol:0.001,h:'(x − min) ÷ (max − min)',e:'(70 − 20) ÷ (120 − 20) = 50 ÷ 100 = 0.5.'},
+    {y:'multi',q:'Which steps are good practice before training on a messy customer table? Select all that apply.',o:['Remove exact duplicate rows','Fill missing ages with the median and add an age_missing flag','Standardise "Dublin", "dublin " and "DUBLIN" to one value','Delete every row with any blank, even though that removes 60% of the data','Replace outliers with random values'],a:[0,1,2],h:'Two options destroy information.',e:'De-duplicating, sensible imputation with a flag and fixing labels are standard. Dropping 60% of rows wastes data and can bias it; random replacements invent data.'}]},
+{w:1,t:'Feature engineering',k:'Turning raw columns into useful signals',
+ l:`<p>Models only understand numbers, and they only find patterns you make visible. <b>Feature engineering</b> is creating better inputs:</p><ul><li><b>One-hot encoding</b> for categories with no order: channel = Web/App/Store becomes three 0/1 columns.</li><li><b>Ordinal encoding</b> when order matters: Low=1, Medium=2, High=3.</li><li><b>Date parts</b>: day of week, month, is_weekend, days since last purchase.</li><li><b>Ratios and aggregates</b>: debt ÷ income, claims in last 12 months.</li><li><b>Text</b>: word counts, or <b>embeddings</b> from a language model.</li></ul>
+<p>A good feature often beats a fancier algorithm.</p>`,
+ ex:`<code>channel</code> = App → <code>is_web=0, is_app=1, is_store=0</code>. Coding Web=1, App=2, Store=3 would wrongly suggest Store is "three times" Web.`,
+ tip:'Your domain knowledge is your edge here. An analyst who knows that payday drives spending will build a "days since payday" feature a data scientist might miss.',
+ c:[{y:'mcq',q:'Column <code>channel</code> has values Web, App and Store. What is the best way to encode it?',o:['Web = 1, App = 2, Store = 3','One-hot encoding: three 0/1 columns','Delete it','Replace it with the average channel'],a:1,h:'Is there a natural order between channels?',e:'Channels have no order, so one-hot encoding avoids implying that Store > App > Web.'},
+    {y:'num',q:'You one-hot encode a <code>county</code> column with <b>26</b> distinct values (keeping every column). How many new columns do you get?',a:26,tol:0,h:'One column per category.',e:'One-hot encoding creates one 0/1 column per distinct value: 26.'},
+    {y:'multi',q:'From <code>order_date</code> and <code>amount</code>, which features would help predict <b>weekend spending spikes</b>? Select all that apply.',o:['day_of_week','is_weekend','order_date kept as a raw text string','month','A random row ID'],a:[0,1,3],h:'Pick features that capture time patterns the model can use.',e:'Day of week, weekend flag and month expose the calendar pattern. Raw date text and random IDs carry no usable signal.'}]},
+{w:1,t:'Train/test split & data leakage',k:'Testing on data the model has never seen',
+ l:`<p>A model that has memorised its training data can look perfect and still fail on new data. So we <b>hold out</b> data:</p><ul><li><b>Training set</b> (often 70–80%) — the model learns from it.</li><li><b>Test set</b> (20–30%) — used once at the end to estimate real-world performance.</li><li><b>Validation set / cross-validation</b> — for choosing settings without touching the test set.</li></ul>
+<p>For <b>time series</b>, never shuffle: train on the past, test on the future.</p>
+<p><b>Data leakage</b> is when information that wouldn't be available at prediction time sneaks into the features. Leaky models score brilliantly in testing and fail in production.</p>`,
+ ex:`Predicting readmission at discharge, but including <code>readmission_date</code> as a feature. The model "predicts" perfectly because the answer is in the input.`,
+ tip:'If a model\'s accuracy looks too good to be true (99%+ on a hard business problem), hunt for leakage before celebrating.',
+ c:[{y:'num',q:'You split <b>2,000</b> rows into 80% training and 20% test. How many rows are in the <b>test</b> set?',a:400,tol:0,h:'20% of 2,000.',e:'0.20 × 2,000 = 400 test rows (1,600 for training).'},
+    {y:'mcq',q:'You are forecasting monthly demand using data from 2020 to 2024. Which split is best?',o:['Train on 2020–2023, test on 2024','Shuffle all months randomly, then split 80/20','Train on 2021–2024, test on 2020','Use all the data for both training and testing'],a:0,h:'In real life you always predict the future from the past.',e:'Time-based splits mimic reality. Random shuffling lets the model peek at future months, and testing on training data proves nothing.'},
+    {y:'multi',q:'You predict at discharge whether a patient will be readmitted within 30 days. Which features <b>leak</b> the answer? Select all that apply.',o:['Number of previous admissions','readmission_date','Age','follow_up_claim_amount, paid three weeks after discharge','Length of the current stay'],a:[1,3],h:'Which values only exist after the moment of prediction?',e:'readmission_date and a claim paid three weeks later are only known in the future. The others are known at discharge.'}]},
+/* ---------- WORLD 3 ---------- */
+{w:2,t:'Linear regression',k:'Fitting the best straight line',
+ l:`<p><b>Linear regression</b> predicts a number with a straight line: <code>y = m × x + b</code>.</p><ul><li><b>m (slope)</b> — how much y changes when x goes up by 1.</li><li><b>b (intercept)</b> — the value of y when x is 0.</li></ul>
+<p>Training finds the m and b that make the line's errors as small as possible (usually by minimising squared errors — "least squares"). With several features it becomes <code>y = m₁x₁ + m₂x₂ + … + b</code>.</p>
+<p>In the lab you'll be the training algorithm: move the sliders and watch the error drop.</p>`,
+ ex:`<code>sales = 3.2 × ad_spend + 12</code>: every extra €1k of advertising is linked with about 3,200 more units sold, and with zero spend you'd still expect about 12k.`,
+ tip:'Regression shows association, not proof of cause. "Ad spend explains sales" needs an experiment before you say "ad spend causes sales".',
+ c:[{y:'mcq',q:'A model says <code>sales = 4.5 × ad_spend + 20</code> (both in thousands). What does <b>4.5</b> mean?',o:['Sales start at 4,500 units','Each extra €1k of ad spend is linked with about 4,500 more units sold','4.5% of sales come from ads','The model is 4.5 times better than average'],a:1,h:'That number is the slope.',e:'The slope is the change in y for each 1-unit increase in x: €1k more spend → about 4.5k more units.'},
+    {y:'lab',lab:'fit',goal:1.25,q:'<b>Lab:</b> drag the sliders to fit a line through the ad-spend data. Get the <b>RMSE</b> (typical error) within 25% of the best possible.',h:'Get the slope right first (how steep), then slide the intercept up or down.',e:'You just did what training does: adjust parameters to shrink the error.'},
+    {y:'lab',lab:'fit',goal:1.03,q:'<b>Boss lab:</b> now be precise. Get the RMSE within <b>3%</b> of the best possible line.',h:'Make small slope changes, re-adjusting the intercept after each one.',e:'This is least squares by hand. Real libraries solve it instantly with a formula.'}]},
+{w:2,t:'Measuring prediction error',k:'MAE, RMSE and R²',
+ l:`<p>How good is a regression model? Compare predictions with actual values:</p><ul><li><b>MAE</b> (mean absolute error) — the average size of the errors. Easy to explain: "on average we're 120 calls off".</li><li><b>RMSE</b> (root mean squared error) — square the errors, average, take the square root. It punishes big misses more.</li><li><b>R²</b> — the share of the variation in the target that the model explains. 1 = perfect, 0 = no better than always predicting the average.</li><li><b>MAPE</b> — the average % error. Popular with business audiences, but breaks when actual values are near zero.</li></ul>`,
+ ex:`Actual 100, 120, 80 and predicted 110, 115, 80 → errors 10, 5, 0 → MAE = 5.`,
+ tip:'Always compare against a simple baseline (e.g. "last month\'s value"). A model is only useful if it beats the baseline.',
+ c:[{y:'num',q:'Actual values: <b>10, 12, 8</b>. Predictions: <b>11, 10, 8</b>. What is the <b>MAE</b>?',a:1,tol:0.001,h:'Average the absolute errors.',e:'Errors are 1, 2 and 0. (1 + 2 + 0) ÷ 3 = 1.'},
+    {y:'num',q:'A model\'s errors are <b>2, −2, 4, 0</b>. What is the <b>RMSE</b>? (2 decimals)',a:2.449,tol:0.01,h:'Square, average, then square root.',e:'Squares: 4, 4, 16, 0 → mean 6 → √6 ≈ 2.45.'},
+    {y:'mcq',q:'A model has <b>R² = 0.82</b>. What does that mean?',o:['82% of its predictions are exactly right','It explains about 82% of the variation in the target','Its average error is 18%','It is wrong 18% of the time'],a:1,h:'R² is about explained variation.',e:'R² measures how much of the spread in the target the model explains compared with just predicting the mean.'}]},
+{w:2,t:'Overfitting & underfitting',k:'The bias–variance trade-off',
+ l:`<ul><li><b>Underfitting</b> — the model is too simple to capture the pattern (a straight line through a curve). Bad on training <i>and</i> test data.</li><li><b>Overfitting</b> — the model memorises the noise in the training data. Brilliant on training data, poor on new data.</li><li>The sweet spot is the model with the lowest error on <b>validation</b> data.</li></ul>
+<p>Ways to reduce overfitting: more data, simpler models, fewer features, <b>regularisation</b> (penalising big coefficients), cross-validation, and early stopping.</p>`,
+ ex:`A student who memorised last year's exam answers gets 100% on that paper and fails this year's. That's overfitting.`,
+ tip:'Always report test or validation performance, never training accuracy alone.',
+ c:[{y:'mcq',q:'Training accuracy is <b>99%</b> and test accuracy is <b>62%</b>. What is most likely happening?',o:['Underfitting','Overfitting','Data leakage into the test set','The model is ready to deploy'],a:1,h:'Great on seen data, poor on unseen data.',e:'A big gap between training and test performance is the classic sign of overfitting.'},
+    {y:'multi',q:'Which of these help reduce overfitting? Select all that apply.',o:['Collect more training data','Use a simpler model or fewer features','Add regularisation','Train for many more epochs on the same data','Only evaluate on the training set'],a:[0,1,2],h:'Two options make it worse or hide it.',e:'More data, simpler models and regularisation all reduce overfitting. Training longer usually overfits more, and evaluating on training data hides the problem.'},
+    {y:'lab',lab:'degree',q:'<b>Boss lab:</b> fit polynomial curves of degree 1–9 to the data. Choose the degree that will work best on <b>new</b> data.',h:'Watch the validation error, not the training error.',e:'Low degrees underfit, high degrees chase noise. The best model minimises validation error.'}]},
+/* ---------- WORLD 4 ---------- */
+{w:3,t:'Logistic regression',k:'Predicting probabilities for yes/no outcomes',
+ l:`<p>For yes/no outcomes we want a probability between 0 and 1. <b>Logistic regression</b> calculates a score <code>z = b + m₁x₁ + m₂x₂ …</code> and squashes it with the <b>sigmoid</b> function:</p><p style="text-align:center"><code>p = 1 ÷ (1 + e<sup>−z</sup>)</code></p>
+<ul><li>z = 0 → p = 0.5. Large positive z → p near 1. Large negative z → p near 0.</li><li>A <b>positive coefficient</b> means that feature pushes the probability up.</li><li>Then we apply a <b>threshold</b> (often 0.5) to turn the probability into a yes/no decision.</li></ul>`,
+ ex:`Churn model: z = −2 + 0.8 × support_calls. With 0 calls, p ≈ 0.12. With 5 calls, z = 2 and p ≈ 0.88.`,
+ tip:'Business users understand "this customer has an 88% chance of leaving" far better than "the model says yes".',
+ c:[{y:'num',q:'What is the sigmoid of <b>z = 0</b>?',a:0.5,tol:0.001,h:'1 ÷ (1 + e⁰), and e⁰ = 1.',e:'1 ÷ (1 + 1) = 0.5. A score of zero means a 50/50 prediction.'},
+    {y:'mcq',q:'In a churn model the coefficient for <code>support_calls</code> is <b>positive</b>. What does that mean?',o:['More support calls → higher churn probability','More support calls → lower churn probability','Support calls have no effect','Support calls cause churn'],a:0,h:'Positive coefficients push the probability up. Careful with "cause".',e:'A positive coefficient raises the score and therefore the probability. It shows association, not proof of cause.'},
+    {y:'num',q:'With <code>z = −2 + 0.8 × support_calls</code>, what is the churn probability for a customer with <b>5</b> calls? (2 decimals)',a:0.881,tol:0.01,h:'z = −2 + 4 = 2. Then p = 1 ÷ (1 + e⁻²), with e⁻² ≈ 0.135.',e:'z = 2, p = 1 ÷ 1.135 ≈ 0.88.'}]},
+{w:3,t:'Confusion matrix & metrics',k:'Accuracy, precision, recall and F1',
+ l:`<p>Compare predictions with reality in a 2×2 <b>confusion matrix</b>:</p><ul><li><b>TP</b> true positive — predicted yes, was yes. <b>FP</b> false positive — false alarm.</li><li><b>FN</b> false negative — missed it. <b>TN</b> true negative — correctly said no.</li></ul>
+<ul><li><b>Accuracy</b> = (TP + TN) ÷ all</li><li><b>Precision</b> = TP ÷ (TP + FP) — when we say yes, how often are we right?</li><li><b>Recall</b> = TP ÷ (TP + FN) — of all real yeses, how many did we catch?</li><li><b>F1</b> = 2 × P × R ÷ (P + R) — balances the two.</li></ul>
+<p><b>The accuracy trap:</b> if 1% of transactions are fraud, a model that always says "not fraud" is 99% accurate and completely useless.</p>`,
+ ex:`Fraud screening cares about <b>recall</b> (don't miss fraud). A marketing campaign with expensive call-outs cares about <b>precision</b> (don't waste calls).`,
+ tip:'Before choosing a metric, ask: what costs more here — a false alarm or a miss?',
+ c:[{y:'num',q:'TP = 40, FP = 10, FN = 20, TN = 130. What is the <b>accuracy</b>? (as a decimal)',a:0.85,tol:0.001,h:'(TP + TN) ÷ total.',e:'(40 + 130) ÷ 200 = 0.85.'},
+    {y:'mcq',q:'Only 1% of transactions are fraud. A model predicts "not fraud" for everything and scores <b>99% accuracy</b>. Why is it useless?',o:['Its precision is too high','It never catches any fraud: its recall is 0%','99% accuracy is too low','It has too many false positives'],a:1,h:'How many frauds does it catch?',e:'It catches none of the fraud, so recall is 0. On imbalanced data accuracy hides failure.'},
+    {y:'num',q:'With TP = 40, FP = 10, FN = 20, what is the <b>F1 score</b>? (2 decimals)',a:0.727,tol:0.01,h:'Precision = 40/50, recall = 40/60, then 2PR ÷ (P + R). Or use 2TP ÷ (2TP + FP + FN).',e:'2 × 40 ÷ (80 + 10 + 20) = 80 ÷ 110 ≈ 0.73.'}]},
+{w:3,t:'Thresholds & trade-offs',k:'Tuning a classifier for the business',
+ l:`<p>A classifier gives probabilities. <b>You</b> choose the threshold that turns them into decisions:</p><ul><li>Lower threshold → more customers flagged → <b>higher recall</b>, more false alarms (lower precision).</li><li>Higher threshold → fewer flagged → <b>higher precision</b>, more misses.</li></ul>
+<p>There is no "correct" threshold, only the one that fits the business cost of each mistake. The <b>ROC curve</b> and <b>precision–recall curve</b> show every possible trade-off at once.</p>
+<p>In the lab: 20 customers with predicted churn probabilities. Move the threshold and watch the confusion matrix change.</p>`,
+ ex:`A retention team can call 6 customers a week. Set the threshold so roughly 6 are flagged, and choose the version with the best precision.`,
+ tip:'Show stakeholders the trade-off as a table ("at 0.4 we catch 90% of churners but make 30 extra calls"). Let them pick the threshold.',
+ c:[{y:'lab',lab:'thr',goal:'recall',q:'<b>Lab:</b> the retention team must not miss <b>any</b> churner. Set the threshold so <b>recall = 100%</b> with the <b>fewest false alarms</b> possible.',h:'Find the churner with the lowest probability. The threshold must not go above it.',e:'To catch every churner the threshold must be at or below the lowest churner\'s probability. Going lower only adds false alarms.'},
+    {y:'lab',lab:'thr',goal:'pr',q:'<b>Lab:</b> calls are expensive now. Find a threshold with <b>precision ≥ 80%</b> and <b>recall ≥ 60%</b>.',h:'Start high and lower the threshold one customer at a time.',e:'You traded some recall for precision. That is exactly the conversation to have with the business.'},
+    {y:'lab',lab:'thr',goal:'f1',q:'<b>Boss lab:</b> find the threshold that gives the <b>highest possible F1 score</b>.',h:'Try the threshold just at each customer\'s probability and watch F1.',e:'F1 balances precision and recall. The best F1 threshold is a good default when both errors matter.'}]},
+{w:3,t:'Decision trees & random forests',k:'Models that ask yes/no questions',
+ l:`<p>A <b>decision tree</b> splits data with simple questions: "Is debt ratio < 0.46?" → yes/no → another question → prediction. It's a flowchart you can read.</p>
+<p>To choose the best question, trees measure <b>impurity</b>. <b>Gini impurity</b> = 1 − Σ p², where p is each class's share in a group. 0 = pure (all one class); 0.5 = a 50/50 mix. The best split gives the lowest <b>weighted</b> Gini across the two groups.</p>
+<ul><li><b>Random forest</b> — hundreds of trees on random samples and features, voting together. More accurate, less overfitting.</li><li><b>Gradient boosting</b> (XGBoost, LightGBM) — trees built one after another, each fixing the last one's mistakes. Often the winner on tabular business data.</li></ul>`,
+ ex:`A node with 5 repaid and 5 defaulted loans: Gini = 1 − (0.5² + 0.5²) = 0.5. A node with 8 repaid and 0 defaulted: Gini = 0.`,
+ tip:'Tree models give "feature importance" — a quick way to tell the business which factors drive the prediction.',
+ c:[{y:'num',q:'A node has <b>5</b> repaid and <b>5</b> defaulted loans. What is its <b>Gini impurity</b>?',a:0.5,tol:0.001,h:'1 − (0.5² + 0.5²).',e:'1 − (0.25 + 0.25) = 0.5, the most mixed a two-class node can be.'},
+    {y:'lab',lab:'split',goal:0.19,q:'<b>Lab:</b> 16 loan applicants. Pick a feature and threshold for the first split so the weighted Gini is <b>0.19 or lower</b>.',h:'Look at where the red (default) dots cluster.',e:'A good split separates the classes so each group is mostly one colour.'},
+    {y:'lab',lab:'split',goal:0,q:'<b>Boss lab:</b> find the <b>perfect</b> split: weighted Gini = 0.',h:'One of the two features separates the classes completely. Try the other one.',e:'A Gini of 0 means both groups are pure. The tree would choose this split first, and it tells you debt ratio is the strongest single signal.'}]},
+/* ---------- WORLD 5 ---------- */
+{w:4,t:'K-means clustering',k:'Finding natural groups without labels',
+ l:`<p><b>K-means</b> groups points into <b>k</b> clusters:</p><ol><li>Drop k <b>centroids</b> (cluster centres) somewhere.</li><li><b>Assign</b> every point to its nearest centroid.</li><li><b>Update</b>: move each centroid to the average of its points.</li><li>Repeat 2–3 until nothing changes.</li></ol>
+<p>Quality is measured by <b>inertia</b>: the total squared distance from points to their centroid (lower = tighter clusters). Bad starting positions can get stuck in a poor solution, so libraries try several starts (k-means++).</p>
+<p>Choosing k: the <b>elbow method</b> — plot inertia for k = 1, 2, 3… and pick the point where adding clusters stops helping much.</p>`,
+ ex:`Segmenting members by age and claims per year might reveal "young, low claims", "families, medium claims" and "older, high claims" — groups marketing can act on.`,
+ tip:'Scale features first. Otherwise a column in euros will dominate a column in years.',
+ c:[{y:'order',q:'Put the k-means algorithm steps in order.',o:['Choose k and place k starting centroids','Assign each point to its nearest centroid','Move each centroid to the mean of its assigned points','Repeat assign and update until the centroids stop moving'],h:'Start, assign, update, repeat.',e:'Initialise → assign → update → repeat until convergence.'},
+    {y:'lab',lab:'elbow',q:'<b>Lab:</b> try k = 1 to 6 and use the <b>elbow</b> in the inertia chart to choose the best number of clusters.',h:'Where does the curve bend and flatten out?',e:'Inertia drops sharply up to the right k, then only slowly. That bend is the elbow.'},
+    {y:'lab',lab:'km',q:'<b>Boss lab:</b> be the algorithm. Click the chart to drop <b>3 centroids</b>, then run the steps. Reach an inertia within <b>1%</b> of the best solution.',h:'If it gets stuck with two centroids in one group, reset and place them in different groups.',e:'You saw why starting positions matter, and why real libraries run k-means several times.'}]},
+{w:4,t:'Anomaly detection',k:'Spotting the unusual: z-scores and IQR',
+ l:`<p>Anomalies are data points that don't fit the pattern: fraud, faults, data errors.</p><ul><li><b>Z-score</b> = (value − mean) ÷ standard deviation. It says how many standard deviations a value is from normal. |z| > 3 is a common flag.</li><li><b>IQR rule</b> — flag values below Q1 − 1.5×IQR or above Q3 + 1.5×IQR (IQR = Q3 − Q1). Works well when data is skewed.</li><li><b>ML methods</b> — Isolation Forest and autoencoders for many features at once.</li></ul>
+<p>Every threshold trades missed anomalies for false alarms, just like classification.</p>`,
+ ex:`Typical daily card spend €120 (std €40). A €400 day: z = (400 − 120) ÷ 40 = 7 → very unusual.`,
+ tip:'An anomaly isn\'t automatically bad. Black Friday is an anomaly too. Always check the business context before raising an alarm.',
+ c:[{y:'num',q:'A transaction is <b>€950</b>. The mean is <b>€200</b> and the standard deviation is <b>€150</b>. What is its <b>z-score</b>?',a:5,tol:0.001,h:'(value − mean) ÷ std',e:'(950 − 200) ÷ 150 = 5. Five standard deviations above normal.'},
+    {y:'num',q:'Q1 = <b>40</b> and Q3 = <b>60</b>. Using the IQR rule, what is the <b>upper fence</b> above which values are flagged?',a:90,tol:0.001,h:'Q3 + 1.5 × (Q3 − Q1)',e:'IQR = 20, so 60 + 1.5 × 20 = 90.'},
+    {y:'lab',lab:'z',q:'<b>Boss lab:</b> 30 days of card spending. Set the z-score threshold to catch <b>all 3 frauds</b> (marked ✕ after you check) with <b>no false alarms</b>.',h:'Lower the threshold slowly and watch which bars turn orange. Big frauds also pull up the mean and standard deviation, so their z-scores are smaller than you might expect.',e:'You found a threshold that separates the frauds from normal spending, including the legitimate spike.'}]},
+{w:4,t:'Forecasting time series',k:'Trend, seasonality and baselines',
+ l:`<p>A time series is a value measured over time: monthly sales, daily calls. It usually has:</p><ul><li><b>Trend</b> — long-term up or down movement.</li><li><b>Seasonality</b> — repeating patterns (December peaks, Monday call spikes).</li><li><b>Noise</b> — random wiggles.</li></ul>
+<p>Always start with simple <b>baselines</b>: the last value, a <b>moving average</b> (mean of the last n periods), or <b>seasonal naive</b> (same period last year). Then try ARIMA, exponential smoothing, Prophet or ML models — and only keep them if they beat the baseline.</p>`,
+ ex:`3-month moving average forecast for April = average of January, February and March.`,
+ tip:'Strong seasonality makes simple moving averages lag behind. A seasonal baseline is often hard to beat.',
+ c:[{y:'mcq',q:'Call volumes jump every <b>Monday</b> and dip every <b>Saturday</b>. That pattern is called…',o:['Trend','Seasonality','Noise','Leakage'],a:1,h:'It repeats on a regular cycle.',e:'A repeating calendar pattern is seasonality (here, weekly).'},
+    {y:'num',q:'Sales for the last three months were <b>120, 130, 140</b>. What does a <b>3-month moving average</b> forecast for next month?',a:130,tol:0.001,h:'Average the last three values.',e:'(120 + 130 + 140) ÷ 3 = 130. Notice it lags behind the upward trend.'},
+    {y:'lab',lab:'fc',q:'<b>Boss lab:</b> 2 years of monthly sales. Test each forecasting method on year 2 and pick the one with the <b>lowest MAE</b>.',h:'Look at the shape of the data. Does it repeat every 12 months?',e:'With strong yearly seasonality, "same month last year" beats moving averages, which always lag.'}]},
+/* ---------- WORLD 6 ---------- */
+{w:5,t:'Neural networks',k:'Neurons, weights, activation and training',
+ l:`<p>A <b>neuron</b> takes inputs, multiplies each by a <b>weight</b>, adds a <b>bias</b>, and passes the total through an <b>activation function</b>:</p><p style="text-align:center"><code>output = activation(w₁x₁ + w₂x₂ + b)</code></p>
+<ul><li><b>ReLU</b>: max(0, x) — the most common activation. <b>Sigmoid</b>: squashes to 0–1.</li><li>Stack neurons in <b>layers</b> → a neural network. Many layers → <b>deep learning</b>.</li><li>Training uses <b>gradient descent</b> and <b>backpropagation</b>: measure the error, work out which direction to nudge each weight, repeat millions of times.</li></ul>
+<p>A single neuron draws a straight line between classes. In the lab, you'll set the weights yourself.</p>`,
+ ex:`Inputs [2, 3], weights [0.5, −1], bias 1 → 1 + 1 − 3 = −1 → ReLU(−1) = 0.`,
+ tip:'You rarely build networks from scratch as an analyst, but understanding weights and training makes LLM behaviour far less mysterious.',
+ c:[{y:'num',q:'A neuron has inputs <b>[2, 3]</b>, weights <b>[0.5, −1]</b>, bias <b>1</b> and a <b>ReLU</b> activation. What is its output?',a:0,tol:0.001,h:'Weighted sum: 2×0.5 + 3×(−1) + 1. Then ReLU keeps positives only.',e:'1 − 3 + 1 = −1, and ReLU(−1) = max(0, −1) = 0.'},
+    {y:'mcq',q:'What does <b>gradient descent</b> do during training?',o:['Adds more layers until accuracy is 100%','Nudges each weight a little in the direction that reduces the error, again and again','Deletes training rows the model gets wrong','Picks random weights and keeps the luckiest set'],a:1,h:'Think "walking downhill on the error".',e:'Gradient descent repeatedly adjusts weights in the direction that lowers the loss. Backpropagation calculates those directions.'},
+    {y:'lab',lab:'per',q:'<b>Boss lab:</b> set the neuron\'s two weights and bias so its decision line separates pass from fail students with <b>100% accuracy</b>.',h:'Students pass when hours + tests is high. Try equal positive weights and a negative bias.',e:'You trained a perceptron by hand. Gradient descent would find similar weights automatically.'}]},
+{w:5,t:'NLP: tokens & embeddings',k:'How computers handle text',
+ l:`<p><b>Natural language processing (NLP)</b> turns text into numbers a model can use.</p><ul><li><b>Tokens</b> — chunks of text (words or word pieces) that a model reads. "Analytics" might be one token or two.</li><li><b>Embeddings</b> — lists of numbers that capture meaning, so texts with similar meaning sit close together.</li><li><b>Cosine similarity</b> — measures how closely two embeddings point in the same direction: 1 = same meaning, 0 = unrelated.</li></ul>
+<p>Analyst uses: <b>sentiment analysis</b>, tagging free-text comments or call notes into themes, semantic search, and finding duplicates.</p>`,
+ ex:`"I want to cancel my policy" and "how do I end my cover" share almost no words but have very similar embeddings.`,
+ tip:'When you use AI to tag text, hand-label a random sample and measure agreement. That number is what convinces your manager.',
+ c:[{y:'mcq',q:'What is an <b>embedding</b>?',o:['A summary written by an AI','A list of numbers that represents the meaning of a piece of text','A compressed zip of a document','The prompt sent to a model'],a:1,h:'Think "meaning as coordinates".',e:'Embeddings map text to vectors so similar meanings are close together. That powers semantic search and RAG.'},
+    {y:'num',q:'What is the <b>cosine similarity</b> of vectors <b>[1, 2, 2]</b> and <b>[2, 1, 2]</b>? (2 decimals)',a:0.889,tol:0.01,h:'dot product ÷ (length × length). Each vector has length 3.',e:'Dot = 2 + 2 + 4 = 8, and the lengths are 3 and 3, so 8 ÷ 9 ≈ 0.89. Very similar.'},
+    {y:'mcq',q:'You used an LLM to tag 1,000 call notes into 8 call reasons. What is the <b>best way to show it is accurate</b>?',o:['Ask the LLM how confident it is','Check that every note received a tag','Hand-label a random sample (say 200), compare with the AI tags, and report accuracy and per-reason precision/recall','Re-run it and check the results match the first run'],a:2,h:'You need a trusted "ground truth" to compare against.',e:'A hand-labelled random sample gives ground truth. Per-reason metrics show where the AI struggles. Self-reported confidence and repeatability don\'t prove correctness.'}]},
+/* ---------- WORLD 7 ---------- */
+{w:6,t:'How LLMs work',k:'Next-token prediction, context and temperature',
+ l:`<p>A <b>large language model</b> is a huge neural network (a <b>transformer</b>) trained on enormous amounts of text to <b>predict the next token</b>. Repeating that prediction token by token produces whole answers.</p>
+<ul><li><b>Context window</b> — how much text (prompt + documents + answer) the model can consider at once.</li><li><b>Temperature</b> — randomness. Low (≈0) = focused and repeatable, good for extraction and SQL. Higher = more varied, good for brainstorming.</li><li><b>Fine-tuning and instruction tuning</b> adapt a base model to follow instructions and behave helpfully.</li><li>Rule of thumb for English: <b>1 token ≈ 4 characters ≈ ¾ of a word</b>. (It varies by model and language.)</li></ul>
+<p>LLMs are very good with language and patterns, but they do not look facts up unless connected to tools or documents — which is why they can <b>hallucinate</b>.</p>`,
+ ex:`"The capital of Ireland is" → the most likely next token is " Dublin". Ask for a sales figure it never saw, and it may produce a plausible-looking number anyway.`,
+ tip:'Use an LLM for language tasks (drafting, summarising, explaining code). Use your data tools for the numbers.',
+ c:[{y:'mcq',q:'At its core, how does an LLM produce an answer?',o:['It searches the internet for each answer','It repeatedly predicts the most likely next token given the text so far','It looks answers up in a built-in database of facts','It copies the closest document from its training data'],a:1,h:'Think "autocomplete at enormous scale".',e:'LLMs generate text one token at a time by predicting what comes next. Tools and retrieval can be added on top.'},
+    {y:'mcq',q:'You want an LLM to pull <b>exact fields</b> from invoices the same way every time. Which temperature should you use?',o:['Low (around 0)','High (around 1.5)','It makes no difference','As high as the tool allows'],a:0,h:'You want consistency, not creativity.',e:'Low temperature makes outputs focused and repeatable — what you want for extraction, classification and code.'},
+    {y:'num',q:'Using the rule of thumb (1 token ≈ ¾ of a word), roughly how many tokens is a <b>3,000-word</b> report?',a:4000,tol:250,unit:'tokens',h:'words ÷ 0.75',e:'3,000 ÷ 0.75 ≈ 4,000 tokens. Useful for estimating cost and context-window fit.'}]},
+{w:6,t:'Prompt engineering for analysts',k:'Getting reliable work out of AI',
+ l:`<p>A good prompt is a good brief. Include:</p><ul><li><b>Role</b> — "You are a data analyst at an Irish health insurer."</li><li><b>Context</b> — what the data is and who the output is for.</li><li><b>Task</b> — exactly what to do.</li><li><b>Data</b> — paste or attach it (never confidential data into unapproved tools).</li><li><b>Format</b> — bullets, table, word limit, JSON.</li><li><b>Constraints</b> — "Use only numbers from the table. Say 'not in data' if unsure."</li><li><b>Examples</b> — one or two samples of a good answer (<b>few-shot prompting</b>).</li></ul>
+<p>Then iterate: review the output, tighten the prompt, and ask the model to show its working for anything numeric.</p>`,
+ ex:`Weak: "Summarise this." Strong: "You're a data analyst. Summarise the three biggest changes in call reasons from Oct to Nov in 3 bullets under 25 words each, using only the table below."`,
+ tip:'Save your best prompts as templates (or Copilot agents). Reusable prompts are a productivity skill employers notice.',
+ c:[{y:'mcq',q:'Which prompt will most reliably give a useful summary of a sales table?',o:['"Summarise this."','"Make this data interesting!"','"You are a sales analyst. Summarise the 3 biggest month-on-month changes in the table below in 3 bullet points under 25 words each. Use only the numbers in the table."','"Tell me everything about sales trends in Ireland."'],a:2,h:'Look for role, task, format and constraints.',e:'It sets a role, a precise task, a format and a constraint against made-up numbers.'},
+    {y:'lab',lab:'prompt',q:'<b>Lab:</b> build a prompt that asks an AI to summarise this month\'s call-centre data for your manager. Add every block that helps and none that hurt.',h:'Six blocks help. Three would cause made-up facts, privacy problems or waffle.',e:'You built a prompt with role, context, task, data, format and constraints, and avoided the risky instructions.'},
+    {y:'multi',q:'Which instructions reduce <b>made-up numbers</b> in an AI summary of a table? Select all that apply.',o:['"Only use figures that appear in the table."','"If a figure is not in the table, say \'not available\'."','"Show the calculation for any number you derive."','"Be confident and fill any gaps with reasonable estimates."','"Use a higher temperature for more variety."'],a:[0,1,2],h:'Two options invite invention.',e:'Restricting the model to the data, giving it an "I don\'t know" option and asking for workings all reduce hallucinated numbers.'}]},
+{w:6,t:'Hallucinations & checking AI output',k:'Trust, but verify',
+ l:`<p>A <b>hallucination</b> is when an AI states something false with total confidence: a wrong total, an invented source, a percentage that doesn't match the data.</p>
+<p>Your verification checklist:</p><ul><li>Recalculate every key number from the source data.</li><li>Check direction words: "rose", "fell", "fastest".</li><li>Check that percentages use the right base.</li><li>Ask for sources or workings, then check them.</li><li>Be extra careful with anything that will reach a manager, a customer or a regulator.</li></ul>
+<p>In these challenges an AI has summarised the table below. Find the false claims.</p>
+<table class="mini"><tr><th>Region</th><th>Q2 sales (€k)</th><th>Q3 sales (€k)</th></tr><tr><td>Dublin</td><td>400</td><td>420</td></tr><tr><td>Cork</td><td>330</td><td>310</td></tr><tr><td>Galway</td><td>150</td><td>180</td></tr><tr><td>Limerick</td><td>160</td><td>150</td></tr></table>`,
+ ex:`The AI says "Cork grew strongly". The table shows 330 → 310. That's a hallucination, and exactly the kind that slips into a slide deck.`,
+ tip:'You are accountable for AI-assisted work, not the AI. Being the person who catches its mistakes is a selling point.',
+ c:[{y:'mcq',q:'What is an AI <b>hallucination</b>?',o:['When the AI refuses to answer','A confident but false or unsupported statement','A very long answer','When the AI uses too many tokens'],a:1,h:'It sounds right but isn\'t.',e:'Hallucinations are fluent, confident and wrong. That is why verification matters.'},
+    {y:'multi',q:'The AI wrote these about the table in the lesson. Select every <b>false</b> claim.',o:['Total Q3 sales were €1,060k.','Dublin grew 5% quarter on quarter.','Cork was the fastest-growing region.','Galway grew 20%.','Limerick\'s sales rose in Q3.'],a:[2,4],h:'Recalculate each one: totals, % changes and directions.',e:'Total = 420 + 310 + 180 + 150 = 1,060 ✓. Dublin 420 ÷ 400 = +5% ✓. Galway 180 ÷ 150 = +20% ✓. Cork fell (330 → 310) ✗ and Limerick fell (160 → 150) ✗.'},
+    {y:'multi',q:'<b>Boss:</b> trickier claims about the same table. Select every <b>false</b> claim.',o:['Average Q3 sales per region were €265k.','Dublin made up over 40% of Q3 sales.','Galway and Limerick together outsold Cork in Q3.','Total sales grew by about 2% from Q2 to Q3.','Three of the four regions grew.'],a:[1,4],h:'Work out the base for each percentage.',e:'1,060 ÷ 4 = 265 ✓. Dublin share = 420 ÷ 1,060 = 39.6% ✗. Galway + Limerick = 330 > 310 ✓. 1,060 ÷ 1,040 = +1.9% ✓. Only Dublin and Galway grew ✗.'}]},
+{w:6,t:'RAG & AI agents',k:'Grounding AI in your documents, and letting it act',
+ l:`<p><b>Retrieval-augmented generation (RAG)</b> lets an LLM answer from <i>your</i> documents instead of its memory:</p><ol><li>Split documents into chunks.</li><li>Turn each chunk into an <b>embedding</b> and store them in a <b>vector database</b>.</li><li>When a question comes in, embed it and <b>retrieve</b> the most similar chunks.</li><li>Send the question <b>plus</b> those chunks to the LLM, asking it to answer only from them and cite them.</li></ol>
+<p><b>AI agents</b> go further: the LLM can plan steps and use <b>tools</b> — run SQL, call APIs, send emails. Powerful, so they need guardrails: least-privilege access, human approval for risky actions, logging and testing.</p>`,
+ ex:`An internal "policy assistant" retrieves the right paragraph of the 300-page benefits handbook and answers with a citation, rather than guessing.`,
+ tip:'RAG reduces hallucinations but doesn\'t remove them. Check that the cited chunk really says what the answer claims.',
+ c:[{y:'mcq',q:'What problem does <b>RAG</b> mainly solve?',o:['It makes the model run faster','It lets the model answer from up-to-date or private documents, with sources','It trains a brand-new model from scratch','It removes the need for prompts'],a:1,h:'R = retrieval.',e:'RAG retrieves relevant passages from your documents and gives them to the model, so answers are grounded and citable.'},
+    {y:'order',q:'Put the RAG pipeline steps in order.',o:['Split documents into chunks','Create embeddings for the chunks and store them in a vector database','Embed the user\'s question','Retrieve the most similar chunks','Send the question and the chunks to the LLM','Return the answer with citations'],h:'Prepare the documents first, then handle the question.',e:'Index first (chunk → embed → store), then for each question: embed → retrieve → generate → cite.'},
+    {y:'multi',q:'You\'re building an agent that drafts and sends renewal emails to customers. Which safeguards are essential? Select all that apply.',o:['A human approves emails before they are sent','Give the agent only the access it needs (least privilege)','Log every action the agent takes','Let it change customer prices if it thinks that helps retention','Turn off logging to protect privacy'],a:[0,1,2],h:'Two options give away control or visibility.',e:'Human approval, least privilege and audit logs are core agent guardrails. Letting it change prices and removing logs remove control and accountability.'}]},
+{w:6,t:'AI copilots for SQL & Python',k:'Working faster without trusting blindly',
+ l:`<p>Copilots (Microsoft Copilot, Claude, ChatGPT, GitHub Copilot) can draft SQL, Python and DAX in seconds. Use them well:</p><ul><li>Give the <b>schema</b>: table names, columns, keys and what one row means.</li><li>State the <b>business definition</b> precisely ("active customer = ordered in the last 90 days").</li><li><b>Review</b> the code line by line. Ask the AI to explain anything you don't understand.</li><li><b>Test</b>: run it on a sample, check row counts after joins, compare totals with a trusted report.</li><li>Never paste confidential or personal data into tools your organisation hasn't approved.</li></ul>
+<p>Common AI SQL bugs: joins that duplicate rows, COUNT(*) instead of COUNT(DISTINCT), wrong date filters, and filters in the wrong place (WHERE vs HAVING).</p>`,
+ ex:`<pre>SELECT c.customer_id, COUNT(*) AS orders
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+JOIN order_items i ON i.order_id = o.order_id
+GROUP BY c.customer_id;</pre>Looks fine, runs fine — but counts <b>order items</b>, not orders, because the join repeats each order once per item.`,
+ tip:'"It ran without errors" is not testing. "It matches last month\'s finance total" is.',
+ c:[{y:'mcq',q:'What is the best way to get correct SQL from an AI copilot?',o:['Ask "write me the SQL" and run whatever comes back','Give it the table schema and exact business definitions, then review and test the result','Paste the whole production database into the chat','Only use it for queries you can\'t understand'],a:1,h:'Context in, verification out.',e:'Schema and precise definitions give the AI what it needs; review and testing catch the bugs it still makes.'},
+    {y:'mcq',q:'The AI query in the lesson example joins <code>order_items</code> and uses <code>COUNT(*)</code>. What is the fix to count <b>orders</b> per customer?',o:['Change COUNT(*) to COUNT(DISTINCT o.order_id)','Add ORDER BY orders DESC','Change JOIN to LEFT JOIN','Add LIMIT 100'],a:0,h:'Each order appears once per item after the join.',e:'COUNT(DISTINCT o.order_id) counts each order once, however many items it has. (Or drop the unnecessary order_items join.)'},
+    {y:'multi',q:'Which checks should you do before trusting AI-generated analysis code? Select all that apply.',o:['Run it on a small sample and compare with a known total','Check row counts before and after each join','Read the logic line by line and ask the AI to explain unclear parts','Paste customer personal data into a public chatbot to help it debug','Assume it\'s correct because it ran without errors'],a:[0,1,2],h:'Two options are risky or lazy.',e:'Known-total checks, row-count checks and line-by-line review catch most issues. Sharing personal data breaks policy and law, and "it ran" proves nothing.'}]},
+/* ---------- WORLD 8 ---------- */
+{w:7,t:'Bias & fairness',k:'When models treat groups unfairly',
+ l:`<p>Models learn from history, including history's unfairness.</p><ul><li><b>Historical bias</b> — past decisions were biased, and the model copies them.</li><li><b>Sampling bias</b> — the training data doesn't represent everyone (e.g. few older or rural customers).</li><li><b>Proxy bias</b> — a "neutral" feature like postcode stands in for a protected characteristic.</li><li><b>Measurement bias</b> — the label itself is flawed (e.g. "past spending" used as a proxy for need).</li></ul>
+<p>A simple check: compare outcome rates between groups. The <b>disparate impact ratio</b> = rate for the less-favoured group ÷ rate for the most-favoured group. A common rule of thumb (the "four-fifths rule") flags ratios below <b>0.8</b> for investigation.</p>`,
+ ex:`Approvals: Group A 180 of 300 (60%), Group B 90 of 200 (45%). Ratio = 45 ÷ 60 = 0.75 → below 0.8, so investigate.`,
+ tip:'Removing the sensitive column isn\'t enough: proxies carry the same information. Measure outcomes by group.',
+ c:[{y:'mcq',q:'A hiring model is trained on 10 years of past hiring decisions, when few women were hired into technical roles. It now scores women lower. What kind of bias is this?',o:['Historical bias','Measurement error in salaries','Random noise','Overfitting to the test set'],a:0,h:'Where did the pattern come from?',e:'The model learned past discriminatory decisions from the data. That is historical bias.'},
+    {y:'num',q:'Group A: <b>180 of 300</b> approved. Group B: <b>90 of 200</b> approved. What is the <b>disparate impact ratio</b> (B\'s rate ÷ A\'s rate)? (2 decimals)',a:0.75,tol:0.01,h:'Rates: 180/300 and 90/200.',e:'60% vs 45% → 0.45 ÷ 0.60 = 0.75, below the 0.8 rule of thumb.'},
+    {y:'multi',q:'Your credit model has a ratio of 0.75 between two groups. Which are responsible next steps? Select all that apply.',o:['Investigate which features drive the gap, including proxies such as postcode','Check whether the training data under-represents one group','Document the finding and involve risk/compliance before deployment','Delete the group column and declare the model fair','Ship it anyway because overall accuracy is high'],a:[0,1,2],h:'Two options hide the problem rather than fix it.',e:'Investigate drivers, check representation and escalate with documentation. Deleting the column doesn\'t remove proxy bias, and overall accuracy doesn\'t prove fairness.'}]},
+{w:7,t:'Privacy, governance & regulation',k:'GDPR, the EU AI Act and safe AI use at work',
+ l:`<ul><li><b>GDPR</b> (EU law) protects <b>personal data</b>: anything that identifies a person directly or indirectly — name, email, IP address, policy number. Health data is a <b>special category</b> with extra protection.</li><li>Key principles: a lawful basis, purpose limitation, <b>data minimisation</b>, accuracy, security, limited retention.</li><li><b>Anonymised</b> aggregates (e.g. counts by county with large groups) are generally not personal data. <b>Pseudonymised</b> data (IDs replacing names) still is.</li><li>The <b>EU AI Act</b> regulates AI by risk level: <i>unacceptable</i> (banned, e.g. social scoring), <i>high-risk</i> (strict obligations, e.g. credit scoring and recruitment), <i>limited risk</i> (transparency, e.g. telling people they're talking to a chatbot) and <i>minimal risk</i>.</li></ul>
+<p>At work: use approved AI tools, follow your organisation's AI policy, and never paste customer data into a personal chatbot account.</p>`,
+ ex:`Instead of pasting 500 customer complaints with names into a public chatbot, remove identifiers first and use your company's approved, enterprise AI tool.`,
+ tip:'This is general information, not legal advice. Your data protection officer is your friend — ask early.',
+ c:[{y:'mcq',q:'Your manager asks you to summarise 500 customer complaints with an AI tool. The file includes names and policy numbers. What should you do?',o:['Paste it into any free chatbot — it\'s faster','Use your organisation\'s approved AI tool and remove or mask identifiers you don\'t need','Email the file to a friend who has a paid AI account','Refuse to use AI ever'],a:1,h:'Approved tools and data minimisation.',e:'Use approved tools and only the data you need. Free personal accounts may store or train on inputs.'},
+    {y:'multi',q:'Which of these count as <b>personal data</b> under GDPR? Select all that apply.',o:['A customer\'s name','An email address','An IP address','A count of 10,000 customers by county','A member\'s medical condition'],a:[0,1,2,4],h:'Can it identify a person, directly or indirectly?',e:'Names, emails and IP addresses identify people, and health data is special-category personal data. A large aggregated count by county doesn\'t identify anyone.'},
+    {y:'mcq',q:'Under the EU AI Act, an AI system that <b>scores people\'s creditworthiness</b> for loans is classed as…',o:['Unacceptable risk (banned)','High-risk (strict requirements)','Limited risk (transparency only)','Minimal risk (no obligations)'],a:1,h:'It significantly affects people\'s access to essential services.',e:'Credit scoring of individuals is listed as high-risk: it needs risk management, data governance, human oversight and documentation.'}]},
+{w:7,t:'Deploying & monitoring AI',k:'MLOps, drift and your AI career',
+ l:`<p>A model in a notebook helps nobody. The <b>ML lifecycle</b>:</p><ol><li>Define the business problem and success metric.</li><li>Collect and prepare data.</li><li>Train and evaluate models against a baseline.</li><li>Deploy (a dashboard score, an API, a batch job).</li><li>Monitor and retrain.</li></ol>
+<p>After deployment, watch for <b>data drift</b> (inputs change — new products, new customer mix) and <b>concept drift</b> (the relationship changes — a price change alters churn behaviour). Track performance over time and retrain when it drops. This discipline is called <b>MLOps</b>.</p>
+<p><b>Where this takes your career:</b> AI-ready data analyst, analytics engineer, BI developer with AI, data scientist, ML engineer, AI product analyst, or AI governance specialist. The common thread is everything you practised here: clean data, sound evaluation, clear communication and responsible use.</p>`,
+ ex:`A churn model scored 88% accuracy at launch. Six months after a price change it's at 71%. The fix is to investigate drift and retrain on recent data, not to blame the model.`,
+ tip:'You finished the trail! Put these skills on your CV with evidence: a project, a metric you improved, a process you automated.',
+ c:[{y:'order',q:'Put the ML lifecycle in order.',o:['Define the business problem and success metric','Collect and prepare the data','Train and evaluate models against a baseline','Deploy the model','Monitor performance and retrain when needed'],h:'Problem first, monitoring last (and forever).',e:'Problem → data → model → deploy → monitor. Skipping step 1 is the most common reason ML projects fail.'},
+    {y:'mcq',q:'A churn model\'s accuracy fell from <b>88%</b> to <b>71%</b> after a major price change. What is the best next step?',o:['Ignore it — models are never perfect','Check for data and concept drift, retrain on recent data, and re-evaluate against a baseline','Lower the threshold until accuracy looks better','Delete the model and stop using ML'],a:1,h:'The world changed. The model didn\'t.',e:'A big shift like a price change causes drift. Investigate, retrain on recent data and re-validate.'},
+    {y:'multi',q:'<b>Final boss:</b> which practices make an analyst <b>AI-ready</b>? Select all that apply.',o:['Defining the business question and metric before choosing a model','Validating AI outputs against source data','Explaining model results and trade-offs in plain language','Using approved tools and protecting personal data','Trusting the model with the highest training accuracy'],a:[0,1,2,3],h:'One option repeats a trap from earlier in the game.',e:'Clear problems, verification, communication and responsible data use make you AI-ready. Training accuracy alone is the overfitting trap.'}]}
+];
+
+const GLOSSARY=[['Accuracy','Share of predictions that are correct. Misleading on imbalanced data.'],['Agent','An AI system that plans steps and uses tools (SQL, APIs, email) to complete a task.'],['Anomaly detection','Finding data points that don\'t fit the normal pattern, such as fraud or faults.'],['Backpropagation','The method that works out how to adjust each weight in a neural network to reduce error.'],['Baseline','A simple benchmark (e.g. last month\'s value) that any model must beat.'],['Bias (fairness)','Systematic unfair treatment of a group by a model, often learned from historical data.'],['Classification','Predicting a category, such as churn yes/no or call reason.'],['Clustering','Grouping similar items without labels, e.g. k-means customer segments.'],['Confusion matrix','A 2×2 table of true/false positives and negatives.'],['Context window','How many tokens an LLM can consider at once.'],['Cosine similarity','How similar two vectors are by direction: 1 = same, 0 = unrelated.'],['Cross-validation','Training and testing on several different splits to get a reliable score.'],['Data drift','When input data changes after deployment, so model performance can drop.'],['Data leakage','Information unavailable at prediction time sneaking into features.'],['Deep learning','Machine learning with many-layered neural networks.'],['Embedding','A list of numbers representing the meaning of text, images or items.'],['EU AI Act','EU law regulating AI by risk level: unacceptable, high, limited, minimal.'],['F1 score','The balance (harmonic mean) of precision and recall.'],['Feature','An input variable (column) a model uses.'],['Feature engineering','Creating more useful inputs, such as ratios, date parts and encodings.'],['Few-shot prompting','Including a few examples of good answers in a prompt.'],['Fine-tuning','Further training a pre-trained model on specific data.'],['GDPR','EU law protecting personal data.'],['Generative AI','AI that creates new content: text, code, images.'],['Gini impurity','How mixed a group is: 0 = pure, 0.5 = 50/50 (two classes).'],['Gradient boosting','Building trees one after another, each correcting the last (XGBoost, LightGBM).'],['Gradient descent','Repeatedly nudging parameters in the direction that reduces error.'],['Hallucination','A confident but false or unsupported AI statement.'],['Inference','Using a trained model to make predictions on new data.'],['Inertia','Total squared distance of points to their cluster centres (k-means).'],['K-means','Clustering algorithm that alternates assigning points and moving centroids.'],['Label / target','The value a supervised model learns to predict.'],['Large language model (LLM)','A transformer neural network trained on huge amounts of text to predict the next token.'],['Linear regression','Predicting a number with a weighted sum of features plus an intercept.'],['Logistic regression','Predicting a probability for a yes/no outcome using the sigmoid function.'],['MAE','Mean absolute error: average size of prediction errors.'],['MLOps','Practices for deploying, monitoring and maintaining ML models.'],['Neural network','Layers of connected neurons that learn weights from data.'],['One-hot encoding','Turning a category into separate 0/1 columns.'],['Overfitting','Memorising training noise: great on training data, poor on new data.'],['Precision','Of the items predicted positive, the share that really are positive.'],['Prompt engineering','Writing clear instructions, context and constraints to get reliable AI output.'],['R²','Share of the target\'s variation explained by a regression model.'],['RAG','Retrieval-augmented generation: answering from retrieved documents.'],['Random forest','Many decision trees trained on random samples, voting together.'],['Recall','Of all real positives, the share the model caught.'],['Regularisation','Penalising model complexity to reduce overfitting.'],['Reinforcement learning','Learning by trial and error from rewards.'],['RMSE','Root mean squared error: penalises large errors more than MAE.'],['Sigmoid','Function that squashes any number into the range 0–1.'],['Supervised learning','Learning from examples that have known answers (labels).'],['Temperature','Setting controlling randomness of an LLM\'s output.'],['Test set','Held-out data used once to estimate real-world performance.'],['Threshold','The probability cut-off that turns a score into a yes/no decision.'],['Token','A chunk of text (word or word piece) that an LLM reads and writes.'],['Transformer','The neural network architecture behind modern LLMs, based on attention.'],['Underfitting','A model too simple to capture the real pattern.'],['Unsupervised learning','Finding structure in data without labels.'],['Vector database','A database that stores embeddings and finds the most similar ones fast.'],['Z-score','How many standard deviations a value is from the mean.']];
+if(typeof module!=='undefined')module.exports={LABDATA,CHAPTERS,WORLDS,GLOSSARY};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XP=[10,20,35],LV=['Easy','Medium','Boss'];
+const RANKS=[[0,'AI Curious'],[100,'Prompt Apprentice'],[300,'Model Builder'],[600,'ML Analyst'],[1000,'AI Analyst'],[1450,'AI Wizard']];
+const KEY='aiquest-v1',TOTAL=CHAPTERS.length*3,L=LABDATA;
+let st=(()=>{try{return Object.assign({s:{},u:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},u:0}}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const xp=()=>Object.entries(st.s).reduce((t,[k,v])=>t+(v===1?XP[+k.split('-')[1]]:0),0);
+const stars=i=>[0,1,2].filter(j=>st.s[i+'-'+j]).length;
+const solved=()=>Object.keys(st.s).length;
+const unlocked=i=>st.u||i===0||stars(i-1)>0;
+const rankOf=x=>{let r=0;RANKS.forEach((v,i)=>{if(x>=v[0])r=i});return r};
+const starStr=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+'★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'</span></span>';
+const f2=x=>(Math.round(x*100)/100).toFixed(2),pct=x=>Math.round(x*100)+'%';
+function hud(){const x=xp(),r=rankOf(x),cur=RANKS[r][0],nx=RANKS[r+1];$('#rkName').firstChild.textContent=RANKS[r][1];$('#rkNext').textContent=nx?`${nx[0]-x} XP to ${nx[1]}`:'Max rank reached';$('#xpFill').style.width=(nx?(x-cur)/(nx[0]-cur)*100:100)+'%';$('#xpPill').textContent=x+' XP';$('#starPill').textContent='★ '+solved()+'/'+TOTAL}
+
+/* ---------- plotting ---------- */
+const NS='http://www.w3.org/2000/svg';
+function frame(o){const nar=innerWidth<640,W=o.W?(nar?Math.min(o.W,400):o.W):(nar?400:600),H=(o.H||330)*(nar?0.85:1),m={l:52,r:14,t:30,b:42};const sx=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r),sy=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+ let g=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="var(--plot)"/>`;
+ (o.xt||[]).forEach(v=>{g+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H-m.b+17}" text-anchor="middle" font-size="12" fill="var(--mut)">${v}</text>`});
+ (o.yt||[]).forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${m.l-7}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`});
+ g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${o.xl||''}</text><text transform="translate(14 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${o.yl||''}</text>`;
+ return{W,H,m,sx,sy,g,open:`<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'chart')}">`}}
+const range=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(+v.toFixed(4));return r};
+function kpi(label,val,good){return`<div class="kpi${good?' good':''}">${label}<b>${val}</b></div>`}
+
+/* ---------- labs ---------- */
+const LABS={
+ fit(host,ch){const D=L.fit;let m=1.5,b=25;const target=D.best.r*ch.goal;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="ctl"><label><span>Slope m <b class="mv"></b></span><input type="range" min="0" max="6" step="0.05" class="m" aria-label="Slope"></label><label><span>Intercept b <b class="bv"></b></span><input type="range" min="0" max="40" step="0.5" class="b" aria-label="Intercept"></label></div><div class="kpis"></div></div>`;
+  const draw=()=>{const F=frame({x0:0,x1:20,y0:0,y1:90,xt:range(0,20,5),yt:range(0,90,15),xl:'Ad spend (€k)',yl:'Sales (k units)',aria:'Scatter of ad spend vs sales with your fitted line'});let s=F.open+F.g;
+   D.x.forEach((x,i)=>{const yh=m*x+b;s+=`<line x1="${F.sx(x)}" x2="${F.sx(x)}" y1="${F.sy(D.y[i])}" y2="${F.sy(Math.max(0,Math.min(90,yh)))}" stroke="var(--p2)" stroke-dasharray="3 3" opacity=".7"/>`});
+   const y0=b,y1=m*20+b;s+=`<line x1="${F.sx(0)}" y1="${F.sy(y0)}" x2="${F.sx(Math.min(20,(90-b)/Math.max(m,1e-6)))}" y2="${F.sy(Math.min(90,y1))}" stroke="var(--acc)" stroke-width="3.5"/>`;
+   D.x.forEach((x,i)=>{s+=`<circle cx="${F.sx(x)}" cy="${F.sy(D.y[i])}" r="6" fill="var(--p1)" stroke="var(--plot)" stroke-width="2"/>`});
+   host.querySelector('.pl').innerHTML=s+'</svg>';const r=D.rmse(m,b);host.querySelector('.mv').textContent=m.toFixed(2);host.querySelector('.bv').textContent=b.toFixed(1);
+   host.querySelector('.kpis').innerHTML=kpi('Your RMSE',r.toFixed(2),r<=target+1e-9)+kpi('Target RMSE','≤ '+target.toFixed(2))+kpi('Your line','y = '+m.toFixed(2)+'x + '+b.toFixed(1))};
+  const M=host.querySelector('.m'),B=host.querySelector('.b');M.value=m;B.value=b;M.oninput=()=>{m=+M.value;draw()};B.oninput=()=>{b=+B.value;draw()};draw();
+  return{check:()=>{const r=D.rmse(m,b);return r<=target+1e-9?{ok:true}:{ok:false,msg:`Your RMSE is ${r.toFixed(2)}. Get it to ${target.toFixed(2)} or lower.`}},reveal:()=>{m=D.best.m;b=D.best.b;M.value=m;B.value=b;draw()}}},
+ degree(host){const D=L.deg;let d=1;const tried=new Set([1]);const bestVa=Math.min(...D.deg.map(x=>x.va));
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="seg" role="group" aria-label="Polynomial degree">${D.deg.map(x=>`<button class="btn sm" data-d="${x.d}">Degree ${x.d}</button>`).join('')}</div><div class="kpis"></div><div class="pl2" style="margin-top:10px"></div></div>`;
+  const draw=()=>{const F=frame({x0:0,x1:1,y0:-2,y1:2,xt:[0,.25,.5,.75,1],yt:[-2,-1,0,1,2],xl:'x',yl:'y',aria:'Data with fitted polynomial curve'});let s=F.open+F.g;const co=D.deg[d-1].co;let path='';
+   for(let i=0;i<=200;i++){const x=i/200,y=Math.max(-2.4,Math.min(2.4,D.peval(co,x)));path+=(i?'L':'M')+F.sx(x).toFixed(1)+' '+F.sy(y).toFixed(1)}
+   s+=`<clipPath id="dc"><rect x="${F.m.l}" y="${F.m.t}" width="${F.W-F.m.l-F.m.r}" height="${F.H-F.m.t-F.m.b}"/></clipPath><path d="${path}" stroke="var(--acc)" stroke-width="3" fill="none" clip-path="url(#dc)"/>`;
+   D.x.forEach((x,i)=>{const v=D.val.includes(i);s+=`<circle cx="${F.sx(x)}" cy="${F.sy(D.y[i])}" r="6" fill="${v?'var(--plot)':'var(--p1)'}" stroke="${v?'var(--p2)':'var(--plot)'}" stroke-width="${v?3:2}"/>`});
+   s+=`<g font-size="12" font-weight="700"><circle cx="${F.W-160}" cy="17" r="5" fill="var(--p1)"/><text x="${F.W-150}" y="21" fill="var(--ink)">training</text><circle cx="${F.W-80}" cy="17" r="5" fill="var(--plot)" stroke="var(--p2)" stroke-width="3"/><text x="${F.W-70}" y="21" fill="var(--ink)">validation</text></g>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';const x=D.deg[d-1];
+   host.querySelector('.kpis').innerHTML=kpi('Degree',d)+kpi('Training RMSE',x.tr.toFixed(3))+kpi('Validation RMSE',x.va.toFixed(3));
+   const G=frame({x0:0.5,x1:9.5,y0:0,y1:1.4,H:200,xt:range(1,9,1),yt:[0,.5,1],xl:'Degree (tried so far)',yl:'RMSE',aria:'Training and validation error by degree'});let g=G.open+G.g;
+   [...tried].sort((a,b)=>a-b).forEach(k=>{const e=D.deg[k-1],w=14;g+=`<rect x="${G.sx(k)-w-1}" y="${G.sy(Math.min(1.4,e.tr))}" width="${w}" height="${G.sy(0)-G.sy(Math.min(1.4,e.tr))}" fill="var(--p1)"/><rect x="${G.sx(k)+1}" y="${G.sy(Math.min(1.4,e.va))}" width="${w}" height="${G.sy(0)-G.sy(Math.min(1.4,e.va))}" fill="var(--p2)"/>`});
+   g+=`<g font-size="12" font-weight="700"><rect x="${G.W-190}" y="10" width="10" height="10" fill="var(--p1)"/><text x="${G.W-176}" y="19" fill="var(--ink)">training</text><rect x="${G.W-100}" y="10" width="10" height="10" fill="var(--p2)"/><text x="${G.W-86}" y="19" fill="var(--ink)">validation</text></g>`;
+   host.querySelector('.pl2').innerHTML=g+'</svg>';host.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===d))};
+  host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;tried.add(d);draw()});draw();
+  return{check:()=>{const v=D.deg[d-1].va;if(v<=bestVa*1.1+1e-9)return{ok:true};return{ok:false,msg:d<3?'This curve is too simple to follow the pattern (underfitting). Its validation error is high.':D.deg[d-1].tr<D.deg[2].tr?'Training error is tiny but validation error is high: this curve is chasing noise (overfitting).':'Not the lowest validation error yet. Compare more degrees.'}},reveal:()=>{d=D.best;tried.add(d);draw()}}},
+ thr(host,ch){const D=L.thr;let t=0.5;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="ctl"><label><span>Threshold <b class="tv"></b></span><input type="range" min="0" max="1" step="0.01" class="t" aria-label="Threshold"></label></div><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:10px"><div class="cm"></div><div class="kpis" style="margin-top:0"></div></div></div>`;
+  const draw=()=>{const F=frame({x0:0,x1:1,y0:0,y1:1,H:190,xt:[0,.2,.4,.6,.8,1],yt:[],xl:'Predicted churn probability',yl:'',aria:'Customers placed by predicted probability'});let s=F.open+F.g;
+   s+=`<rect x="${F.sx(t)}" y="${F.m.t}" width="${F.sx(1)-F.sx(t)}" height="${F.H-F.m.t-F.m.b}" fill="var(--acc)" opacity=".12"/><line x1="${F.sx(t)}" x2="${F.sx(t)}" y1="${F.m.t}" y2="${F.H-F.m.b}" stroke="var(--acc)" stroke-width="3"/><text x="${Math.min(F.sx(t)+6,F.W-120)}" y="${F.m.t+15}" font-size="12" font-weight="800" fill="var(--acc2)">flagged →</text>`;
+   D.cust.forEach((c,i)=>{const y=c.y?0.68:0.3,jit=(i%3)*0.07;s+=`<circle cx="${F.sx(c.p)}" cy="${F.sy(y+jit)}" r="8" fill="${c.y?'var(--p2)':'var(--mut)'}" stroke="var(--plot)" stroke-width="2"><title>${c.id}: p=${c.p}, ${c.y?'churned':'stayed'}</title></circle>`});
+   s+=`<text x="${F.m.l+6}" y="${F.sy(0.86)}" font-size="12" font-weight="800" fill="var(--p2)">churned</text><text x="${F.m.l+6}" y="${F.sy(0.48)}" font-size="12" font-weight="800" fill="var(--mut)">stayed</text>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';const c=D.cm(t);host.querySelector('.tv').textContent=t.toFixed(2);
+   host.querySelector('.cm').innerHTML=`<div></div><div class="h">Actually churned</div><div class="h">Actually stayed</div><div class="h">Flagged</div><div class="tp">TP<b>${c.tp}</b></div><div class="fp">FP<b>${c.fp}</b></div><div class="h">Not flagged</div><div class="fn">FN<b>${c.fn}</b></div><div class="tn">TN<b>${c.tn}</b></div>`;
+   host.querySelector('.kpis').innerHTML=kpi('Precision',pct(c.prec))+kpi('Recall',pct(c.rec))+kpi('F1',c.f1.toFixed(3))+kpi('Accuracy',pct(c.acc))};
+  const T=host.querySelector('.t');T.value=t;T.oninput=()=>{t=+T.value;draw()};draw();
+  const ok=c=>ch.goal==='recall'?c.rec===1&&c.fp===D.minFPfullRecall:ch.goal==='pr'?c.prec>=0.8-1e-9&&c.rec>=0.6-1e-9:Math.abs(c.f1-D.bestF1)<1e-9;
+  return{check:()=>{const c=D.cm(t);if(ok(c))return{ok:true};
+    if(ch.goal==='recall')return{ok:false,msg:c.rec<1?`Recall is ${pct(c.rec)}: you are missing ${c.fn} churner${c.fn>1?'s':''}. Lower the threshold.`:`Recall is 100%, but there are ${c.fp} false alarms. You can raise the threshold and still catch everyone.`};
+    if(ch.goal==='pr')return{ok:false,msg:`Precision ${pct(c.prec)}, recall ${pct(c.rec)}. You need at least 80% and 60%.`};
+    return{ok:false,msg:`F1 is ${c.f1.toFixed(3)}. A higher F1 is possible.`}},
+   reveal:()=>{let best=null;for(let k=100;k>=0;k--){const c=D.cm(k/100);if(ok(c)){best=k/100;break}}t=best;T.value=t;draw()}}},
+ split(host,ch){const D=L.split;let f='income',t=60;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="seg" role="group" aria-label="Feature to split on"><button class="btn sm" data-f="income">Split on income</button><button class="btn sm" data-f="debt">Split on debt ratio</button></div><div class="ctl"><label><span>Threshold <b class="tv"></b></span><input type="range" class="t" aria-label="Split threshold"></label></div><div class="kpis"></div></div>`;
+  const T=host.querySelector('.t');
+  const setF=nf=>{f=nf;if(f==='income'){T.min=20;T.max=90;T.step=1;t=60}else{T.min=0.1;T.max=0.7;T.step=0.01;t=0.3}T.value=t;draw()};
+  const draw=()=>{const F=frame({x0:15,x1:95,y0:0.05,y1:0.75,xt:range(20,90,10),yt:[0.1,0.2,0.3,0.4,0.5,0.6,0.7],xl:'Income (€k)',yl:'Debt ratio',aria:'Loan applicants by income and debt ratio'});let s=F.open+F.g;
+   if(f==='income')s+=`<line x1="${F.sx(t)}" x2="${F.sx(t)}" y1="${F.m.t}" y2="${F.H-F.m.b}" stroke="var(--acc)" stroke-width="3" stroke-dasharray="8 5"/>`;else s+=`<line x1="${F.m.l}" x2="${F.W-F.m.r}" y1="${F.sy(t)}" y2="${F.sy(t)}" stroke="var(--acc)" stroke-width="3" stroke-dasharray="8 5"/>`;
+   D.inc.forEach((x,i)=>{s+=`<circle cx="${F.sx(x)}" cy="${F.sy(D.debt[i])}" r="8" fill="${D.def[i]?'var(--p2)':'var(--p1)'}" stroke="var(--plot)" stroke-width="2"><title>Income ${x}k, debt ${D.debt[i]}: ${D.def[i]?'defaulted':'repaid'}</title></circle>`});
+   s+=`<g font-size="12" font-weight="700"><circle cx="${F.W-170}" cy="17" r="6" fill="var(--p2)"/><text x="${F.W-160}" y="21" fill="var(--ink)">defaulted</text><circle cx="${F.W-80}" cy="17" r="6" fill="var(--p1)"/><text x="${F.W-70}" y="21" fill="var(--ink)">repaid</text></g>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';const g=D.gini(f,t);const gi=a=>{if(!a.length)return 0;const p=a.reduce((x,y)=>x+y,0)/a.length;return 1-p*p-(1-p)**2};
+   host.querySelector('.tv').textContent=f==='income'?t+'k':(+t).toFixed(2);host.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+   const lab=f==='income'?['Income below','Income at or above']:['Debt below','Debt at or above'];
+   host.querySelector('.kpis').innerHTML=kpi(lab[0],`${g.L.length} (${g.L.filter(x=>x).length} default) · Gini ${gi(g.L).toFixed(3)}`)+kpi(lab[1],`${g.R.length} (${g.R.filter(x=>x).length} default) · Gini ${gi(g.R).toFixed(3)}`)+kpi('Weighted Gini',g.w.toFixed(4),g.w<=ch.goal+1e-9)};
+  host.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(b.dataset.f));T.oninput=()=>{t=+T.value;draw()};setF('income');
+  return{check:()=>{const w=D.gini(f,t).w;return w<=ch.goal+1e-9?{ok:true}:{ok:false,msg:`Weighted Gini is ${w.toFixed(4)}. You need ${ch.goal===0?'exactly 0':'≤ '+ch.goal}.`}},reveal:()=>{if(ch.goal===0){setF('debt');t=0.46}else{setF('income');t=50}T.value=t;draw()}}},
+ elbow(host){const D=L.km;let k=1;const col=['var(--p1)','var(--p2)','var(--p3)','#2bb39a','#9b6bff','#ff5fa8'];
+  host.innerHTML=`<div class="lab"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px"><div class="pl"></div><div class="pl2"></div></div><div class="seg" role="group" aria-label="Number of clusters">${D.elbow.map(e=>`<button class="btn sm" data-k="${e.k}">k = ${e.k}</button>`).join('')}</div><div class="kpis"></div></div>`;
+  const draw=()=>{const E=D.elbow[k-1],a=D.assign(E.C);const F=frame({x0:0,x1:100,y0:0,y1:100,W:420,H:330,xt:[0,25,50,75,100],yt:[0,25,50,75,100],xl:'Age-ish score',yl:'Claims-ish score',aria:'Clusters for chosen k'});let s=F.open+F.g;
+   D.pts.forEach((p,i)=>{s+=`<circle cx="${F.sx(p[0])}" cy="${F.sy(p[1])}" r="5.5" fill="${col[a[i]]}"/>`});E.C.forEach(c=>{s+=`<g transform="translate(${F.sx(c[0])} ${F.sy(c[1])})"><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="var(--ink)" stroke-width="4"/></g>`});
+   host.querySelector('.pl').innerHTML=s+'</svg>';
+   const mx=D.elbow[0].I;const G=frame({x0:0.5,x1:6.5,y0:0,y1:mx*1.05,W:420,H:330,xt:[1,2,3,4,5,6],yt:[0,Math.round(mx/2/1000)*1000,Math.round(mx/1000)*1000],xl:'Number of clusters k',yl:'Inertia',aria:'Elbow chart of inertia by k'});let g=G.open+G.g;
+   g+=`<path d="${D.elbow.map((e,i)=>(i?'L':'M')+G.sx(e.k)+' '+G.sy(e.I)).join('')}" stroke="var(--acc)" stroke-width="3" fill="none"/>`;D.elbow.forEach(e=>{g+=`<circle cx="${G.sx(e.k)}" cy="${G.sy(e.I)}" r="${e.k===k?9:6}" fill="${e.k===k?'var(--acc)':'var(--plot)'}" stroke="var(--acc)" stroke-width="3"/>`});
+   host.querySelector('.pl2').innerHTML=g+'</svg>';host.querySelector('.kpis').innerHTML=kpi('k',k)+kpi('Inertia',Math.round(E.I).toLocaleString('en-IE'));host.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===k))};
+  host.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;draw()});draw();
+  return{check:()=>k===3?{ok:true}:{ok:false,msg:k<3?'Inertia is still dropping steeply after this k: there are more natural groups.':'Past the elbow, extra clusters only shave a little off inertia and split real groups.'},reveal:()=>{k=3;draw()}}},
+ km(host){const D=L.km;let C=[],a=null,steps=0;const col=['var(--p1)','var(--p2)','var(--p3)'];const target=D.best*1.01;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="seg"><button class="btn sm step">Step (assign + update)</button><button class="btn sm run">Run to the end</button><button class="btn sm rnd">Random start</button><button class="btn sm rst">Clear</button></div><div class="kpis"></div></div>`;
+  let F;const draw=()=>{F=frame({x0:0,x1:100,y0:0,y1:100,xt:[0,25,50,75,100],yt:[0,25,50,75,100],xl:'Feature 1 (scaled)',yl:'Feature 2 (scaled)',aria:'K-means playground, click to place centroids'});let s=F.open+F.g;
+   D.pts.forEach((p,i)=>{s+=`<circle cx="${F.sx(p[0])}" cy="${F.sy(p[1])}" r="6" fill="${a&&C.length===3?col[a[i]]:'var(--mut)'}" opacity="${a&&C.length===3?1:.6}"/>`});
+   C.forEach((c,i)=>{s+=`<g transform="translate(${F.sx(c[0])} ${F.sy(c[1])})"><circle r="13" fill="${col[i]}" stroke="var(--ink)" stroke-width="3"/><path d="M-6 0 H6 M0 -6 V6" stroke="var(--plot)" stroke-width="3"/></g>`});
+   host.querySelector('.pl').innerHTML=s+'</svg>';const svg=host.querySelector('svg');svg.style.cursor='crosshair';svg.addEventListener('click',place);
+   const I=C.length===3?D.inertia(C,a||D.assign(C)):null;
+   host.querySelector('.kpis').innerHTML=kpi('Centroids placed',C.length+' / 3')+kpi('Steps run',steps)+kpi('Inertia',I===null?'—':Math.round(I).toLocaleString('en-IE'),I!==null&&I<=target)+kpi('Target','≤ '+Math.round(target).toLocaleString('en-IE'));
+   host.querySelector('.step').disabled=host.querySelector('.run').disabled=C.length<3};
+  function place(e){const svg=e.currentTarget,pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+   const x=(p.x-F.m.l)/(F.W-F.m.l-F.m.r)*100,y=(F.H-F.m.b-p.y)/(F.H-F.m.t-F.m.b)*100;if(x<0||x>100||y<0||y>100)return;
+   if(C.length>=3)C.shift();C.push([x,y]);steps=0;a=C.length===3?D.assign(C):null;draw()}
+  const step=()=>{a=D.assign(C);C=D.update(C,a);a=D.assign(C);steps++;draw()};
+  host.querySelector('.step').onclick=step;
+  host.querySelector('.run').onclick=()=>{for(let i=0;i<30;i++){const b=JSON.stringify(C);a=D.assign(C);C=D.update(C,a);steps++;if(JSON.stringify(C)===b)break}a=D.assign(C);draw()};
+  host.querySelector('.rnd').onclick=()=>{C=[0,1,2].map(()=>[10+Math.random()*80,10+Math.random()*80]);a=D.assign(C);steps=0;draw()};
+  host.querySelector('.rst').onclick=()=>{C=[];a=null;steps=0;draw()};draw();
+  return{check:()=>{if(C.length<3)return{ok:false,msg:'Click the chart to place 3 centroids first.'};const I=D.inertia(C,D.assign(C));return I<=target?{ok:true}:{ok:false,msg:`Inertia is ${Math.round(I).toLocaleString('en-IE')}. Run more steps, or if it has stopped improving, it is stuck: clear and place the centroids in different groups.`}},
+   reveal:()=>{C=D.runK(D.centres.map(c=>c.slice()));a=D.assign(C);steps=5;draw()}}},
+ z(host){const D=L.z;let t=3.5,shown=false;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="ctl"><label><span>Flag when z-score ≥ <b class="tv"></b></span><input type="range" min="0.5" max="4" step="0.05" class="t" aria-label="Z-score threshold"></label></div><div class="kpis"></div></div>`;
+  const draw=()=>{const F=frame({x0:0.3,x1:30.7,y0:0,y1:500,xt:[1,5,10,15,20,25,30],yt:[0,100,200,300,400,500],xl:'Day',yl:'Card spend (€)',aria:'Daily card spend with anomaly threshold'});let s=F.open+F.g;const cut=D.mean+t*D.sd,w=(F.W-F.m.l-F.m.r)/31*0.7;
+   D.amt.forEach((v,i)=>{const fl=D.z[i]>=t-1e-9,fr=D.fraud.includes(i);s+=`<rect x="${F.sx(i+1)-w/2}" y="${F.sy(v)}" width="${w}" height="${F.sy(0)-F.sy(v)}" fill="${fl?'var(--acc)':'var(--p1)'}" opacity="${fl?1:.75}"><title>Day ${i+1}: €${v}, z = ${D.z[i].toFixed(2)}</title></rect>`;if(shown&&fr)s+=`<text x="${F.sx(i+1)}" y="${F.sy(v)-6}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--p2)">✕</text>`});
+   s+=`<line x1="${F.m.l}" x2="${F.W-F.m.r}" y1="${F.sy(Math.min(500,cut))}" y2="${F.sy(Math.min(500,cut))}" stroke="var(--p2)" stroke-width="2.5" stroke-dasharray="8 5"/><text x="${F.W-F.m.r-4}" y="${F.sy(Math.min(500,cut))-6}" text-anchor="end" font-size="12" font-weight="800" fill="var(--p2)">€${Math.round(cut)}</text>`;
+   s+=`<line x1="${F.m.l}" x2="${F.W-F.m.r}" y1="${F.sy(D.mean)}" y2="${F.sy(D.mean)}" stroke="var(--mut)" stroke-dasharray="3 4"/>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';host.querySelector('.tv').textContent=t.toFixed(2);const fl=D.z.filter(z=>z>=t-1e-9).length;
+   host.querySelector('.kpis').innerHTML=kpi('Mean','€'+Math.round(D.mean))+kpi('Std deviation','€'+Math.round(D.sd))+kpi('Cut-off','€'+Math.round(cut))+kpi('Days flagged',fl)};
+  const T=host.querySelector('.t');T.value=t;T.oninput=()=>{t=+T.value;draw()};draw();
+  return{check:()=>{shown=true;const fl=D.z.map((z,i)=>z>=t-1e-9?i:-1).filter(i=>i>=0);const miss=D.fraud.filter(i=>!fl.includes(i)).length,fa=fl.filter(i=>!D.fraud.includes(i)).length;draw();
+    return!miss&&!fa?{ok:true}:{ok:false,msg:`${miss?`You missed ${miss} fraud${miss>1?'s':''} (✕ marks). `:''}${fa?`${fa} normal day${fa>1?'s are':' is'} flagged as false alarm${fa>1?'s':''}.`:''}`}},reveal:()=>{t=2;T.value=t;shown=true;draw()}}},
+ fc(host){const D=L.fc;let m=1;const tried=new Set([1]);const name=x=>x==='season'?'Same month last year':x+'-month moving avg';
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="seg" role="group" aria-label="Forecast method">${D.methods.map(x=>`<button class="btn sm" data-m="${x}">${x==='season'?'Same month last year':x+'-month avg'}</button>`).join('')}</div><div class="kpis"></div></div>`;
+  const draw=()=>{const F=frame({x0:0.5,x1:24.5,y0:100,y1:300,xt:[1,6,12,18,24],yt:[100,150,200,250,300],xl:'Month',yl:'Sales (units)',aria:'Monthly sales with forecast'});let s=F.open+F.g;
+   s+=`<rect x="${F.sx(12.5)}" y="${F.m.t}" width="${F.sx(24.5)-F.sx(12.5)}" height="${F.H-F.m.t-F.m.b}" fill="var(--acc)" opacity=".07"/><text x="${F.sx(18.5)}" y="${F.m.t+15}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--acc2)">test year</text>`;
+   s+=`<path d="${D.sales.map((v,i)=>(i?'L':'M')+F.sx(i+1)+' '+F.sy(v)).join('')}" stroke="var(--p1)" stroke-width="3" fill="none"/>`;D.sales.forEach((v,i)=>{s+=`<circle cx="${F.sx(i+1)}" cy="${F.sy(v)}" r="4" fill="var(--p1)"/>`});
+   let p='';for(let t=12;t<24;t++)p+=(t>12?'L':'M')+F.sx(t+1)+' '+F.sy(D.fc(m,t));s+=`<path d="${p}" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 5" fill="none"/>`;
+   s+=`<g font-size="12" font-weight="700"><line x1="${F.m.l+10}" x2="${F.m.l+34}" y1="${F.m.t+14}" y2="${F.m.t+14}" stroke="var(--p1)" stroke-width="3"/><text x="${F.m.l+40}" y="${F.m.t+18}" fill="var(--ink)">actual</text><line x1="${F.m.l+100}" x2="${F.m.l+124}" y1="${F.m.t+14}" y2="${F.m.t+14}" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 5"/><text x="${F.m.l+130}" y="${F.m.t+18}" fill="var(--ink)">forecast</text></g>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';
+   host.querySelector('.kpis').innerHTML=kpi('Method',name(m))+kpi('MAE (test year)',D.mae(m).toFixed(1))+[...tried].filter(x=>x!==m).map(x=>kpi(name(x),D.mae(x).toFixed(1))).join('');
+   host.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===String(m)))};
+  host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m==='season'?'season':+b.dataset.m;tried.add(m);draw()});draw();
+  return{check:()=>m===D.best?{ok:true}:{ok:false,msg:`MAE ${D.mae(m).toFixed(1)}. Another method does better on the test year.`},reveal:()=>{m=D.best;tried.add(m);draw()}}},
+ per(host){const D=L.per;let w1=0.5,w2=-0.5,b=0;
+  host.innerHTML=`<div class="lab"><div class="pl"></div><div class="ctl"><label><span>Weight: study hours <b class="v1"></b></span><input type="range" min="-2" max="2" step="0.1" class="w1" aria-label="Weight for study hours"></label><label><span>Weight: practice tests <b class="v2"></b></span><input type="range" min="-2" max="2" step="0.1" class="w2" aria-label="Weight for practice tests"></label><label><span>Bias <b class="v3"></b></span><input type="range" min="-15" max="5" step="0.5" class="bb" aria-label="Bias"></label></div><div class="kpis"></div></div>`;
+  const draw=()=>{const F=frame({x0:0,x1:10,y0:0,y1:10,xt:range(0,10,2),yt:range(0,10,2),xl:'Hours studied',yl:'Practice tests done',aria:'Students and the neuron decision line'});let s=F.open+F.g;
+   const grid=[];for(let gx=0;gx<20;gx++)for(let gy=0;gy<20;gy++){const x=gx*0.5+0.25,y=gy*0.5+0.25;if(w1*x+w2*y+b>=0)grid.push(`<rect x="${F.sx(x-0.25)}" y="${F.sy(y+0.25)}" width="${F.sx(0.5)-F.sx(0)+0.5}" height="${F.sy(0)-F.sy(0.5)+0.5}"/>`)}
+   s+=`<g fill="var(--p1)" opacity=".13">${grid.join('')}</g>`;
+   D.pts.forEach(([x,y,l])=>{const pr=w1*x+w2*y+b>=0?1:0;s+=`<circle cx="${F.sx(x)}" cy="${F.sy(y)}" r="8" fill="${l?'var(--p1)':'var(--p2)'}" stroke="${pr===l?'var(--plot)':'var(--ink)'}" stroke-width="${pr===l?2:4}"/>`});
+   s+=`<g font-size="12" font-weight="700"><circle cx="${F.W-210}" cy="17" r="6" fill="var(--p1)"/><text x="${F.W-200}" y="21" fill="var(--ink)">passed</text><circle cx="${F.W-140}" cy="17" r="6" fill="var(--p2)"/><text x="${F.W-130}" y="21" fill="var(--ink)">failed</text><rect x="${F.W-78}" y="11" width="12" height="12" fill="var(--p1)" opacity=".25"/><text x="${F.W-62}" y="21" fill="var(--ink)">"pass"</text></g>`;
+   host.querySelector('.pl').innerHTML=s+'</svg>';const acc=D.acc(w1,w2,b);host.querySelector('.v1').textContent=w1.toFixed(1);host.querySelector('.v2').textContent=w2.toFixed(1);host.querySelector('.v3').textContent=b.toFixed(1);
+   host.querySelector('.kpis').innerHTML=kpi('Accuracy',pct(acc),acc===1)+kpi('Neuron','pass if '+w1.toFixed(1)+'·hours + '+w2.toFixed(1)+'·tests + ('+b.toFixed(1)+') ≥ 0')};
+  const W1=host.querySelector('.w1'),W2=host.querySelector('.w2'),BB=host.querySelector('.bb');W1.value=w1;W2.value=w2;BB.value=b;
+  W1.oninput=()=>{w1=+W1.value;draw()};W2.oninput=()=>{w2=+W2.value;draw()};BB.oninput=()=>{b=+BB.value;draw()};draw();
+  return{check:()=>{const a=D.acc(w1,w2,b);return a===1?{ok:true}:{ok:false,msg:`Accuracy is ${pct(a)}. Points with a dark outline are misclassified.`}},reveal:()=>{w1=1;w2=1;b=-10.5;W1.value=w1;W2.value=w2;BB.value=b;draw()}}},
+ prompt(host){const B=[{g:1,k:'Role',t:'You are a data analyst at an Irish health insurer.'},{g:0,k:'Extra',t:'Be creative and add industry statistics to make it more interesting.'},{g:1,k:'Context',t:'The table below shows call counts by call reason for October and November. The reader is my manager, who has two minutes.'},{g:1,k:'Task',t:'Summarise the three biggest changes from October to November.'},{g:0,k:'Extra',t:'Include customer names and policy numbers so it feels real.'},{g:1,k:'Format',t:'Use 3 bullet points of under 25 words each, then one recommended action.'},{g:1,k:'Constraints',t:'Use only numbers from the table. If something is not in the data, say "not in data".'},{g:0,k:'Extra',t:'Make it as long and detailed as possible.'},{g:1,k:'Data',t:'[Paste the aggregated call-reason table here]'}];
+  const sel=new Set();
+  host.innerHTML=`<div class="lab"><div class="chips">${B.map((x,i)=>`<button class="pchip" data-i="${i}" aria-pressed="false"><span class="bx"></span><span>${esc(x.t)}</span></button>`).join('')}</div><div style="margin-top:12px;font-weight:800;font-size:14px">Your prompt</div><pre class="preview"></pre></div>`;
+  const order=['Role','Context','Task','Data','Format','Constraints','Extra'];
+  const draw=()=>{host.querySelectorAll('.pchip').forEach(c=>{const on=sel.has(+c.dataset.i);c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on);c.querySelector('.bx').textContent=on?'✓':''});
+   const parts=[...sel].map(i=>B[i]).sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));host.querySelector('.preview').textContent=parts.length?parts.map(p=>p.t).join('\n\n'):'Select blocks to build your prompt.'};
+  host.querySelectorAll('.pchip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});draw();
+  return{check:()=>{const miss=B.filter((x,i)=>x.g&&!sel.has(i)).length,bad=B.filter((x,i)=>!x.g&&sel.has(i)).length;return!miss&&!bad?{ok:true}:{ok:false,msg:`${miss?`${miss} helpful block${miss>1?'s are':' is'} missing. `:''}${bad?`${bad} block${bad>1?'s':''} would cause made-up facts, privacy problems or waffle.`:''}`}},reveal:()=>{sel.clear();B.forEach((x,i)=>x.g&&sel.add(i));draw()}}}
+};
+
+/* ---------- generic challenge renderers ---------- */
+function seededShuffle(arr,seed){const a=arr.map((x,i)=>i);let s=seed;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.every((x,i)=>x===i))a.push(a.shift());return a}
+const R={
+ mcq(host,ch){let pick=-1;host.innerHTML=`<div class="opts" role="radiogroup">${ch.o.map((o,i)=>`<button class="opt" role="radio" aria-checked="false" data-i="${i}"><span class="lt">${'ABCDE'[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+  const B=host.querySelectorAll('.opt');B.forEach(b=>b.onclick=()=>{if(b.disabled)return;pick=+b.dataset.i;B.forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('wrong');x.setAttribute('aria-checked',x===b)})});
+  const lock=()=>B.forEach((x,i)=>{x.disabled=true;x.classList.toggle('right',i===ch.a);x.classList.remove('sel')});
+  return{check:()=>{if(pick<0)return{ok:false,msg:'Pick an answer first.'};if(pick===ch.a){lock();return{ok:true}}B[pick].classList.add('wrong');return{ok:false,msg:'Not that one. Read the hint and try again.'}},reveal:()=>{pick=ch.a;lock()}}},
+ multi(host,ch){const sel=new Set();host.innerHTML=`<p style="margin:0 0 8px;font-size:14px;font-weight:700;color:var(--mut)">Select all that apply</p><div class="opts">${ch.o.map((o,i)=>`<button class="opt" aria-pressed="false" data-i="${i}"><span class="lt">${'ABCDE'[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+  const B=host.querySelectorAll('.opt');B.forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel',sel.has(i));b.setAttribute('aria-pressed',sel.has(i));B.forEach(x=>x.classList.remove('wrong'))});
+  const lock=()=>B.forEach((x,i)=>{x.disabled=true;x.classList.remove('sel');x.classList.toggle('right',ch.a.includes(i))});
+  return{check:()=>{if(!sel.size)return{ok:false,msg:'Select at least one option.'};const right=[...sel].filter(i=>ch.a.includes(i)).length,wrong=sel.size-right;if(right===ch.a.length&&!wrong){lock();return{ok:true}}
+    return{ok:false,msg:`You have ${right} of ${ch.a.length} correct picks${wrong?` and ${wrong} that shouldn't be selected`:''}.`}},reveal:()=>{sel.clear();ch.a.forEach(i=>sel.add(i));lock()}}},
+ num(host,ch){host.innerHTML=`<div class="numrow">${ch.unit==='€'?'<span class="unit">€</span>':''}<input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="Your answer">${ch.unit&&ch.unit!=='€'?`<span class="unit">${esc(ch.unit)}</span>`:''}</div>`;
+  const I=host.querySelector('input');
+  return{check:()=>{const raw=I.value.replace(/[€,\s]/g,'');if(raw==='')return{ok:false,msg:'Type a number first.'};let v=parseFloat(raw.replace('%',''));if(isNaN(v))return{ok:false,msg:'That doesn\'t look like a number.'};
+    if(raw.endsWith('%')||(ch.a<=1&&v>1&&v<=100))v=v/100;
+    if(Math.abs(v-ch.a)<=ch.tol+1e-9){I.disabled=true;return{ok:true}}return{ok:false,msg:'Not quite. Check your working against the hint.'}},
+   reveal:()=>{I.value=ch.a%1?(+ch.a.toFixed(2)).toString():ch.a.toLocaleString('en-IE');I.disabled=true}}},
+ order(host,ch,seed){let pool=seededShuffle(ch.o,seed),picked=[];
+  host.innerHTML=`<div class="ordarea"><h4>Click the steps in the right order</h4><div class="opts pool"></div><h4>Your order</h4><div class="slots"></div></div>`;
+  const draw=(done)=>{host.querySelector('.pool').innerHTML=pool.map(i=>`<button class="opt" data-i="${i}"${done?' disabled':''}><span class="lt">+</span><span>${ch.o[i]}</span></button>`).join('')||'<p style="margin:0;color:var(--mut);font-weight:700">All placed. Press Check.</p>';
+   host.querySelector('.slots').innerHTML=picked.map((i,k)=>`<button class="opt${done?' right':''}" data-i="${i}"${done?' disabled':''} aria-label="Step ${k+1}: ${esc(ch.o[i])}. Click to remove."><span class="lt">${k+1}</span><span>${ch.o[i]}</span></button>`).join('');
+   host.querySelectorAll('.pool .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pool=pool.filter(x=>x!==i);picked.push(i);draw()});
+   host.querySelectorAll('.slots .opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.i;picked=picked.filter(x=>x!==i);pool.push(i);draw()})};draw();
+  return{check:()=>{if(pool.length)return{ok:false,msg:'Place every step first.'};const okc=picked.filter((x,i)=>x===i).length;if(okc===ch.o.length){draw(true);return{ok:true}}return{ok:false,msg:`${okc} of ${ch.o.length} steps are in the right position. Click a step to take it back out.`}},
+   reveal:()=>{picked=ch.o.map((_,i)=>i);pool=[];draw(true)}}},
+ lab(host,ch){return LABS[ch.lab](host,ch)}
+};
+
+/* ---------- map ---------- */
+function mapSVG(){const W=1600,H=560,N=CHAPTERS.length;
+ const pts=CHAPTERS.map((c,i)=>({x:80+i*(W-160)/(N-1),y:300+95*Math.sin(i*0.7+0.4)}));
+ const zones=WORLDS.map((w,wi)=>{const idx=CHAPTERS.map((c,i)=>c.w===wi?i:-1).filter(i=>i>=0);return{idx,cx:(pts[idx[0]].x+pts[idx[idx.length-1]].x)/2}});
+ let s=`<svg id="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Circuit-board world map with ${N} levels"><defs>
+ <linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pcb)"/><stop offset="1" style="stop-color:var(--pcb2)"/></linearGradient>
+ <pattern id="vias" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.2" fill="rgba(255,255,255,.08)"/></pattern>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+ <linearGradient id="chipg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26302c"/><stop offset="1" stop-color="#121815"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#pcbg)"/><rect width="${W}" height="${H}" fill="url(#vias)"/>`;
+ for(let k=0;k<9;k++){const y=40+k*60;s+=`<path d="M0 ${y} H${120+k*37} l30 30 H${300+k*51}" stroke="rgba(217,150,76,.18)" stroke-width="3" fill="none"/><path d="M${W} ${y+15} H${W-140-k*29} l-30 -30 H${W-330-k*41}" stroke="rgba(217,150,76,.18)" stroke-width="3" fill="none"/>`}
+ [[60,60],[W-60,H-60],[60,H-60],[W-60,60]].forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#d9964c" stroke-width="5"/><circle cx="${x}" cy="${y}" r="6" fill="#0a1f15"/>`});
+ zones.forEach((z,i)=>{const up=i%2===0,cw=212,chh=74,cx=z.cx-cw/2,cy=up?54:H-54-chh,hue=WORLDS[i].hue;
+  const near=pts[z.idx[Math.floor(z.idx.length/2)]];s+=`<path d="M${z.cx} ${up?cy+chh:cy} V${(near.y+(up?cy+chh:cy))/2} L${near.x} ${near.y}" stroke="#d9964c" stroke-width="4" fill="none" opacity=".75"/>`;
+  for(let p=0;p<8;p++){const px=cx+16+p*25;s+=`<rect x="${px}" y="${cy-9}" width="10" height="11" fill="#c9cfcc"/><rect x="${px}" y="${cy+chh-2}" width="10" height="11" fill="#c9cfcc"/>`}
+  s+=`<rect x="${cx+4}" y="${cy+6}" width="${cw}" height="${chh}" rx="8" fill="rgba(0,0,0,.3)"/><rect x="${cx}" y="${cy}" width="${cw}" height="${chh}" rx="8" fill="url(#chipg)" stroke="#3a4641"/><circle cx="${cx+14}" cy="${cy+14}" r="4" fill="#3a4641"/><rect x="${cx}" y="${cy}" width="7" height="${chh}" rx="3" fill="${hue}"/>
+  <text x="${z.cx+3}" y="${cy+32}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="19" fill="#f3f0e2">${esc(WORLDS[i].name)}</text><text x="${z.cx+3}" y="${cy+54}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#9fb3aa">U${i+1} · LEVELS ${z.idx[0]+1}–${z.idx[z.idx.length-1]+1}</text>`});
+ let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<N;i++){const p=pts[i-1],q=pts[i],mx=(p.x+q.x)/2;d+=` C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}`}
+ const lastDone=CHAPTERS.reduce((m,c,i)=>stars(i)?i:m,-1);
+ s+=`<path d="${d}" stroke="rgba(0,0,0,.35)" stroke-width="16" fill="none" transform="translate(0 4)"/><path d="${d}" stroke="#b97a37" stroke-width="12" fill="none"/><path d="${d}" stroke="#e7a95f" stroke-width="4" fill="none"/>`;
+ const next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
+ pts.forEach((p,i)=>{const n=stars(i),lock=!unlocked(i),col=lock?'#3b4a43':n===3?'#3dff8f':n?'#ffd25e':'#ff8a00';
+  s+=`<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="Level ${i+1}: ${esc(CHAPTERS[i].t)}${lock?', locked':', '+n+' of 3 stars'}" transform="translate(${p.x} ${p.y})">`+
+  (lock?'':`<circle r="26" fill="${col}" filter="url(#glow)" opacity="${n===3?.9:.55}"/>`)+(i===next?`<circle r="28" fill="var(--acc)" class="pulse"/>`:'')+
+  `<circle r="25" fill="#0a1f15" stroke="#d9964c" stroke-width="6" class="pad"/><circle r="16" fill="${lock?'#1d2b25':col}"/>`+
+  (lock?`<path d="M-6 -1 h12 v10 h-12Z M-3.5 -1 v-4 a3.5 3.5 0 0 1 7 0 v4" fill="none" stroke="#7d8d86" stroke-width="2.4"/>`:`<text y="6" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="17" fill="#081a10">${i+1}</text>`)+
+  (!lock&&n?`<text y="-34" text-anchor="middle" font-size="13" fill="#ffd25e">${'★'.repeat(n)}</text>`:'')+`</g>`});
+ if(next>=0){const p=pts[next];s+=`<use href="#byte" x="${p.x-30}" y="${p.y+(p.y>300?-112:34)}" width="60" height="60"/>`}
+ return s+'</svg>'}
+
+/* ---------- views ---------- */
+function navOn(id){['navMap','navGl'].forEach(n=>$('#'+n).classList.toggle('on',n===id))}
+function viewMap(){const x=xp(),done=CHAPTERS.filter((c,i)=>stars(i)===3).length,next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
+ $('#view').innerHTML=`<section class="board"><div class="btop"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><div><h1>Learn AI for data analytics</h1><p>I'm Byte. Follow the copper trace from "what is AI?" to prompt engineering, model evaluation and responsible AI. Every level has a short lesson and three challenges, many of them hands-on labs. Light every LED.</p></div><div class="stats"><span class="stat"><b>${done}</b>/${CHAPTERS.length} levels mastered</span><span class="stat"><b>${solved()}</b>/${TOTAL} challenges</span></div></div>
+ <div class="mapwrap"><div class="scroll">${mapSVG()}</div></div>
+ <div class="legend"><span>Amber LED = open · gold = in progress · green = mastered · a level opens when you solve any challenge in the one before</span><span style="display:flex;gap:8px;flex-wrap:wrap">${next>=0?`<button class="btn pri" data-go="${next}">${solved()?'Continue':'Start'}: Level ${next+1}</button>`:''}<button class="btn" id="unl">${st.u?'Re-lock levels':'Unlock all levels'}</button></span></div></section>
+ <section class="wrap"><div class="secthead"><h2>All ${CHAPTERS.length} levels</h2><div class="stats" style="color:var(--ink)"><span class="kpi">XP earned<b>${x}</b></span><span class="kpi">Rank<b>${RANKS[rankOf(x)][1]}</b></span></div></div>
+ <div class="worlds">${WORLDS.map((w,wi)=>`<div class="world"><h3><span class="chip" style="background:${w.hue}">U${wi+1}</span>${esc(w.name)}</h3><ul class="chl">${CHAPTERS.map((c,i)=>c.w!==wi?'':`<li><button data-go="${i}" ${unlocked(i)?'':'disabled'}><span class="n">${i+1}</span><span class="t">${esc(c.t)}</span>${starStr(stars(i))}</button></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+ $$('.node').forEach(n=>{const go=()=>{const i=+n.dataset.i;if(unlocked(i))location.hash='level-'+(i+1);else toast('Solve a challenge in level '+i+' to open this one.')};n.onclick=go;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ $$('[data-go]').forEach(b=>b.onclick=()=>location.hash='level-'+(+b.dataset.go+1));
+ $('#unl').onclick=()=>{st.u=st.u?0:1;save();viewMap()};navOn('navMap')}
+
+let cur={i:0,j:0,api:null};
+function viewLevel(i){if(!unlocked(i)){toast('That level is still locked.');location.hash='map';return}
+ const c=CHAPTERS[i],w=WORLDS[c.w];let j=[0,1,2].find(k=>!st.s[i+'-'+k]);if(j===undefined)j=0;cur={i,j,api:null};
+ $('#view').innerHTML=`<section class="lvhead"><div class="in"><div class="grow"><div class="crumb">Chip U${c.w+1} · ${esc(w.name)} · Level ${i+1} of ${CHAPTERS.length}</div><h1>${esc(c.t)}</h1></div><span id="lvStars" style="font-size:22px">${starStr(stars(i))}</span><button class="btn" id="prev" ${i?'':'disabled'}>‹ Prev</button><button class="btn" id="next" ${i<CHAPTERS.length-1?'':'disabled'}>Next ›</button></div></section>
+ <div class="lvgrid"><article class="card lesson"><h2>${esc(c.k)}</h2>${c.l}<div class="exbox"><h3>Analyst example</h3><div>${c.ex}</div></div><div class="tipbox"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><p><b>Byte's tip:</b> ${esc(c.tip)}</p></div></article>
+ <section class="card quest" aria-label="Challenges"><div class="tabs" role="tablist">${[0,1,2].map(k=>`<button class="tab" role="tab" data-j="${k}">${LV[k]}<small></small></button>`).join('')}</div>
+ <p class="q" id="qText"></p><div class="hint" id="hint"></div><div id="cHost"></div>
+ <div class="bar"><button class="btn pri" id="chk">Check answer</button><button class="btn" id="hintB">Hint</button><span class="sp"></span><button class="btn" id="revB">Show answer</button></div>
+ <div class="verdict" id="verdict" aria-live="polite"></div>
+ <div class="done-banner" id="doneB"><div><h3>Level mastered!</h3><p>All three challenges solved. LED is green.</p></div>${i<CHAPTERS.length-1?'<button class="btn" id="nextB">Next level ›</button>':''}</div></section></div>`;
+ $('#prev').onclick=()=>{if(i&&unlocked(i-1))location.hash='level-'+i};
+ $('#next').onclick=()=>{if(unlocked(i+1))location.hash='level-'+(i+2);else toast('Solve one challenge here to open the next level.')};
+ $$('.tab').forEach(t=>t.onclick=()=>pick(+t.dataset.j));
+ $('#chk').onclick=check;$('#hintB').onclick=()=>$('#hint').classList.toggle('show');
+ $('#revB').onclick=()=>{const k=i+'-'+cur.j;cur.api.reveal();if(!st.s[k]){st.s[k]=2;save();hud()}verdict('info','<b>Here is the answer.</b><p>'+CHAPTERS[i].c[cur.j].e+'</p><p style="color:var(--mut)">Answers you reveal count as a star but give no XP.</p>');lockQ();refreshTabs()};
+ if($('#nextB'))$('#nextB').onclick=()=>location.hash='level-'+(i+2);
+ pick(j);navOn(null);scrollTo(0,0)}
+function pick(j){cur.j=j;const c=CHAPTERS[cur.i],ch=c.c[j];refreshTabs();
+ $('#qText').innerHTML=`<span class="lvl l${j}">${LV[j]}</span>${ch.q}`;$('#hint').innerHTML='<b>Hint:</b> '+esc(ch.h);$('#hint').classList.remove('show');
+ $('#verdict').className='verdict';$('#chk').disabled=false;$('#revB').disabled=false;
+ cur.api=R[ch.y]($('#cHost'),ch,cur.i*7+j*3+5)}
+function lockQ(){$('#chk').disabled=true;$('#revB').disabled=true}
+function refreshTabs(){$$('.tab').forEach(t=>{const k=+t.dataset.j,v=st.s[cur.i+'-'+k];t.classList.toggle('cur',k===cur.j);t.classList.toggle('done',!!v);t.setAttribute('aria-selected',k===cur.j);t.querySelector('small').textContent=v?(v===1?'Solved ✓':'Answer shown'):'+'+XP[k]+' XP'});$('#lvStars').innerHTML=starStr(stars(cur.i));$('#doneB').classList.toggle('show',stars(cur.i)===3)}
+function verdict(kind,html){const v=$('#verdict');v.className='verdict show '+kind;v.innerHTML=html}
+function check(){const ch=CHAPTERS[cur.i].c[cur.j],key=cur.i+'-'+cur.j;const r=cur.api.check();
+ if(!r.ok){verdict('bad','Not yet. <p>'+esc(r.msg)+'</p>');return}
+ const was=st.s[key],before=xp(),rb=rankOf(before);if(!was){st.s[key]=1;save()}const gain=xp()-before;
+ verdict('ok',(gain?'Correct! +'+gain+' XP':was===2?'Correct! (No XP, as the answer was shown earlier.)':'Correct again!')+'<p>'+ch.e+'</p>');lockQ();
+ if(gain){burst();toast('+'+gain+' XP · '+LV[cur.j]+' challenge cleared')}
+ hud();refreshTabs();const ra=rankOf(xp());if(ra>rb)setTimeout(()=>modal(RANKS[ra][1]),900);else if(gain&&stars(cur.i)===3)toast('Level '+(cur.i+1)+' mastered! LED is green.')}
+function viewGlossary(){navOn('navGl');
+ $('#view').innerHTML=`<section class="lvhead"><div class="in"><div class="grow"><div class="crumb">Reference</div><h1>AI glossary</h1></div></div></section><section class="wrap"><input class="search" id="gq" type="search" placeholder="Search ${GLOSSARY.length} terms…" aria-label="Search the glossary"><div class="gl" id="gl"></div></section>`;
+ const draw=()=>{const q=$('#gq').value.trim().toLowerCase();const r=GLOSSARY.filter(([t,d])=>!q||t.toLowerCase().includes(q)||d.toLowerCase().includes(q));$('#gl').innerHTML=r.length?r.map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join(''):'<p>No matching terms.</p>'};
+ $('#gq').oninput=draw;draw()}
+/* ---------- fx ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
+function modal(rank){$('#mTitle').textContent='Rank up: '+rank+'!';$('#mText').textContent='You now have '+xp()+' XP. Byte is impressed. Keep following the trace.';$('#modal').classList.add('show');burst();$('#mClose').focus()}
+$('#mClose').onclick=()=>$('#modal').classList.remove('show');
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#ff8a00','#3dff8f','#ffd25e','#5fb4ff','#ff6fae'];
+ const P=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*5+3,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));
+ let f=0;(function tick(){cx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.38;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r);cx.restore()});if(++f<90)requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height)})()}
+$('#navMap').onclick=()=>location.hash='map';$('#navGl').onclick=()=>location.hash='glossary';
+function route(){const h=location.hash.slice(1);let m;if((m=/^level-(\d+)$/.exec(h))&&+m[1]>=1&&+m[1]<=CHAPTERS.length)viewLevel(+m[1]-1);else if(h==='glossary')viewGlossary();else viewMap();hud()}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
