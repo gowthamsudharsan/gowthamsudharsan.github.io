@@ -100,7 +100,7 @@
   const hero = document.querySelector(".hero");
   const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   if (hero) {
-    const tools = ["SQL (Oracle)", "Python", "pandas", "Tableau", "Power BI", "Qlik Sense", "Excel", "Alteryx", "Tableau Prep", "Azure Databricks", "ETL", "Git"];
+    const tools = ["SQL (Oracle)", "Python", "Microsoft Copilot", "pandas", "Tableau", "Power BI", "Qlik Sense", "Excel", "Alteryx", "Tableau Prep", "Azure Databricks", "ETL", "Git"];
     const mq = document.createElement("section");
     mq.className = "mq"; mq.setAttribute("aria-label", "Tech stack");
     mq.innerHTML = `<p class="mq-t">Tech stack</p><div class="mq-v"><div class="mq-r">${[...tools, ...tools].map((t, i) => `<span${i >= tools.length ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("")}</div></div>`;
@@ -128,7 +128,7 @@
       ["r", "SuperValu       | 2025-2026 | Promoted to Trainee Manager", ["v4", "v3", "v2"]],
       ["r", "HSBC            | 2022-2024 | Led 4 analysts, best performer 2024", ["v4", "v3", "v2"]],
       ["q", "SELECT tool FROM toolkit WHERE used_daily = TRUE;"],
-      ["l", "SQL, Python, Tableau, Power BI"],
+      ["l", "SQL, Python, Tableau, Power BI, Copilot"],
       ["c", "-- 3 queries, 0 errors. Open to analyst roles in Ireland."]
     ];
     const bar = '<span class="d">|</span>';
@@ -254,11 +254,11 @@
   const stops = [
     { el: q(".hero"),        at: 0.86, text: "Hi, I'm Gowtham, a data analyst in Dublin. Walk with me and I'll tell you my story. Tap Next, or just scroll." },
     { el: q("#about"),       at: 0.06, text: "I think in SQL, so here's my career as three queries. Watch them run." },
-    { el: cases[0],          at: 0.88, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme, from the first call to clinical onboarding." },
+    { el: cases[0],          at: 0.88, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
     { el: cases[1],          at: 0.08, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
     { el: cases[2],          at: 0.86, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
     { el: q("#projects"),    at: 0.06, text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
-    { el: q("#skills"),      at: 0.86, text: "My daily kit: SQL, Python, Tableau and Power BI, backed by Salesforce's Tableau Desktop II and Tableau Prep I." },
+    { el: q("#skills"),      at: 0.86, text: "My daily kit: SQL, Python, Tableau and Power BI, plus Copilot agents that automate the routine work. Certified in Tableau Desktop II and Prep I." },
     { el: q("#contact"),     at: 0.62, text: "That's my story so far. If you need an analyst who turns data into decisions, let's talk." }
   ].filter(s => s.el);
   if (!stops.length) return;
