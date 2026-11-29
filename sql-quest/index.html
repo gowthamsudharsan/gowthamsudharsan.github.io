@@ -179,7 +179,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <header class="hud">
  <a class="logo" href="#map" aria-label="SQL Quest home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg>SQL Quest</a>
  <nav class="nav"><button class="btn" id="navMap">Map</button><button class="btn" id="navSand">Sandbox</button></nav>
- <div class="rank"><div class="rk" id="rkName">Data Intern<small id="rkNext">100 XP to next rank</small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/87</span></div>
+ <div class="rank"><div class="rk" id="rkName">Data Intern<small id="rkNext">100 XP to next rank</small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/87</span><div id="acct"></div></div>
 </header>
 
 <main id="view"></main>
@@ -663,7 +663,8 @@ const RANKS=[[0,'Data Intern'],[100,'Junior Analyst'],[300,'Data Analyst'],[600,
 const KEY='sqlquest-v1';
 let SQL=null,SEEDBYTES=null,SCHEMA=[];
 let st=(()=>{try{return Object.assign({s:{},code:{},u:0,last:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},code:{},u:0,last:0}}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.QuestSync&&window.QuestSync.changed()};
+window.QuestGame={id:'sql',get:()=>({s:st.s,u:st.u}),apply:p=>{st.s=p.s||{};st.u=p.u||0;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}hud();if(typeof route==='function')route()}};
 const TOTAL=CHAPTERS.length*3;
 
 /* ---------- progress ---------- */
@@ -883,5 +884,6 @@ function load(k){if(k>=SRC.length){$('#loadmsg').textContent='Could not load the
 hud();load(0);
 }
 </script>
+<script type="module" src="../quest-auth.js"></script>
 </body>
 </html>

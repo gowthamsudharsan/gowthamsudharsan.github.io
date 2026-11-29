@@ -158,7 +158,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <header class="hud">
  <a class="logo" href="#map" aria-label="AI Quest home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg>AI Quest</a>
  <nav class="nav"><button class="btn sm" id="navMap">Map</button><button class="btn sm" id="navGl">Glossary</button></nav>
- <div class="rank"><div class="rk" id="rkName">AI Curious<small id="rkNext"></small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/78</span></div>
+ <div class="rank"><div class="rk" id="rkName">AI Curious<small id="rkNext"></small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/78</span><div id="acct"></div></div>
 </header>
 <main id="view"></main>
 <footer>AI Quest · all datasets are invented sample data for practice · general information, not legal advice · progress is saved on this device</footer>
@@ -482,7 +482,8 @@ const XP=[10,20,35],LV=['Easy','Medium','Boss'];
 const RANKS=[[0,'AI Curious'],[100,'Prompt Apprentice'],[300,'Model Builder'],[600,'ML Analyst'],[1000,'AI Analyst'],[1450,'AI Wizard']];
 const KEY='aiquest-v1',TOTAL=CHAPTERS.length*3,L=LABDATA;
 let st=(()=>{try{return Object.assign({s:{},u:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},u:0}}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.QuestSync&&window.QuestSync.changed()};
+window.QuestGame={id:'ai',get:()=>({s:st.s,u:st.u}),apply:p=>{st.s=p.s||{};st.u=p.u||0;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}hud();if(typeof route==='function')route()}};
 const xp=()=>Object.entries(st.s).reduce((t,[k,v])=>t+(v===1?XP[+k.split('-')[1]]:0),0);
 const stars=i=>[0,1,2].filter(j=>st.s[i+'-'+j]).length;
 const solved=()=>Object.keys(st.s).length;
@@ -751,5 +752,6 @@ function route(){const h=location.hash.slice(1);let m;if((m=/^level-(\d+)$/.exec
 addEventListener('hashchange',route);route();
 }
 </script>
+<script type="module" src="../quest-auth.js"></script>
 </body>
 </html>
