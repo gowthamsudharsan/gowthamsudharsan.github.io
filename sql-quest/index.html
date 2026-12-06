@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQL Quest</title>
-<meta name="description" content="Learn SQL by playing: 29 levels and 87 challenges, from SELECT to window functions, running real SQLite in your browser. Built with Claude AI.">
+<meta name="description" content="Learn SQL from zero by playing: 32 levels and 96 challenges, from what a table is to window functions, running real SQLite in your browser. Built with Claude AI.">
 <meta property="og:title" content="SQL Quest: learn SQL by playing">
-<meta property="og:description" content="29 levels and 87 SQL challenges, from SELECT to window functions and cohort analysis. Built with Claude AI and gen AI tools.">
+<meta property="og:description" content="Learn SQL from zero: 32 levels and 96 challenges, from what a table is to window functions and cohort analysis, with a kid-friendly story and an animation for every level. Built with Claude AI and gen AI tools.">
 <meta property="og:image" content="https://gowthamsudharsan.github.io/images/sql-quest.png">
 <meta property="og:url" content="https://gowthamsudharsan.github.io/sql-quest/">
 <meta property="og:type" content="website">
@@ -155,6 +155,23 @@ details.schema summary{cursor:pointer;font:600 17px Fredoka;padding:8px 0;min-he
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 @media(max-width:600px){.maptop{grid-template-columns:auto minmax(0,1fr)}.maptop .stats{grid-column:1/-1}.owl{width:64px;height:64px}.xpbar{width:90px}.hud{gap:8px}.rk small{display:none}.tab{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.kidbox{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;background:light-dark(#e8f4fc,#0f2740);border:1px solid light-dark(#bcdcf1,#24476b);margin-bottom:14px}
+.kidbox svg{width:46px;height:46px;flex:none}.kidbox p{margin:0;font-size:17px;font-weight:600}.kidbox b{display:block;font-family:Fredoka,Nunito,sans-serif;color:light-dark(#1f7fd0,#6cc0ef);font-size:15px}
+.ta{border:1px solid var(--line);border-radius:14px;background:light-dark(#fbfdff,#0f2036);padding:12px;margin:0 0 18px}
+.ta-q{font:600 13.5px/1.5 'JetBrains Mono',monospace;background:var(--code);color:#ffb067;padding:7px 10px;border-radius:8px;margin-bottom:10px;overflow-wrap:anywhere;min-height:2.2em}
+.ta-wrap{overflow-x:auto;padding-bottom:4px}.ta-stage{position:relative;min-height:90px;transition:height .4s}
+.ta-c{position:absolute;left:0;top:0;height:30px;line-height:30px;padding:0 8px;font:600 14px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .45s,background-color .4s}
+.ta-title{border:0;background:transparent;font:600 14px Fredoka,Nunito,sans-serif;color:var(--mut);height:24px;line-height:24px;padding:0 2px}
+.ta-h{font-weight:800;color:var(--mut);background:light-dark(#eef5fb,#16304e);border-bottom:2px solid var(--line)}
+.ta-hc{background:light-dark(#dcecfb,#1d3e66)}.ta-new{background:light-dark(#efe7ff,#2c2350)}
+.ta-hl{background:light-dark(#fff1dc,#4a3412)!important}.ta-ok{background:light-dark(#e3f6ea,#123826)!important}.ta-bad{background:light-dark(#fdeceb,#3a1b1d)!important;color:var(--bad)}
+.ta-g1{background:light-dark(#e6f2ff,#173456)}.ta-g2{background:light-dark(#fff3d6,#3d3112)}.ta-g3{background:light-dark(#e9f7e4,#173a22)}
+.ta-null{font-style:italic;color:var(--mut)}
+.ta-bar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.ta-dots{display:flex;gap:6px}
+.ta-dot{width:14px;height:14px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--card)}.ta-dot.on{background:var(--acc);border-color:var(--acc)}
+.ta-cap{margin:8px 0 0;font-weight:700;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.ta-c{transition:none}}
 </style>
 </head>
 <body>
@@ -179,7 +196,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <header class="hud">
  <a class="logo" href="#map" aria-label="SQL Quest home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg>SQL Quest</a>
  <nav class="nav"><button class="btn" id="navMap">Map</button><button class="btn" id="navSand">Sandbox</button></nav>
- <div class="rank"><div class="rk" id="rkName">Data Intern<small id="rkNext">100 XP to next rank</small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/87</span><div id="acct"></div></div>
+ <div class="rank"><div class="rk" id="rkName">Data Intern<small id="rkNext">100 XP to next rank</small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/96</span><div id="acct"></div></div>
 </header>
 
 <main id="view"></main>
@@ -658,6 +675,256 @@ if(typeof module!=='undefined')module.exports={buildSeedSQL,CHAPTERS,WORLDS};
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ===== Upgrade: Start from zero world, kid stories and animations ===== */
+const ZERO=[
+{w:0,t:'What is data?',k:'Tables, rows, columns and data types',
+ l:`<p><b>Data</b> is facts written down: names, prices, dates, amounts. To keep facts tidy we put them in a <b>table</b>, like a sheet in Excel.</p>
+<ul><li><b>Row:</b> one thing, such as one customer or one order. Rows are also called records.</li><li><b>Column:</b> one kind of fact about every thing, such as city or price. Every value in a column has the same <b>data type</b>.</li><li><b>Data types:</b> <code>INTEGER</code> (whole numbers), <code>REAL</code> (decimals), <code>TEXT</code> (words) and dates stored as text like <code>2024-06-18</code>.</li><li>An empty value is called <code>NULL</code>. You'll meet it properly in World 2.</li></ul>
+<p>BrightMart, the shop in this game, keeps its customers, products and orders in tables. Your first job is just to look at them.</p>`,
+ ex:`SELECT * FROM customers LIMIT 5;`,
+ tip:'Before analysing anything, look at a few rows and ask: what is one row? What does each column mean? What type is it?',
+ c:[{q:'Show <b>every column</b> of the <b>first 5 customers</b>.',h:'SELECT * FROM customers LIMIT 5;  (* means every column, LIMIT keeps the first rows)',s:`SELECT * FROM customers LIMIT 5;`},
+    {q:'Show <b>every column</b> of the <b>products</b> table.',h:'SELECT * FROM table_name;',s:`SELECT * FROM products;`},
+    {q:'Show just the <b>first_name</b> and <b>city</b> of every customer.',h:'Instead of *, list the columns you want, separated by commas.',s:`SELECT first_name, city FROM customers;`}]},
+{w:0,t:'What is a database and SQL?',k:'Many tables, one language to ask questions',
+ l:`<p>A <b>database</b> is a collection of tables that belong together. BrightMart's database has tables for customers, products, orders, order items, employees and more.</p>
+<p><b>SQL</b> (Structured Query Language) is the language we use to ask the database questions. A question is called a <b>query</b>.</p>
+<ul><li>You write a query, the database engine reads it, finds the data and sends back a <b>result</b>, which is itself a small table.</li><li>Queries don't change the data unless you ask them to (that comes in World 8).</li><li>SQL works almost the same in SQLite (this game), PostgreSQL, SQL Server, Oracle, MySQL, Snowflake and BigQuery, so what you learn here transfers.</li></ul>`,
+ ex:`SELECT COUNT(*) AS total_orders FROM orders;`,
+ tip:'In a new database, start by listing the tables and counting the rows in each. You will know the size of what you are working with.',
+ c:[{q:'List the <b>name</b> of every table in the database. (Tables are listed in a built-in table called <b>sqlite_master</b>, where <b>type</b> = \'table\'.)',h:"SELECT name FROM sqlite_master WHERE type = 'table';",s:`SELECT name FROM sqlite_master WHERE type = 'table';`},
+    {q:'Count how many rows the <b>orders</b> table has.',h:'COUNT(*) counts rows: SELECT COUNT(*) FROM table_name;',s:`SELECT COUNT(*) FROM orders;`},
+    {q:'Count the customers, naming the result column <b>total_customers</b>.',h:'Use AS to name the result: SELECT COUNT(*) AS name FROM ...',s:`SELECT COUNT(*) AS total_customers FROM customers;`}]},
+{w:0,t:'Keys and relationships',k:'How tables link together',
+ l:`<p>Tables are linked by <b>keys</b>, so we never have to copy the same facts twice.</p>
+<ul><li>A <b>primary key</b> is a column that uniquely identifies each row, like <code>customer_id</code> in customers. No two customers share one.</li><li>A <b>foreign key</b> is a column that points to a primary key in another table. <code>orders.customer_id</code> says which customer placed each order.</li><li>This is a <b>one-to-many</b> relationship: one customer can have many orders, but each order belongs to one customer.</li><li>Later, <code>JOIN</code> uses these keys to combine tables (World 5).</li></ul>`,
+ ex:`SELECT order_id, customer_id, order_date
+FROM orders
+WHERE customer_id = 2;`,
+ tip:'When you meet a new table, find its primary key first, then the foreign keys. They tell you how everything connects.',
+ c:[{q:'Show <b>customer_id</b>, <b>first_name</b> and <b>last_name</b> of every customer.',h:'customer_id is the primary key of customers.',s:`SELECT customer_id, first_name, last_name FROM customers;`},
+    {q:'Show <b>order_id</b>, <b>customer_id</b> and <b>order_date</b> of every order.',h:'customer_id here is a foreign key pointing at customers.',s:`SELECT order_id, customer_id, order_date FROM orders;`},
+    {q:'Show the <b>order_id</b> and <b>order_date</b> of every order placed by <b>customer 1</b>.',h:'Filter with WHERE customer_id = 1',s:`SELECT order_id, order_date FROM orders WHERE customer_id = 1;`}]}
+];
+WORLDS.unshift({name:'Data Harbour',hue:'#5bc0de'});
+CHAPTERS.forEach(c=>c.w++);
+CHAPTERS.unshift(...ZERO);
+
+const KID=[
+"Data is just facts written down, like a list of your friends and their favourite colours. A table is that list drawn as a grid: one row for each friend, one column for each fact.",
+"A database is a toy cupboard with lots of labelled boxes (tables). SQL is how you politely ask the cupboard: \"Please give me all the red cars from the cars box.\"",
+"Every child in class has a number on their coat peg. When the teacher writes \"peg 7 brought a cake\", everyone knows who it was. That peg number is a key that links two lists.",
+"SELECT is choosing which crayons you want from the box. FROM is saying which box to look in.",
+"WHERE is a sieve: you pour all the rows in, and only the ones that match your rule stay in the sieve.",
+"IN is \"any of these\", BETWEEN is \"from here to there\", and LIKE is \"starts with...\", like finding every friend whose name starts with S.",
+"NULL is an empty lunchbox. It isn't zero sandwiches, it's \"we don't know what's in it\". You have to check for it in a special way.",
+"ORDER BY lines everyone up by height. LIMIT says \"only the first three\". DISTINCT throws away the copies so each thing appears once.",
+"SQL can do sums for you, like a calculator inside the table. It can also tidy words, making them all CAPITALS or cutting them shorter.",
+"Dates are like a calendar. SQL can tell you the month a birthday is in, which day of the week it was, or how many days until the party.",
+"CASE WHEN is a sorting game: if the toy is red, put it in the red box; if it's blue, the blue box; anything else goes in the other box.",
+"Aggregates squash a whole column into one answer: how many sweets in total, the biggest one, or the average.",
+"GROUP BY sorts the sweets into piles by colour, then counts each pile separately.",
+"HAVING looks at the piles after sorting and keeps only the big ones, like \"piles with more than 2 sweets\".",
+"INNER JOIN matches children to their coats using the peg number. Only children with a coat, and coats with a child, are kept.",
+"LEFT JOIN keeps every child, even those with no coat. Their coat spot is just left empty.",
+"You can chain matches: child to class to teacher. You can even match a list with itself, like each worker to their own boss on the same staff list.",
+"UNION puts two lists together into one. INTERSECT keeps names on both lists. EXCEPT keeps names only on the first list.",
+"A subquery is asking a little question first, then using the answer in a bigger question: \"What's the average height? Now show everyone taller than that.\"",
+"A correlated subquery asks a little question about every single row, one at a time, like checking each child: \"Did you bring a lunch?\"",
+"A CTE is giving a name to a step, like writing \"Step 1: find the big orders\" on a sticky note, so the next step can use it.",
+"Ranking hands out medals: first, second, third. Some ranks let two people share a medal if they tie.",
+"A running total is a piggy bank: each day you add coins and write down how much is in it now.",
+"LAG looks back at yesterday's number and LEAD peeks at tomorrow's, so you can see if things went up or down.",
+"A recursive CTE is counting by building on the last number: 1, then 1+1, then 2+1, until you reach the end.",
+"CREATE TABLE draws an empty grid with headings. ALTER TABLE adds a new column to it later.",
+"INSERT adds a new row, UPDATE rubs out a value and writes a new one, and DELETE takes a row away.",
+"A view is a saved question you can ask again any time. An index is like the index at the back of a book: it helps you jump straight to the right page.",
+"A transaction is all or nothing, like swapping toys: you give your car only if you get the ball. If anything goes wrong, nobody's toy moves.",
+"Data cleaning is tidying your room: cutting off extra spaces, fixing messy capitals and throwing out copies of the same thing.",
+"A pivot turns a long list into a neat grid, like turning a list of \"month and sales\" into a table with one column per shop.",
+"A cohort is a class of children who started school in the same year. Retention is how many from each class are still coming back each year."];
+CHAPTERS.forEach((c,i)=>{c.kid=KID[i]});
+
+/* ---------- animated table player ---------- */
+const AN=(()=>{
+ const T=(k,title,cols,rows,o={})=>({k,title,cols,rows:rows.map((r,i)=>Array.isArray(r)?{k:'r'+i,v:r}:r),...o});
+ const R=(k,v,s,g)=>({k,v,s,g});
+ const CU=[[1,'Aoife','Dublin',34],[2,'Liam','Cork',27],[3,'Sophie','Dublin',45],[4,'Ciara','Galway',31],[5,'Jack','Cork',52]];
+ const CC=['id','name','city','age'];
+ const cu=(f=()=>true,s=()=>'',map=r=>r)=>CU.map((r,i)=>({r,i})).filter(o=>f(o.r)).map(o=>R('c'+o.r[0],map(o.r),s(o.r)));
+ const OR=[[101,1,40,'2024-01-05'],[102,3,25,'2024-01-09'],[103,1,60,'2024-02-02'],[104,2,15,'2024-02-14'],[105,9,30,'2024-03-01']];
+ const OC=['order_id','cust_id','amount','date'];
+ const orr=(f=()=>true,s=()=>'',map=r=>r)=>OR.filter(f).map(r=>R('o'+r[0],map(r),s(r)));
+ const F=(cap,q,...t)=>({cap,q,t:t.filter(x=>x&&x.cols)});
+ const A=[];
+ /* 0 data */ A.push([
+  F('This is a table. The headings are the columns.','',T('c','customers',CC,[],{hc:CC})),
+  F('Each row is one customer.','',T('c','customers',CC,cu())),
+  F('A row is one record: everything we know about Sophie.','',T('c','customers',CC,cu(()=>true,r=>r[0]===3?'hl':''))),
+  F('A column is one kind of fact, with one data type. city is TEXT, age is INTEGER.','',T('c','customers',CC,cu(),{hc:['city']}))]);
+ /* 1 database */ A.push([
+  F('A database is a set of tables that belong together.','',T('c','customers',['id','name'],cu(r=>r[0]<4,()=>'',r=>[r[0],r[1]])),T('o','orders',['order_id','cust_id'],orr(r=>r[0]<104,()=>'',r=>[r[0],r[1]])),T('p','products',['product','price'],[['Mug',8],['Lamp',35],['Rug',60]])),
+  F('You write a query in SQL…','SELECT name FROM customers;',T('c','customers',['id','name'],cu(r=>r[0]<4,()=>'',r=>[r[0],r[1]])),T('o','orders',['order_id','cust_id'],orr(r=>r[0]<104,()=>'',r=>[r[0],r[1]])),T('p','products',['product','price'],[['Mug',8],['Lamp',35],['Rug',60]])),
+  F('…the database finds the right table and column…','SELECT name FROM customers;',T('c','customers',['id','name'],cu(r=>r[0]<4,()=>'',r=>[r[0],r[1]]),{hc:['name']}),T('o','orders',['order_id','cust_id'],orr(r=>r[0]<104,()=>'dim',r=>[r[0],r[1]])),T('p','products',['product','price'],[R('m',['Mug',8],'dim'),R('l',['Lamp',35],'dim'),R('r',['Rug',60],'dim')])),
+  F('…and sends back a result, which is a small table too.','SELECT name FROM customers;',T('res','result',['name'],cu(r=>r[0]<4,()=>'ok',r=>[r[1]])))]);
+ /* 2 keys */ A.push([
+  F('Two tables: customers and orders.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('id is the primary key: every customer has a different one.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]]),{hc:['id']}),T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('cust_id in orders is a foreign key: it points at a customer id.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]]),{hc:['id']}),T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)),{hc:['cust_id']})),
+  F('Customer 1 (Aoife) placed orders 101 and 103: one customer, many orders.','WHERE cust_id = 1',T('c','customers',['id','name'],cu(()=>true,r=>r[0]===1?'hl':'dim',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,r=>r[1]===1?'hl':'dim',r=>r.slice(0,3))))]);
+ /* 3 SELECT */ A.push([
+  F('Start with the whole customers table.','SELECT * FROM customers;',T('c','customers',CC,cu())),
+  F('SELECT picks the columns you want.','SELECT name, city FROM customers;',T('c','customers',CC,cu(),{hc:['name','city']})),
+  F('The result has only those columns.','SELECT name, city FROM customers;',T('c','result',['name','city'],cu(()=>true,()=>'',r=>[r[1],r[2]])))]);
+ /* 4 WHERE */ A.push([
+  F('All customers.','SELECT * FROM customers',T('c','customers',CC,cu())),
+  F('WHERE checks each row against the rule.','WHERE city = \'Dublin\'',T('c','customers',CC,cu(()=>true,r=>r[2]==='Dublin'?'hl':'dim'))),
+  F('Only matching rows stay.','WHERE city = \'Dublin\'',T('c','result',CC,cu(r=>r[2]==='Dublin',()=>'ok')))]);
+ /* 5 IN BETWEEN LIKE */ A.push([
+  F('All customers.','',T('c','customers',CC,cu())),
+  F('BETWEEN 30 AND 50 keeps ages from 30 to 50, ends included.','WHERE age BETWEEN 30 AND 50',T('c','customers',CC,cu(()=>true,r=>r[3]>=30&&r[3]<=50?'hl':'dim'))),
+  F('IN (\'Cork\', \'Galway\') means "any of these".','WHERE city IN (\'Cork\', \'Galway\')',T('c','customers',CC,cu(()=>true,r=>['Cork','Galway'].includes(r[2])?'hl':'dim'))),
+  F('LIKE \'S%\' means "starts with S".','WHERE name LIKE \'S%\'',T('c','result',CC,cu(r=>r[1][0]==='S',()=>'ok')))]);
+ /* 6 NULL */ {const C6=[[1,'Aoife','Dublin'],[2,'Liam',null],[3,'Sophie','Dublin'],[4,'Ciara',null]];const t6=(s,m)=>T('c','customers',['id','name','city'],C6.map(r=>R('c'+r[0],m?m(r):r,s(r))));A.push([
+  F('Some cities are missing: NULL means "unknown".','',t6(()=>'')),
+  F('= NULL never matches. Use IS NULL to find them.','WHERE city IS NULL',t6(r=>r[2]===null?'hl':'dim')),
+  F('COALESCE swaps NULL for a default value.','COALESCE(city, \'Unknown\')',t6(r=>r[2]===null?'new':'',r=>[r[0],r[1],r[2]??'Unknown']))])}
+ /* 7 ORDER LIMIT DISTINCT */ A.push([
+  F('Customers in table order.','',T('c','customers',CC,cu())),
+  F('ORDER BY age DESC lines them up, oldest first.','ORDER BY age DESC',T('c','customers',CC,[...cu()].sort((a,b)=>b.v[3]-a.v[3]))),
+  F('LIMIT 3 keeps only the first three.','ORDER BY age DESC LIMIT 3',T('c','result',CC,[...cu()].sort((a,b)=>b.v[3]-a.v[3]).slice(0,3).map(r=>({...r,s:'ok'})))),
+  F('DISTINCT city removes repeated values.','SELECT DISTINCT city',T('d','result',['city'],[['Dublin'],['Cork'],['Galway']].map((r,i)=>R('d'+i,r,'ok'))))]);
+ /* 8 calc */ {const P=[['Mug',8,3],['Lamp',35,20],['Rug',60,41]];A.push([
+  F('Products with price and cost.','',T('p','products',['product','price','cost'],P.map(r=>R(r[0],r)))),
+  F('Maths inside SELECT makes a new column.','price - cost AS profit',T('p','products',['product','price','cost','profit'],P.map(r=>R(r[0],[...r,r[1]-r[2]])),{nc:['profit']})),
+  F('Text functions tidy words: UPPER() makes capitals.','UPPER(product)',T('p','products',['product','price','cost','profit'],P.map(r=>R(r[0],[r[0].toUpperCase(),r[1],r[2],r[1]-r[2]])),{nc:['product']}))])}
+ /* 9 dates */ A.push([
+  F('Orders with dates stored as text: YYYY-MM-DD.','',T('o','orders',['order_id','date'],orr(()=>true,()=>'',r=>[r[0],r[3]]))),
+  F('strftime(\'%m\', date) pulls out the month.','strftime(\'%m\', date) AS month',T('o','orders',['order_id','date','month'],orr(()=>true,()=>'',r=>[r[0],r[3],r[3].slice(5,7)]),{nc:['month']})),
+  F('julianday() turns dates into numbers so you can count days between them.','julianday(\'2024-03-31\') - julianday(date)',T('o','orders',['order_id','date','days_ago'],orr(()=>true,()=>'',r=>[r[0],r[3],Math.round((Date.parse('2024-03-31')-Date.parse(r[3]))/864e5)]),{nc:['days_ago']}))]);
+ /* 10 CASE */ {const band=a=>a<30?'20s':a<40?'30s':a<50?'40s':'50+';A.push([
+  F('Customers and their ages.','',T('c','customers',CC,cu())),
+  F('CASE WHEN checks rules in order and writes a label.','CASE WHEN age < 30 THEN \'20s\' … END',T('c','customers',[...CC,'band'],cu(()=>true,()=>'',r=>[...r,band(r[3])]),{nc:['band']})),
+  F('Rows with the same label belong together.','',T('c','customers',[...CC,'band'],cu(()=>true,r=>({'20s':'g1','30s':'g2','40s':'g3','50+':'g1'})[band(r[3])],r=>[...r,band(r[3])])))])}
+ /* 11 aggregates */ A.push([
+  F('Orders and their amounts.','',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('Aggregates read the whole column…','SUM(amount), AVG(amount)',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)),{hc:['amount']})),
+  F('…and squash it into one row of answers.','SELECT COUNT(*), SUM(amount), AVG(amount), MAX(amount)',T('a','result',['count','sum','avg','max'],[R('a',[5,170,34,60],'ok')]))]);
+ /* 12 GROUP BY */ {const g={Dublin:'g1',Cork:'g2',Galway:'g3'};A.push([
+  F('All customers.','',T('c','customers',CC,cu())),
+  F('GROUP BY city puts rows into piles.','GROUP BY city',T('c','customers',CC,[...cu(()=>true,r=>g[r[2]])].sort((a,b)=>a.v[2].localeCompare(b.v[2])))),
+  F('Each pile becomes one summary row.','SELECT city, COUNT(*) … GROUP BY city',T('g','result',['city','customers','avg_age'],[R('Cork',['Cork',2,39.5],'g2'),R('Dublin',['Dublin',2,39.5],'g1'),R('Galway',['Galway',1,31],'g3')]))])}
+ /* 13 HAVING */ A.push([
+  F('Customers per city, after GROUP BY.','GROUP BY city',T('g','result',['city','customers'],[R('Cork',['Cork',2]),R('Dublin',['Dublin',2]),R('Galway',['Galway',1])])),
+  F('HAVING checks each group.','HAVING COUNT(*) >= 2',T('g','result',['city','customers'],[R('Cork',['Cork',2],'hl'),R('Dublin',['Dublin',2],'hl'),R('Galway',['Galway',1],'dim')])),
+  F('Small groups are dropped. WHERE filters rows; HAVING filters groups.','HAVING COUNT(*) >= 2',T('g','result',['city','customers'],[R('Cork',['Cork',2],'ok'),R('Dublin',['Dublin',2],'ok')]))]);
+ /* 14 INNER JOIN */ {const m=new Set(OR.map(o=>o[1]));const jr=OR.filter(o=>CU.some(c=>c[0]===o[1])).map(o=>R('j'+o[0],[CU.find(c=>c[0]===o[1])[1],o[0],o[2]],'ok'));A.push([
+  F('Customers and orders, linked by id = cust_id.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('INNER JOIN finds matching pairs. Unmatched rows are left out.','ON c.id = o.cust_id',T('c','customers',['id','name'],cu(()=>true,r=>m.has(r[0])?'hl':'dim',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,r=>CU.some(c=>c[0]===r[1])?'hl':'dim',r=>r.slice(0,3)))),
+  F('Each match becomes one combined row.','SELECT name, order_id, amount',T('j','result',['name','order_id','amount'],jr))])}
+ /* 15 LEFT JOIN */ {const lr=[];CU.forEach(c=>{const os=OR.filter(o=>o[1]===c[0]);if(os.length)os.forEach(o=>lr.push(R('l'+c[0]+o[0],[c[1],o[0],o[2]],'ok')));else lr.push(R('l'+c[0],[c[1],null,null],'hl'))});A.push([
+  F('Customers and orders again.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('LEFT JOIN keeps every row from the left table.','customers LEFT JOIN orders',T('c','customers',['id','name'],cu(()=>true,()=>'hl',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,3),orr(()=>true,r=>CU.some(c=>c[0]===r[1])?'':'dim',r=>r.slice(0,3)))),
+  F('Customers with no orders get NULLs, so you can find them.','WHERE o.order_id IS NULL',T('j','result',['name','order_id','amount'],lr))])}
+ /* 16 multi/self join */ {const E=[[1,'Mia',null],[2,'Raj',1],[3,'Sue',1],[4,'Tom',2]];A.push([
+  F('Employees. manager_id points at another employee in the same table.','',T('e','employees',['id','name','manager_id'],E.map(r=>R('e'+r[0],r)))),
+  F('A self join treats the table as two copies: workers and managers.','employees w JOIN employees m',T('e','workers',['id','name','manager_id'],E.map(r=>R('e'+r[0],r,r[2]?'hl':'dim'))),T('m','managers',['id','name'],E.map(r=>R('m'+r[0],[r[0],r[1]],E.some(x=>x[2]===r[0])?'hl':'dim')))),
+  F('Each worker is matched to their manager.','ON w.manager_id = m.id',T('r','result',['employee','manager'],E.filter(r=>r[2]).map(r=>R('s'+r[0],[r[1],E.find(x=>x[0]===r[2])[1]],'ok'))))])}
+ /* 17 set ops */ {const a=['Dublin','Cork','Galway'],b=['Cork','Limerick','Dublin'];const tl=(k,t,l,s)=>T(k,t,['city'],l.map(c=>R(k+c,[c],s?s(c):'')));A.push([
+  F('Two lists: cities with orders in 2023 and in 2024.','',tl('a','2023',a),tl('b','2024',b)),
+  F('UNION stacks them and removes repeats.','… UNION …',tl('u','UNION',[...new Set([...a,...b])],()=>'ok')),
+  F('INTERSECT keeps cities in both lists.','… INTERSECT …',tl('i','INTERSECT',a.filter(c=>b.includes(c)),()=>'ok')),
+  F('EXCEPT keeps cities only in the first list.','… EXCEPT …',tl('x','EXCEPT',a.filter(c=>!b.includes(c)),()=>'ok'))])}
+ /* 18 subquery */ A.push([
+  F('Orders and amounts.','',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('First the inner query runs: the average amount is 34.','(SELECT AVG(amount) FROM orders)',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)),{hc:['amount']}),T('s','inner query',['avg'],[R('s',[34],'new')])),
+  F('Then the outer query uses that answer.','WHERE amount > (SELECT AVG(amount) …)',T('o','orders',OC.slice(0,3),orr(()=>true,r=>r[2]>34?'hl':'dim',r=>r.slice(0,3))),T('s','inner query',['avg'],[R('s',[34],'')])),
+  F('Result: orders above average.','',T('o','result',OC.slice(0,3),orr(r=>r[2]>34,()=>'ok',r=>r.slice(0,3))))]);
+ /* 19 correlated EXISTS */ {const has=c=>OR.some(o=>o[1]===c[0]);A.push([
+  F('Customers and orders.','',T('c','customers',['id','name'],cu(()=>true,()=>'',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,2),orr(()=>true,()=>'',r=>r.slice(0,2)))),
+  F('For each customer, EXISTS asks: is there any order for this id?','WHERE EXISTS (SELECT 1 FROM orders o WHERE o.cust_id = c.id)',T('c','customers',['id','name'],cu(()=>true,r=>has(r)?'hl':'dim',r=>[r[0],r[1]])),T('o','orders',OC.slice(0,2),orr(()=>true,r=>CU.some(c=>c[0]===r[1])?'hl':'dim',r=>r.slice(0,2)))),
+  F('Only customers with at least one order are kept.','',T('c','result',['id','name'],cu(has,()=>'ok',r=>[r[0],r[1]])))])}
+ /* 20 CTE */ A.push([
+  F('Start with orders.','',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('Step 1 gets a name: big_orders.','WITH big_orders AS (SELECT * FROM orders WHERE amount >= 30)',T('o','orders',OC.slice(0,3),orr(()=>true,r=>r[2]>=30?'hl':'dim',r=>r.slice(0,3))),T('b','big_orders',OC.slice(0,3),orr(r=>r[2]>=30,()=>'new',r=>r.slice(0,3)))),
+  F('Step 2 uses big_orders like any table.','SELECT cust_id, COUNT(*) FROM big_orders GROUP BY cust_id',T('b','big_orders',OC.slice(0,3),orr(r=>r[2]>=30,()=>'',r=>r.slice(0,3))),T('r','result',['cust_id','orders'],[R('1',[1,2],'ok'),R('9',[9,1],'ok')]))]);
+ /* 21 ranking */ {const s=[...OR].sort((a,b)=>b[2]-a[2]);A.push([
+  F('Orders in table order.','',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('OVER (ORDER BY amount DESC) lines them up…','ROW_NUMBER() OVER (ORDER BY amount DESC)',T('o','orders',OC.slice(0,3),s.map(r=>R('o'+r[0],r.slice(0,3))))),
+  F('…and hands out ranks without losing any rows.','AS rank',T('o','orders',[...OC.slice(0,3),'rank'],s.map((r,i)=>R('o'+r[0],[...r.slice(0,3),i+1],i===0?'hl':''))) ,{})])}
+ A[21][2].t[0].nc=['rank'];
+ /* 22 running total */ {let run=0;const rt=OR.map(r=>[r[0],r[3],r[2],run+=r[2]]);A.push([
+  F('Orders by date.','',T('o','orders',['order_id','date','amount'],OR.map(r=>R('o'+r[0],[r[0],r[3],r[2]])))),
+  F('SUM(amount) OVER (ORDER BY date) adds as it goes…','SUM(amount) OVER (ORDER BY date)',T('o','orders',['order_id','date','amount','running'],rt.map((r,i)=>R('o'+r[0],i<3?r:[r[0],r[1],r[2],''],i<3?'hl':'')),{nc:['running']})),
+  F('…like a piggy bank, giving the total so far on every row.','',T('o','orders',['order_id','date','amount','running'],rt.map(r=>R('o'+r[0],r)),{nc:['running']}))])}
+ /* 23 LAG */ A.push([
+  F('Orders by date.','',T('o','orders',['order_id','date','amount'],OR.map(r=>R('o'+r[0],[r[0],r[3],r[2]])))),
+  F('LAG(amount) copies the previous row\'s value down one row.','LAG(amount) OVER (ORDER BY date)',T('o','orders',['order_id','amount','prev'],OR.map((r,i)=>R('o'+r[0],[r[0],r[2],i?OR[i-1][2]:null]))),{nc:['prev']}),
+  F('Now you can see the change from one order to the next.','amount - LAG(amount) …',T('o','orders',['order_id','amount','prev','change'],OR.map((r,i)=>R('o'+r[0],[r[0],r[2],i?OR[i-1][2]:null,i?r[2]-OR[i-1][2]:null],i&&r[2]>OR[i-1][2]?'ok':''))),{nc:['change']})]);
+ A[23][1].t[0].nc=['prev'];A[23][2].t[0].nc=['change'];
+ /* 24 recursive */ {const nums=n=>T('n','numbers',['n'],Array.from({length:n},(_,i)=>R('n'+i,[i+1],i===n-1?'new':'')));A.push([
+  F('Start with one row: n = 1 (the anchor).','SELECT 1 AS n',nums(1)),
+  F('Each step adds 1 to the last row…','UNION ALL SELECT n + 1 FROM numbers',nums(2)),
+  F('…and repeats…','WHERE n < 5',nums(3)),
+  F('…until the stop rule says enough.','WHERE n < 5',nums(5))])}
+ /* 25 CREATE ALTER */ A.push([
+  F('CREATE TABLE draws an empty table with typed columns.','CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT, email TEXT)',T('m','members',['id','name','email'],[],{hc:['id']})),
+  F('Rows can be added later. Constraints keep them valid.','',T('m','members',['id','name','email'],[R('m1',[1,'Aoife','aoife@mail.ie']),R('m2',[2,'Liam','liam@mail.ie'])])),
+  F('ALTER TABLE adds a new column.','ALTER TABLE members ADD COLUMN joined TEXT',T('m','members',['id','name','email','joined'],[R('m1',[1,'Aoife','aoife@mail.ie',null]),R('m2',[2,'Liam','liam@mail.ie',null])],{nc:['joined']}))]);
+ /* 26 INSERT UPDATE DELETE */ {const r1=R('m1',[1,'Aoife','Dublin']),r2=R('m2',[2,'Liam','Cork']);A.push([
+  F('A members table.','',T('m','members',['id','name','city'],[r1,r2])),
+  F('INSERT adds a row.','INSERT INTO members VALUES (3, \'Sophie\', \'Galway\')',T('m','members',['id','name','city'],[r1,r2,R('m3',[3,'Sophie','Galway'],'new')])),
+  F('UPDATE changes values in matching rows.','UPDATE members SET city = \'Dublin\' WHERE id = 2',T('m','members',['id','name','city'],[r1,R('m2',[2,'Liam','Dublin'],'hl'),R('m3',[3,'Sophie','Galway'])])),
+  F('DELETE removes matching rows. Always test the WHERE first!','DELETE FROM members WHERE id = 1',T('m','members',['id','name','city'],[R('m2',[2,'Liam','Dublin']),R('m3',[3,'Sophie','Galway'])]))])}
+ /* 27 views indexes */ A.push([
+  F('Orders table.','',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3)))),
+  F('A view is a saved query you can use like a table.','CREATE VIEW big_orders AS SELECT … WHERE amount >= 30',T('o','orders',OC.slice(0,3),orr(()=>true,r=>r[2]>=30?'hl':'dim',r=>r.slice(0,3))),T('v','view: big_orders',OC.slice(0,3),orr(r=>r[2]>=30,()=>'new',r=>r.slice(0,3)))),
+  F('An index is a sorted list pointing to rows, like a book index, so lookups are fast.','CREATE INDEX idx_cust ON orders(cust_id)',T('o','orders',OC.slice(0,3),orr(()=>true,()=>'',r=>r.slice(0,3))),T('i','index on cust_id',['cust_id','order_id'],[...OR].sort((a,b)=>a[1]-b[1]).map(r=>R('i'+r[0],[r[1],r[0]],'new'))))]);
+ /* 28 transactions */ {const acc=(a,b,sa,sb)=>T('a','accounts',['name','balance'],[R('a',['Aoife',a],sa),R('b',['Liam',b],sb)]);A.push([
+  F('Move €30 from Aoife to Liam. Both changes must happen, or neither.','BEGIN;',acc(100,50,'','')),
+  F('Step 1: take €30 from Aoife.','UPDATE accounts SET balance = balance - 30 WHERE name = \'Aoife\';',acc(70,50,'hl','')),
+  F('Step 2 fails! Liam never got the money.','UPDATE … error!',acc(70,50,'hl','bad')),
+  F('ROLLBACK undoes everything, so no money is lost.','ROLLBACK;',acc(100,50,'ok','ok'))])}
+ /* 29 cleaning */ {const M=[['  aoife ','AOIFE@MAIL.IE'],['LIAM','liam@mail.ie'],['Sophie ','sophie@mail.ie'],['liam','liam@mail.ie ']];const cap=s=>{s=s.trim().toLowerCase();return s[0].toUpperCase()+s.slice(1)};A.push([
+  F('Messy data: extra spaces, mixed capitals, a duplicate.','',T('l','raw_leads',['name','email'],M.map((r,i)=>R('l'+i,r.map(x=>JSON.stringify(x)))))),
+  F('TRIM, LOWER and UPPER tidy the text.','TRIM(), LOWER(), UPPER(SUBSTR(…))',T('l','raw_leads',['name','email'],M.map((r,i)=>R('l'+i,[cap(r[0]),r[1].trim().toLowerCase()],'new')))),
+  F('The duplicate stands out now, so DISTINCT or GROUP BY removes it.','SELECT DISTINCT …',T('l','clean_leads',['name','email'],M.slice(0,3).map((r,i)=>R('l'+i,[cap(r[0]),r[1].trim().toLowerCase()],'ok'))))])}
+ /* 30 pivot */ {const L=[['Jan','web',40],['Jan','store',25],['Feb','web',60],['Feb','store',15]];A.push([
+  F('A long table: one row per month and channel.','',T('s','sales',['month','channel','amount'],L.map((r,i)=>R('s'+i,r,r[1]==='web'?'g1':'g2')))),
+  F('SUM(CASE WHEN …) turns each channel into its own column.','SUM(CASE WHEN channel = \'web\' THEN amount END) AS web',T('p','pivot',['month','web','store'],[R('j',['Jan',40,25],'ok'),R('f',['Feb',60,15],'ok')])),
+  F('Add a total and a share: classic report columns.','web * 100.0 / (web + store) AS web_pct',T('p','pivot',['month','web','store','web_pct'],[R('j',['Jan',40,25,'62%'],'ok'),R('f',['Feb',60,15,'80%'],'ok')],{nc:['web_pct']}))])}
+ /* 31 cohorts */ {const G=[['Jan','100%','60%','45%'],['Feb','100%','55%',''],['Mar','100%','','']];const show=n=>G.map((r,i)=>R('k'+i,r.map((v,j)=>j>0&&j>n?'':v),''));A.push([
+  F('Group customers by the month they first ordered: their cohort.','',T('k','cohorts',['cohort','M0','M1','M2'],show(0))),
+  F('M1: what share came back one month later?','',T('k','cohorts',['cohort','M0','M1','M2'],show(1),{nc:['M1']})),
+  F('M2 and so on. Newer cohorts have fewer months, so the grid is a triangle.','',T('k','cohorts',['cohort','M0','M1','M2'],show(2),{nc:['M2']}))])}
+ return A})();
+CHAPTERS.forEach((c,i)=>{c.an=AN[i]});
+
+function playAnim(host,frames){
+ let f=0,timer=null;const els=new Map();const stage=host.querySelector('.ta-stage'),cap=host.querySelector('.ta-cap'),q=host.querySelector('.ta-q'),dots=host.querySelector('.ta-dots');
+ const RH=30,GAP=28,cw=(t,col)=>{let m=String(col).length;t.rows.forEach(r=>{const v=r.v[t.cols.indexOf(col)];m=Math.max(m,String(v??'NULL').length)});return Math.min(170,Math.max(56,m*8.6+22))};
+ if(!frames.some(fr=>fr.q))q.style.display='none';
+ dots.innerHTML=frames.map((_,i)=>`<button class="ta-dot" data-i="${i}" aria-label="Step ${i+1}"></button>`).join('');
+ const put=(key,html,x,y,w,cls,extra)=>{let el=els.get(key);const isNew=!el;if(isNew){el=document.createElement('div');el.style.opacity='0';el.style.transform=`translate(${x}px,${y+8}px)`;stage.appendChild(el);els.set(key,el)}
+  el.className='ta-c '+cls;el.innerHTML=html;el.style.width=w+'px';el.dataset.live='1';
+  requestAnimationFrame(()=>{el.style.opacity=extra==='dim'?'.32':'1';el.style.transform=`translate(${x}px,${y}px)`})};
+ function show(n){f=n;els.forEach(el=>el.dataset.live='');const fr=frames[n];let x=0,maxH=0;
+  fr.t.forEach(t=>{const ws=t.cols.map(c=>cw(t,c)),tw=ws.reduce((a,b)=>a+b,0);
+   put(t.k+'|t',`<b>${esc(t.title)}</b>`,x,0,tw,'ta-title');
+   let cx=x;t.cols.forEach((c,j)=>{put(t.k+'|h|'+c,esc(c),cx,24,ws[j],'ta-h'+((t.hc||[]).includes(c)?' ta-hc':'')+((t.nc||[]).includes(c)?' ta-new':''));cx+=ws[j]});
+   t.rows.forEach((r,i)=>{let cx=x;t.cols.forEach((c,j)=>{const v=r.v[j];const cls=[(t.hc||[]).includes(c)?'ta-hc':'',(t.nc||[]).includes(c)&&r.s!=='dim'?'ta-new':'',r.s?'ta-'+r.s:'',v===null?'ta-null':''].join(' ');
+     put(t.k+'|'+r.k+'|'+c,v===null?'NULL':esc(String(v)),cx,24+RH*(i+1),ws[j],cls,r.s);cx+=ws[j]})});
+   maxH=Math.max(maxH,24+RH*(t.rows.length+1));x+=tw+GAP});
+  els.forEach((el,k)=>{if(!el.dataset.live){el.style.opacity='0';setTimeout(()=>{if(!el.dataset.live){el.remove();els.delete(k)}},450)}});
+  stage.style.height=Math.max(maxH,90)+'px';stage.style.width=x+'px';
+  cap.textContent=`Step ${n+1} of ${frames.length}: ${fr.cap}`;q.textContent=fr.q||'';q.style.visibility=fr.q?'visible':'hidden';
+  dots.querySelectorAll('.ta-dot').forEach((d,i)=>d.classList.toggle('on',i===n))}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const play=()=>{clearInterval(timer);show(0);if(reduce){show(frames.length-1);return}timer=setInterval(()=>{if(!host.isConnected){clearInterval(timer);return}if(f<frames.length-1)show(f+1);else clearInterval(timer)},2300)};
+ host.querySelector('.ta-play').onclick=play;
+ dots.onclick=e=>{const d=e.target.closest('.ta-dot');if(d){clearInterval(timer);show(+d.dataset.i)}};
+ play()}
+
 const XP=[10,20,35],LV=['Easy','Medium','Hard'],LVTAG=['Easy','Medium','Boss'];
 const RANKS=[[0,'Data Intern'],[100,'Junior Analyst'],[300,'Data Analyst'],[600,'Senior Analyst'],[1000,'Analytics Lead'],[1500,'SQL Wizard']];
 const KEY='sqlquest-v1';
@@ -667,7 +934,12 @@ const PL_KEY=KEY+':players';
 let PL=(()=>{try{return Object.assign({list:[],cur:null,skip:0},JSON.parse(localStorage.getItem(PL_KEY)||'{}'))}catch(e){return{list:[],cur:null,skip:0}}})();
 const plSave=()=>{try{localStorage.setItem(PL_KEY,JSON.stringify(PL))}catch(e){}};
 const stKey=n=>n?KEY+':p:'+n.toLowerCase():KEY;
-function loadSt(n){try{return Object.assign({s:{},code:{},u:0,last:null},JSON.parse(localStorage.getItem(stKey(n))||'{}'))}catch(e){return {s:{},code:{},u:0,last:null}}}
+function loadSt(n){let o;try{o=Object.assign({s:{},code:{},u:0,last:null},JSON.parse(localStorage.getItem(stKey(n))||'{}'))}catch(e){o={s:{},code:{},u:0,last:null}}
+ if(!o.v2){const sh=k=>{const [a,b]=k.split('-');return (+a+3)+'-'+b};const had=Object.keys(o.s).length>0;
+  o.s=Object.fromEntries(Object.entries(o.s).map(([k,v])=>[sh(k),v]));o.code=Object.fromEntries(Object.entries(o.code||{}).map(([k,v])=>[sh(k),v]));
+  if(o.last&&typeof o.last==='object')o.last={...o.last,i:o.last.i+3};else if(typeof o.last==='number')o.last+=3;
+  if(had)o.z=1;o.v2=1;try{localStorage.setItem(stKey(n),JSON.stringify(o))}catch(e){}}
+ return o}
 let st=loadSt(PL.cur);
 const save=()=>{try{localStorage.setItem(stKey(PL.cur),JSON.stringify(st))}catch(e){}};
 let resumeJ=null;
@@ -708,7 +980,7 @@ const TOTAL=CHAPTERS.length*3;
 const xp=()=>Object.entries(st.s).reduce((t,[k,v])=>t+(v===1?XP[+k.split('-')[1]]:0),0);
 const stars=i=>[0,1,2].filter(j=>st.s[i+'-'+j]).length;
 const solvedCount=()=>Object.keys(st.s).length;
-const unlocked=i=>st.u||i===0||stars(i-1)>0;
+const unlocked=i=>st.u||i===0||stars(i-1)>0||(st.z&&i<=3);
 const rankOf=x=>{let r=0;RANKS.forEach((v,i)=>{if(x>=v[0])r=i});return r};
 function hud(){const x=xp(),r=rankOf(x),cur=RANKS[r][0],nx=RANKS[r+1];
  $('#rkName').firstChild.textContent=RANKS[r][1];
@@ -787,6 +1059,7 @@ function mapSVG(){
  s+=`<path d="M0 260 L120 190 L230 240 L360 170 L480 235 L620 180 L760 245 L900 175 L1040 240 L1180 160 L1320 230 L1460 175 L1600 220 V330 H0Z" style="fill:var(--far)" opacity=".9"/>`;
  zones.forEach((z,i)=>{const b=bounds[i],w=WORLDS[i];s+=`<path d="M${b.a} ${265+(i%2)*14} Q${(b.a+b.b)/2} ${232+(i%3)*10} ${b.b} ${265+((i+1)%2)*14} V${H} H${b.a}Z" fill="url(#gnd)"/><path d="M${b.a} ${265+(i%2)*14} Q${(b.a+b.b)/2} ${232+(i%3)*10} ${b.b} ${265+((i+1)%2)*14} V${H} H${b.a}Z" fill="${w.hue}" opacity=".16"/>`});
  const deco=[
+  (cx)=>`<path d="M${cx-75} 300 Q${cx-15} 288 ${cx+45} 300 V330 H${cx-75}Z" fill="#3fa3d6" opacity=".85"/><path d="M${cx-68} 308 q12-5 24 0 t24 0 t24 0 t24 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M${cx-58} 296 h56 l-8 12 h-40Z" fill="#c0503c"/><rect x="${cx-33}" y="264" width="3" height="32" fill="#5a3b22"/><path d="M${cx-30} 266 l22 24 h-22Z" fill="#fff"/><rect x="${cx+8}" y="282" width="18" height="18" fill="#d9a35b" stroke="#8a5a2f" stroke-width="2"/><rect x="${cx+28}" y="282" width="18" height="18" fill="#e3b46b" stroke="#8a5a2f" stroke-width="2"/><rect x="${cx+18}" y="264" width="18" height="18" fill="#cf9a52" stroke="#8a5a2f" stroke-width="2"/>`,
   (cx)=>`<use href="#house" x="${cx-60}" y="292"/><use href="#house" x="${cx+10}" y="282"/><use href="#tree" x="${cx+70}" y="296"/><use href="#house" x="${cx+120}" y="300"/>`,
   (cx)=>[-80,-45,-10,25,60,95].map((d,k)=>`<use href="#${k%2?'tree':'pine'}" x="${cx+d}" y="${290+(k%3)*8}"/>`).join(''),
   (cx)=>`<path d="M${cx-110} 300 Q${cx-20} 180 ${cx+90} 300Z" fill="#9a6a3c"/><path d="M${cx-20} 300 Q${cx+30} 210 ${cx+90} 300Z" fill="#83572f"/><path d="M${cx-48} 300 V268 Q${cx-28} 240 ${cx-8} 268 V300Z" fill="#2b1d12"/><path d="M${cx-48} 270 Q${cx-28} 242 ${cx-8} 270" stroke="#d6a160" stroke-width="5" fill="none"/><rect x="${cx+40}" y="286" width="28" height="14" rx="3" fill="#6d6d76"/><circle cx="${cx+46}" cy="302" r="4" fill="#333"/><circle cx="${cx+62}" cy="302" r="4" fill="#333"/><path d="M${cx+44} 286 l6-8 l6 8 l5-6 l5 6Z" fill="#f6c445"/>`,
@@ -798,7 +1071,7 @@ function mapSVG(){
  zones.forEach((z,i)=>{const cx=(z.x0+z.x1)/2;s+=deco[i](cx)});
  let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<N;i++){const p=pts[i-1],q=pts[i],mx=(p.x+q.x)/2;d+=` C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}`}
  s+=`<path d="${d}" stroke="rgba(60,40,10,.28)" stroke-width="22" fill="none" stroke-linecap="round" transform="translate(0 5)"/><path d="${d}" style="stroke:var(--trail)" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#d9b56a" stroke-width="3" stroke-dasharray="2 14" fill="none" stroke-linecap="round"/>`;
- zones.forEach((z,i)=>{const cx=(z.x0+z.x1)/2,w=WORLDS[i].name.length*8.6+26;s+=`<g transform="translate(${cx} 486)"><rect x="${-w/2}" y="-16" width="${w}" height="30" rx="15" fill="rgba(6,25,45,.62)"/><text y="5" text-anchor="middle" fill="#fff" font-family="Fredoka" font-weight="600" font-size="15">${esc(WORLDS[i].name)}</text></g>`});
+ zones.forEach((z,i)=>{const cx=(z.x0+z.x1)/2,w=WORLDS[i].name.length*8.6+26,sc=Math.min(1,(bounds[i].b-bounds[i].a-10)/w);s+=`<g transform="translate(${cx} 486) scale(${sc.toFixed(3)})"><rect x="${-w/2}" y="-16" width="${w}" height="30" rx="15" fill="rgba(6,25,45,.62)"/><text y="5" text-anchor="middle" fill="#fff" font-family="Fredoka" font-weight="600" font-size="15">${esc(WORLDS[i].name)}</text></g>`});
  const next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
  pts.forEach((p,i)=>{const n=stars(i),lock=!unlocked(i),hue=WORLDS[CHAPTERS[i].w].hue;
   const fill=lock?'#9aa7b4':n===3?'#ffcc33':'#fff',stroke=lock?'#6c7a88':n===3?'#d99a00':hue;
@@ -813,7 +1086,7 @@ function mapSVG(){
 /* ---------- views ---------- */
 function viewMap(){
  const x=xp(),done=CHAPTERS.filter((c,i)=>stars(i)===3).length,next=CHAPTERS.findIndex((c,i)=>unlocked(i)&&stars(i)<3);
- $('#view').innerHTML=`<section class="mapband"><div class="maptop"><svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><div><h1>Learn SQL by playing</h1><p>I'm Ollie, your query owl. Walk the trail from your first <b>SELECT</b> to cohort analysis. Each stop has a short lesson and three quests: Easy, Medium and a Boss.</p></div>
+ $('#view').innerHTML=`<section class="mapband"><div class="maptop"><svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><div><h1>Learn SQL by playing</h1><p>I'm Ollie, your query owl. Start from zero: what a table is and how databases work, then walk the trail from your first <b>SELECT</b> to cohort analysis. Each stop has a short lesson and three quests: Easy, Medium and a Boss.</p></div>
  <div class="stats"><span class="stat"><b>${done}</b>/${CHAPTERS.length} levels mastered</span><span class="stat"><b>${solvedCount()}</b>/${TOTAL} quests</span></div></div>
  <div class="mapwrap"><div class="scroll">${mapSVG()}</div></div>
  <div class="maplegend"><span>Tap a stop to play · ★ = quests solved · a level opens after you solve any quest in the one before</span><span style="display:flex;gap:8px;flex-wrap:wrap">${next>=0?`<button class="btn pri" data-go="${next}">${solvedCount()?'Continue':'Start'}: Level ${next+1}</button>`:''}<button class="btn" id="unl">${st.u?'Re-lock levels':'Unlock all levels'}</button></span></div></section>
@@ -835,7 +1108,9 @@ function viewChapter(i){
  <span id="chStars" style="font-size:22px">${starStr(stars(i))}</span>
  <button class="btn" id="prev" ${i?'':'disabled'}>‹ Prev</button><button class="btn" id="next" ${i<CHAPTERS.length-1?'':'disabled'}>Next ›</button></div></section>
  <div class="chgrid">
- <article class="card lesson"><h2>${esc(c.k)}</h2>${c.l}
+ <article class="card lesson"><div class="kidbox"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><p><b>Like you're 5</b>${esc(c.kid||'')}</p></div>
+  <div class="ta" id="ta"><div class="ta-q"></div><div class="ta-wrap"><div class="ta-stage"></div></div><div class="ta-bar"><button class="btn ta-play">Play again</button><span class="ta-dots"></span></div><p class="ta-cap" aria-live="polite"></p></div>
+  <h2>${esc(c.k)}</h2>${c.l}
   <div class="ex"><h3>Example</h3><pre>${hl(c.ex)}</pre><div class="bar"><button class="btn" id="tryEx">Run example</button><button class="btn" id="copyEx">Copy to editor</button></div><div id="exOut"></div></div>
   <div class="tipbox"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owlsym"/></svg><p><b>Ollie's analyst tip:</b> ${esc(c.tip)}</p></div>
  </article>
@@ -846,6 +1121,7 @@ function viewChapter(i){
   <div class="done-banner" id="doneB"><div><h3>Level mastered!</h3><p>All three quests solved.</p></div>${i<CHAPTERS.length-1?'<button class="btn" id="nextB">Next level ›</button>':''}</div>
   ${schemaHTML()}
  </section></div>`;
+ if(c.an)playAnim($('#ta'),c.an);
  $('#prev').onclick=()=>{if(i&&unlocked(i-1))location.hash='level-'+i};
  $('#next').onclick=()=>{if(unlocked(i+1))location.hash='level-'+(i+2);else toast('Solve one quest here to open the next level.')};
  $('#tryEx').onclick=()=>{const db=fresh();try{const r=db.exec(c.ex);$('#exOut').innerHTML=r.length?table(r[r.length-1],50):'<div class="meta">Ran OK.</div>'}catch(e){$('#exOut').innerHTML='<div class="verdict bad show">'+friendly(e.message)+'</div>'}finally{db.close()}};
