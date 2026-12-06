@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Quest: Building with AI</title>
-<meta name="description" content="A browser game for learning how to build real AI systems: prompts, RAG, agents, evaluation, guardrails, cost, cloud and CI/CD. 5 worlds, 31 levels, 93 challenges. Built with Claude AI.">
+<meta name="description" content="A browser game that takes you from zero AI knowledge to building real AI systems: AI basics, neural networks, LLMs, prompts, RAG, agents, evaluation, guardrails, cost, cloud and CI/CD. 6 worlds, 42 levels, 126 challenges. Built with Claude AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -133,9 +133,9 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <header class="hud">
  <a class="logo" href="#map" aria-label="AI Quest: Building with AI home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg>AI Quest <small>Building with AI</small></a>
  <nav class="nav"><button class="btn sm" id="navMap">Map</button><button class="btn sm" id="navGl">Glossary</button></nav>
- <div class="rank"><div class="rk" id="rkName">Prompt Rookie<small id="rkNext"></small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/93</span></div>
+ <div class="rank"><div class="rk" id="rkName">AI Beginner<small id="rkNext"></small></div><div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0"></i></div><span class="pill" id="xpPill">0 XP</span><span class="pill" id="starPill">★ 0/126</span></div>
 </header>
-<main id="view"><div class="board"><div class="btop"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><div><h1>Build AI that works for real</h1><p>Loading your map…</p></div></div></div></main>
+<main id="view"><div class="board"><div class="btop"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><div><h1>AI from zero to building it for real</h1><p>Loading your map…</p></div></div></div></main>
 <footer>AI Quest: Building with AI · a sequel to <a href="../ai-quest/" style="color:inherit">AI Quest</a> · built with Claude AI by <a href="../" style="color:inherit">Gowtham Sudharsan</a> · examples use invented sample data · progress is saved on this device</footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:96px;height:96px"><use href="#byte"/></svg><h2 id="mTitle">Rank up!</h2><p id="mText"></p><button class="btn pri" id="mClose">Keep going</button></div></div>
@@ -557,10 +557,198 @@ const GLOSSARY=[
 ['Vector database','A database that finds items with similar meaning fast.']];
 </script>
 <script>
+const BASICS=[
+{t:`What is AI?`,k:`Computers doing tasks that normally need human thinking`,a:'flow',
+kid:`Teaching a computer to be a little bit clever. Instead of telling it every single step, you show it lots of examples, like showing a toddler many pictures of cats until it can spot a cat by itself.`,
+l:`<p><b>Artificial intelligence (AI)</b> is any computer system that does things we'd call "thinking": spotting patterns, making predictions, understanding language or images.</p>
+<ul><li><b>Old way (rules):</b> a person writes every rule. "IF the email contains 'win money' THEN spam."</li><li><b>New way (machine learning):</b> show the computer thousands of examples labelled spam or not spam, and it learns the rules itself.</li><li>You already use AI daily: phone face unlock, Netflix suggestions, spam filters, maps traffic times, and chat assistants like Claude.</li></ul>`,
+f:[`Examples`,`Computer learns`,`Pattern`,`Smart guess`],
+ex:`<b>Rule:</b> IF claim amount &gt; €10,000 THEN check it.<br><b>AI:</b> learn from 50,000 past claims which mix of amount, timing and history usually means a problem, including patterns nobody thought to write down.`,
+ind:`Banks use AI to flag fraud, hospitals to read scans, shops to forecast demand, and insurers to route calls.`,
+tip:`When someone says "AI", ask "which kind?" A forecast, a classifier and a chatbot are all AI, but very different tools.`,
+c:[{y:'mcq',q:`Which of these is AI <b>learning from examples</b>?`,o:[`A calculator adding 2 + 2`,`A spam filter that learned from millions of labelled emails`,`A light switch`,`A spreadsheet SUM formula`],a:1,h:`Which one learned its rules?`,e:`The spam filter learned patterns from examples. The others follow fixed rules a person built.`},
+{y:'multi',q:`Which everyday things use AI? Select all that apply.`,o:[`Face unlock on a phone`,`Netflix "because you watched"`,`A wooden ruler`,`Google Maps traffic estimates`,`Voice assistants`],a:[0,1,3,4],h:`Which ones spot patterns or predict?`,e:`Face unlock, recommendations, traffic estimates and voice assistants all learn patterns from data.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>What is the big difference between rules and machine learning?`,o:[`Rules are always wrong`,`With rules a person writes the logic; with ML the computer learns the logic from examples`,`ML never needs data`,`There is no difference`],a:1,h:`Who writes the logic?`,e:`Rules are hand-written. Machine learning finds the logic from data.`}]},
+
+{t:`Data: the food of AI`,k:`Rows, columns, features and labels`,a:'flow',
+kid:`AI eats data like you eat breakfast. Good food makes you strong; mouldy food makes you sick. Good data makes AI smart; messy data makes it silly.`,
+l:`<p>Most AI learns from tables, text or images. For a table:</p>
+<ul><li><b>Row:</b> one example (one customer, one call).</li><li><b>Feature:</b> an input column the model looks at (age band, tenure, number of calls).</li><li><b>Label (target):</b> the answer you want it to learn (did they leave: yes/no).</li><li><b>Garbage in, garbage out:</b> missing values, duplicates and wrong labels make wrong models.</li></ul>
+<p>For language models, the "data" is huge amounts of text, which is why they can write.</p>`,
+f:[`Raw data`,`Clean`,`Features + label`,`Ready to learn`],
+ex:`<table style="border-collapse:collapse;font-size:14px"><tr><th style="padding:4px 8px;border:1px solid var(--line)">tenure</th><th style="padding:4px 8px;border:1px solid var(--line)">calls</th><th style="padding:4px 8px;border:1px solid var(--line)">plan</th><th style="padding:4px 8px;border:1px solid var(--line)">left? (label)</th></tr><tr><td style="padding:4px 8px;border:1px solid var(--line)">2 yrs</td><td style="padding:4px 8px;border:1px solid var(--line)">5</td><td style="padding:4px 8px;border:1px solid var(--line)">Basic</td><td style="padding:4px 8px;border:1px solid var(--line)">yes</td></tr><tr><td style="padding:4px 8px;border:1px solid var(--line)">8 yrs</td><td style="padding:4px 8px;border:1px solid var(--line)">0</td><td style="padding:4px 8px;border:1px solid var(--line)">Plus</td><td style="padding:4px 8px;border:1px solid var(--line)">no</td></tr></table>`,
+ind:`Data analysts spend most AI project time on data: cleaning, joining and checking it. Your SQL and ETL skills are the foundation.`,
+tip:`Before any model, run counts, nulls and duplicates checks. Ten minutes of checking saves days of confusion.`,
+c:[{y:'mcq',q:`In a churn table, which column is the <b>label</b>?`,o:[`Customer age band`,`Number of support calls`,`Did the customer leave (yes/no)`,`Plan type`],a:2,h:`The answer we want to predict.`,e:`The label is the outcome to predict. The others are features.`},
+{y:'multi',q:`Which data problems should you fix before training? Select all that apply.`,o:[`Duplicate rows`,`Missing values`,`Wrong labels`,`Columns with clear names`],a:[0,1,2],h:`Garbage in, garbage out.`,e:`Duplicates, missing values and wrong labels all mislead a model. Clear names are good.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>A model predicting complaints is oddly bad. You find half the "complaint" labels were typed by hand and many are wrong. What now?`,o:[`Use a bigger model`,`Fix or re-check the labels first`,`Add more wrong rows`,`Ignore it`],a:1,h:`The answer key is broken.`,e:`Wrong labels teach the wrong lesson. Fix the data before changing the model.`}]},
+
+{t:`How machines learn`,k:`Guess, check the error, adjust, repeat`,a:'learn',
+kid:`Throwing a ball into a basket. You miss to the left, so next time you aim a bit right. Miss again, adjust again. After lots of tries you get it in. That's training.`,
+l:`<p><b>Training</b> is a loop:</p>
+<ul><li><b>Guess:</b> the model makes a prediction with its current settings (called <b>parameters</b> or weights).</li><li><b>Check:</b> compare with the real answer and measure the <b>error</b> (loss).</li><li><b>Adjust:</b> nudge the parameters to make the error smaller.</li><li><b>Repeat</b> thousands or millions of times.</li></ul>
+<p>The animation shows a line learning to fit points: its error drops as it adjusts. Using a trained model to make new predictions is called <b>inference</b>.</p>`,
+f:[`Guess`,`Measure error`,`Adjust`,`Repeat`],
+ex:`Predicting call volume from day of week and season. First guesses are off by 400 calls; after training, the average error is 35 calls.`,
+ind:`Every model, from a simple forecast to Claude, is trained with this guess-check-adjust loop. LLMs just have billions of parameters.`,
+tip:`"Training" happens once (expensive). "Inference" happens every time someone uses the model (cheap per call, but it adds up).`,
+c:[{y:'order',q:`Order the training loop.`,o:[`Model makes a guess`,`Compare with the real answer`,`Adjust the parameters`,`Repeat many times`],h:`Basketball practice.`,e:`Guess, measure error, adjust, repeat.`},
+{y:'mcq',q:`What is <b>inference</b>?`,o:[`Cleaning data`,`Using a trained model to make predictions on new data`,`Buying a GPU`,`Deleting errors`],a:1,h:`After training is done.`,e:`Inference is using the trained model on new inputs.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>During training, the error goes down each round. What is the model doing?`,o:[`Getting worse`,`Adjusting its parameters to fit the examples better`,`Forgetting the data`,`Nothing`],a:1,h:`Lower error = better fit.`,e:`Falling error means the adjustments are improving the fit.`}]},
+
+{t:`Training vs testing`,k:`Hold-out data and overfitting`,a:'flow',
+kid:`If you memorise the answers to last week's spelling test, you'll ace that test but fail a new one. A good learner understands the words, not just the answers.`,
+l:`<ul><li><b>Training set:</b> examples the model learns from.</li><li><b>Test set:</b> examples it has never seen, used to check it truly learned.</li><li><b>Overfitting:</b> great on training data, bad on new data (memorised).</li><li><b>Underfitting:</b> bad on both (too simple).</li><li>Typical split: 80% train, 20% test.</li></ul>`,
+f:[`All data`,`80% train`,`20% test`,`Honest score`],
+ex:`A model scores 99% on training data but 61% on the test set: it memorised. A simpler model scores 85% and 83%: it generalises.`,
+ind:`Every AI result in industry should be reported on test data. A training-only score is a red flag in interviews.`,
+tip:`The same idea applies to LLM apps: keep an evaluation set you never use while tuning prompts.`,
+c:[{y:'mcq',q:`Why keep a test set aside?`,o:[`To save storage`,`To check the model on data it has never seen`,`To train faster`,`Because Excel needs it`],a:1,h:`New spelling test.`,e:`A test set gives an honest check on unseen data.`},
+{y:'mcq',q:`Training accuracy 98%, test accuracy 60%. What's happening?`,o:[`Underfitting`,`Overfitting`,`Perfect model`,`Data is missing`],a:1,h:`Memorised the answers.`,e:`A big gap between training and test means overfitting.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>A colleague reports 97% accuracy. What's your first question?`,o:[`What colour is the chart?`,`Was that measured on a separate test set?`,`How long did it take?`,`Which laptop?`],a:1,h:`Honest scores only.`,e:`Accuracy only means something on data the model didn't learn from.`}]},
+
+{t:`Neural networks`,k:`Layers of tiny maths units that learn patterns`,a:'nn',
+kid:`A big team passing notes. The first row spots simple things (edges, colours), passes notes back, the next row spots shapes (ears, whiskers), and the last row shouts "It's a cat!"`,
+l:`<p>A <b>neural network</b> is made of layers of simple units (neurons):</p>
+<ul><li><b>Input layer:</b> the numbers going in (pixels, words as numbers, table features).</li><li><b>Hidden layers:</b> each neuron multiplies its inputs by <b>weights</b>, adds them up and passes a signal on.</li><li><b>Output layer:</b> the answer, often as probabilities ("cat 92%").</li><li>Training adjusts all the weights using the guess-check-adjust loop.</li></ul>`,
+f:[`Inputs`,`Hidden layers`,`Weights`,`Output`],
+ex:`Inputs: a call transcript turned into numbers. Hidden layers learn phrases like "cancel" and "too expensive". Output: complaint 0.91, query 0.07, praise 0.02.`,
+ind:`Neural networks power image recognition, speech-to-text, translation and every large language model.`,
+tip:`You don't need the maths to use them, but know the words: layers, weights, training, inference.`,
+c:[{y:'order',q:`Order the layers a signal passes through.`,o:[`Input layer`,`First hidden layer`,`Second hidden layer`,`Output layer`],h:`In, through, out.`,e:`Input, hidden layers, output.`},
+{y:'mcq',q:`What does training change in a neural network?`,o:[`The number of users`,`The weights between neurons`,`The screen size`,`The input data`],a:1,h:`The numbers on the connections.`,e:`Training adjusts the weights so outputs match the right answers.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>A network outputs: billing 0.70, claims 0.20, service 0.10. What does that mean?`,o:[`It's certain it's billing`,`It thinks billing is most likely, with 70% confidence`,`It's broken`,`All three are true`],a:1,h:`Probabilities.`,e:`Outputs are probabilities. Billing is the top guess at 70%.`}]},
+
+{t:`Deep learning and generative AI`,k:`From spotting patterns to creating new content`,a:'flow',
+kid:`Nesting dolls. The biggest doll is AI. Inside is machine learning. Inside that is deep learning. And the tiny doll in the middle is generative AI, which can draw and write new things.`,
+l:`<ul><li><b>Deep learning:</b> neural networks with many layers. Great with images, sound and text.</li><li><b>Generative AI:</b> deep learning models that <i>create</i> new content: text, code, images, audio.</li><li><b>Large language models (LLMs):</b> generative AI for text, like Claude, GPT and Gemini.</li><li><b>Classic (predictive) ML</b> predicts a number or category; <b>generative</b> AI produces new content.</li></ul>`,
+f:[`AI`,`Machine learning`,`Deep learning`,`Generative AI`],
+ex:`<b>Predictive:</b> "Will this member lapse? 0.82."<br><b>Generative:</b> "Write a friendly renewal email for this member."`,
+ind:`Companies use both: predictive models for scoring and forecasting, generative AI for summaries, drafts and assistants.`,
+tip:`In interviews, say which kind you used: "a classification model" vs "an LLM to summarise call notes".`,
+c:[{y:'order',q:`Order from broadest to most specific.`,o:[`Artificial intelligence`,`Machine learning`,`Deep learning`,`Large language models`],h:`Nesting dolls.`,e:`AI contains ML, which contains deep learning, which contains LLMs.`},
+{y:'multi',q:`Which tasks are <b>generative</b> AI? Select all that apply.`,o:[`Drafting a summary of 200 survey comments`,`Predicting next month's sales with regression`,`Writing a first-draft SQL query from plain English`,`Creating an image from a description`],a:[0,2,3],h:`Does it create new content?`,e:`Summaries, SQL drafts and images are created content. Forecasting is predictive.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>You need a churn probability for each customer. Which fits best?`,o:[`An image generator`,`A predictive classification model`,`A poetry chatbot`,`A video model`],a:1,h:`A number per customer.`,e:`Churn scoring is predictive ML. Generative AI isn't needed.`}]},
+
+{t:`What is an LLM?`,k:`A model that predicts the next word, very, very well`,a:'next',
+kid:`The best guessing game ever. If I say "Twinkle, twinkle, little…" you shout "star!" An LLM read so much text that it can guess the next word for almost anything, one word at a time.`,
+l:`<p>A <b>large language model</b> is a huge neural network trained on enormous amounts of text to predict the <b>next token</b> (word piece).</p>
+<ul><li>It writes by predicting one token, adding it, then predicting the next, again and again.</li><li>Because it learned from so much text, next-word prediction turns into skills: summarising, translating, coding, reasoning.</li><li>After pre-training, models are tuned to follow instructions and be helpful and safe.</li><li>It doesn't look things up by default; it generates from patterns it learned.</li></ul>`,
+f:[`Your words`,`Predict next`,`Add it`,`Repeat`],
+ex:`"The member asked to cancel because the price was too…" Top predictions: "high" 71%, "expensive" 18%, "much" 6%. The model picks one and continues.`,
+ind:`LLMs sit behind chat assistants, call summaries, code helpers, document Q&amp;A and Copilot tools.`,
+tip:`Temperature controls how adventurous the next-word choice is: 0 picks the most likely word, higher picks more varied words.`,
+c:[{y:'mcq',q:`At its core, what does an LLM do?`,o:[`Searches Google`,`Predicts the next token based on the text so far`,`Copies answers from a database`,`Runs SQL`],a:1,h:`Twinkle twinkle…`,e:`LLMs generate text by repeatedly predicting the next token.`},
+{y:'order',q:`Order how an LLM writes a sentence.`,o:[`Read the prompt`,`Predict the most likely next token`,`Add it to the text`,`Repeat until done`],h:`One word at a time.`,e:`Read, predict, append, repeat.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>Why might an LLM not know about your company's new policy from last week?`,o:[`It's lazy`,`It only knows patterns from its training data unless you give it the document`,`Policies are secret from all computers`,`It needs a bigger screen`],a:1,h:`Training has a cut-off.`,e:`LLMs don't know new or private information unless it's provided, which is why RAG exists.`}]},
+
+{t:`Tokens and the context window`,k:`How LLMs read text, and how much they can hold`,a:'tokens',
+kid:`An LLM eats text in small bites called tokens, like cutting a sandwich into squares. Its lunchbox (the context window) only fits so many squares at once.`,
+l:`<ul><li><b>Tokens</b> are word pieces. "Unbelievable" might be "Un" + "believ" + "able". Roughly, 1 token ≈ ¾ of an English word.</li><li>Each token becomes a number the model can process.</li><li>The <b>context window</b> is the maximum tokens the model can see at once: your prompt, documents, history and its reply.</li><li>You pay per token, in and out, so tokens are both a limit and a cost.</li></ul>`,
+f:[`Text`,`Split to tokens`,`Token IDs`,`Model reads`],
+ex:`A 30-minute call transcript is about 5,000 words, roughly 6,500 tokens. 1,000 calls a day is 6.5 million input tokens: that's your cost driver.`,
+ind:`Engineers budget tokens to control cost and keep prompts inside the context window.`,
+tip:`Quick estimate: words × 1.3 ≈ tokens. Good enough for a cost conversation.`,
+c:[{y:'mcq',q:`What is a token?`,o:[`A password`,`A small piece of text, often part of a word`,`A whole document`,`A type of coin only`],a:1,h:`Sandwich squares.`,e:`Tokens are the word pieces models read and you pay for.`},
+{y:'multi',q:`What counts toward the context window? Select all that apply.`,o:[`The system prompt`,`Pasted documents`,`Conversation history`,`The model's reply`,`Your laptop's RAM`],a:[0,1,2,3],h:`Everything the model reads or writes for this request.`,e:`Prompt, documents, history and output all use context. RAM is unrelated.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>About how many tokens is a 3,000-word document?`,o:[`About 300`,`About 4,000`,`About 30,000`,`Exactly 3,000`],a:1,h:`Words × 1.3.`,e:`3,000 × 1.3 ≈ 3,900 tokens, so about 4,000.`}]},
+
+{t:`Embeddings: meaning as numbers`,k:`Turning words into points so similar ideas sit close`,a:'embed',
+kid:`A giant map where every word lives in a house. "Puppy" lives next door to "dog", "apple" lives on Fruit Street next to "banana", and "car" lives far away on Vehicle Road.`,
+l:`<ul><li>An <b>embedding</b> is a list of numbers (often hundreds) that represents the meaning of a word, sentence or document.</li><li>Similar meanings get similar numbers, so they sit close on the "meaning map".</li><li>Distance = how different; close = similar.</li><li>This is what makes semantic search, RAG and vector databases work.</li></ul>`,
+f:[`Text`,`Embedding model`,`Numbers`,`Meaning map`],
+ex:`"My premium went up" and "Why is my price higher?" share few words but land close together, so a search for one finds the other.`,
+ind:`Used for search, recommendations, grouping similar complaints and finding duplicate tickets.`,
+tip:`Embeddings are the bridge between text and maths. You'll meet them again in RAG and vector databases.`,
+c:[{y:'mcq',q:`What does it mean if two embeddings are close together?`,o:[`The texts have similar meaning`,`The texts are the same length`,`They were typed on the same day`,`Nothing`],a:0,h:`Neighbours on the map.`,e:`Closeness means similar meaning.`},
+{y:'multi',q:`Which pairs would sit close on the meaning map? Select all that apply.`,o:[`"puppy" and "dog"`,`"apple" and "banana"`,`"car" and "kitten"`,`"cancel my plan" and "end my membership"`],a:[0,1,3],h:`Similar ideas.`,e:`Similar meanings cluster. Car and kitten are far apart.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>Why are embeddings better than keyword matching for finding similar complaints?`,o:[`They're shorter`,`They match meaning even when the words differ`,`They're always exact`,`They don't need text`],a:1,h:`Different words, same idea.`,e:`Embeddings capture meaning, so paraphrases still match.`}]},
+
+{t:`Hallucinations and limits`,k:`Why AI sometimes makes things up, and what to do`,a:'flow',
+kid:`A very confident friend who never says "I don't know". If they don't know the answer, they make up something that sounds right. You have to check their homework.`,
+l:`<ul><li><b>Hallucination:</b> a fluent, confident answer that is false or unsupported.</li><li>It happens because LLMs predict likely-sounding text, not verified facts.</li><li>Other limits: training cut-off dates, maths slips, bias from training data, and not knowing your private data.</li><li><b>Fixes:</b> give sources (RAG), ask for citations, allow "I don't know", validate outputs, and keep humans on risky decisions.</li></ul>`,
+f:[`Question`,`Plausible guess`,`Check sources`,`Trusted answer`],
+ex:`Asked "What's the policy number for Mary's plan?" with no data, a model might invent "PX-4471". With RAG and the rule "say 'not found' if missing", it answers "not found".`,
+ind:`Every serious AI product is designed around reducing and catching hallucinations, especially in healthcare and finance.`,
+tip:`Never trust AI numbers you can't trace. Check them against SQL or the source, like any analyst would.`,
+c:[{y:'mcq',q:`What is a hallucination?`,o:[`A crashed server`,`A confident answer that isn't supported by facts`,`A slow response`,`A type of chart`],a:1,h:`The confident friend.`,e:`It's fluent but wrong or unsupported output.`},
+{y:'multi',q:`Which reduce hallucinations? Select all that apply.`,o:[`Giving the model source documents (RAG)`,`Asking for citations`,`Allowing "I don't know"`,`Raising temperature to the maximum`],a:[0,1,2],h:`Ground it and let it admit gaps.`,e:`Sources, citations and an allowed "don't know" help. High temperature adds randomness.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>An AI summary says "enrolments rose 23%". What should an analyst do?`,o:[`Put it straight in the board pack`,`Check the number against the source data first`,`Round it to 25%`,`Ask the AI if it's sure and trust the reply`],a:1,h:`Trace every number.`,e:`Verify AI-generated figures against the source before using them.`}]},
+
+{t:`Your toolkit: Python, JSON and APIs`,k:`The three things you need before building with AI`,a:'flow',
+kid:`To build a LEGO robot you need: hands to build (Python), a box with labelled compartments (JSON), and a phone to call the robot shop (API).`,
+l:`<ul><li><b>Python:</b> the main language for AI work. Variables, lists, dictionaries, functions, loops, and libraries like pandas.</li><li><b>JSON:</b> a text format of keys and values, like a Python dictionary. AI APIs send and receive JSON.</li><li><b>API:</b> a way for your code to talk to another service over the internet: send a request, get a response.</li><li>With these three, you can call any AI model from your own code (next world).</li></ul>`,
+f:[`Python code`,`Build JSON`,`Call API`,`Read reply`],
+ex:`<pre>member = {"name": "Alex", "plan": "Plus", "calls": 3}   # dict = JSON shape
+if member["calls"] > 2:
+    print("Follow up with", member["name"])</pre>`,
+ind:`Analysts who know Python, JSON and APIs can automate reports and plug AI into everyday work.`,
+tip:`If you know SQL, Python dictionaries feel like one row of a table: column name, value.`,
+c:[{y:'mcq',q:`Which is valid JSON?`,o:[`{name: Alex}`,`{"name": "Alex", "calls": 3}`,`name = Alex`,`&lt;name&gt;Alex&lt;/name&gt;`],a:1,h:`Keys in double quotes.`,e:`JSON uses double-quoted keys and values like strings, numbers and booleans.`},
+{y:'order',q:`Order how your code talks to an AI service.`,o:[`Write Python code`,`Build a JSON request`,`Send it to the API`,`Read the JSON reply`],h:`Build, send, read.`,e:`Code, JSON request, API call, JSON reply.`},
+{y:'mcq',q:`<span class="lvl l2">Boss</span>In Python, how do you get the plan from <code>member = {"plan": "Plus"}</code>?`,o:[`member.plan()`,`member["plan"]`,`plan(member)`,`member[0]`],a:1,h:`Dictionary lookup by key.`,e:`Use square brackets with the key: member["plan"].`}]}
+];
+WORLDS.unshift({n:'Start from zero',s:'AI basics for complete beginners',c:'#ffe07a'});
+LEVELS.forEach(L=>{L.w+=1;L.a=L.a||'flow'});
+const SHORT=['What is AI?','Data','How machines learn','Train vs test','Neural networks','Deep + GenAI','What is an LLM?','Tokens','Embeddings','Hallucinations','Python, JSON, APIs'];
+LEVELS.unshift(...BASICS.map((b,k)=>({...b,w:0,m:SHORT[k]})));
+GLOSSARY.push(['Machine learning','Computers learning patterns from examples instead of hand-written rules.'],['Feature','An input column a model uses to make a prediction.'],['Label','The answer a model learns to predict, also called the target.'],['Training','Adjusting a model\'s parameters so its guesses get closer to the right answers.'],['Inference','Using a trained model to make predictions on new data.'],['Overfitting','Memorising training data so the model does badly on new data.'],['Test set','Data held back to check a model on examples it has never seen.'],['Neural network','Layers of simple units connected by weights that learn patterns.'],['Weights','The numbers inside a model that training adjusts. Also called parameters.'],['Deep learning','Neural networks with many layers.'],['Generative AI','AI that creates new content such as text, code or images.'],['JSON','A text format of keys and values that apps and APIs use to exchange data.']);
+GLOSSARY.sort((a,b)=>a[0].localeCompare(b[0]));
+</script>
+<script>
+const SPECIAL={
+ learn(W,p){const H=240,pad=36,pw=W-pad*2,ph=H-80,X=x=>pad+x*pw,Y=y=>30+ph-y*ph;
+  const pts=[[.08,.22],[.2,.3],[.3,.33],[.42,.47],[.55,.5],[.66,.62],[.78,.66],[.9,.78]];
+  const e=1-Math.pow(1-Math.min(p/.85,1),3),m=-.5+e*(.62+.5),b=.75+e*(.17-.75);
+  const err=pts.reduce((t,[x,y])=>t+Math.abs(y-(m*x+b)),0)/pts.length*100;
+  let s=`<line x1="${pad}" y1="${30+ph}" x2="${W-pad}" y2="${30+ph}" stroke="var(--line)" stroke-width="2"/><line x1="${pad}" y1="30" x2="${pad}" y2="${30+ph}" stroke="var(--line)" stroke-width="2"/>`;
+  pts.forEach(([x,y])=>{const yy=m*x+b;s+=`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(x)}" y2="${Y(yy)}" stroke="#e2483a" stroke-width="2" stroke-dasharray="3 3" opacity=".8"/><circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#1f7fd0"/>`});
+  s+=`<line x1="${X(0)}" y1="${Y(b)}" x2="${X(1)}" y2="${Y(m+b)}" stroke="#ff8a00" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<text x="${W-pad}" y="22" text-anchor="end" font-family="JetBrains Mono" font-weight="600" font-size="15" fill="var(--ink)">error ${err.toFixed(1)}</text><text x="${pad}" y="${H-12}" font-family="Nunito" font-weight="800" font-size="14" fill="var(--mut)">blue = real answers · orange = guess · red = error</text>`;
+  return{H,svg:s,cap:p<.15?'Round 1: the first guess is way off':p<.85?`Adjusting… round ${Math.round(e*60)+1}`:'Trained: the line fits the points, error is small'}},
+ nn(W,p){const H=240,L=[3,4,4,2],labIn=['ears','whiskers','fur'],labOut=['cat 92%','dog 8%'],x0=W<500?94:128,x1=W-(W<500?80:120);
+  const pos=L.map((n,l)=>Array.from({length:n},(_,k)=>({x:x0+l*(x1-x0)/(L.length-1),y:30+(k+.5)*(H-50)/n})));
+  const ph=p*(L.length-1);let s='';
+  for(let l=0;l<L.length-1;l++)pos[l].forEach(a=>pos[l+1].forEach(c=>{const act=ph>l;s+=`<line x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}" stroke="${act?'#d9964c':'var(--line)'}" stroke-width="${act?2:1.5}" opacity="${act?.8:1}"/>`;
+   if(ph>l&&ph<l+1){const f=ph-l;s+=`<circle cx="${a.x+(c.x-a.x)*f}" cy="${a.y+(c.y-a.y)*f}" r="4" fill="#ff8a00"/>`}}));
+  pos.forEach((col,l)=>col.forEach((n,k)=>{const on=ph>=l-.001,out=l===L.length-1,win=out&&k===0&&p>=1;
+   s+=`<circle cx="${n.x}" cy="${n.y}" r="${win?17:14}" fill="${on?(out?(k===0?'#3dff8f':'#ffc266'):'#ffc266'):'var(--card)'}" stroke="${on?'#d9964c':'var(--line)'}" stroke-width="3"/>`;
+   if(l===0)s+=`<text x="${n.x-22}" y="${n.y+5}" text-anchor="end" font-family="Nunito" font-weight="800" font-size="13" fill="var(--ink)">${labIn[k]}</text>`;
+   if(out&&p>.98)s+=`<text x="${n.x+24}" y="${n.y+5}" font-family="Nunito" font-weight="800" font-size="15" fill="var(--ink)">${labOut[k]}</text>`}));
+  (W<500?['input','','','output']:['input','hidden','hidden','output']).forEach((t,l)=>{if(t)s+=`<text x="${pos[l][0].x}" y="16" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="13" fill="var(--mut)">${t}</text>`});
+  const st=Math.min(Math.floor(ph)+1,3);return{H,svg:s,cap:p>=1?'Output: it\'s a cat (92%)':`Signals flow through layer ${st} of 3, multiplied by weights`}},
+ next(W,p){const H=230,c=[['mat',.62],['sofa',.21],['floor',.12],['moon',.02]],bx=W<500?78:120,bw=W-bx-70,done=p>.72;
+  let s=`<text x="14" y="34" font-family="Nunito" font-weight="800" font-size="${W<500?17:20}" fill="var(--ink)">The cat sat on the <tspan fill="${done?'#0f8a4b':'var(--mut)'}">${done?'mat':'___'}</tspan></text>`;
+  const g=Math.min(p/.6,1);
+  c.forEach(([w,v],k)=>{const y=62+k*40,win=done&&k===0;
+   s+=`<text x="${bx-10}" y="${y+19}" text-anchor="end" font-family="Nunito" font-weight="800" font-size="15" fill="var(--ink)">${w}</text><rect x="${bx}" y="${y}" width="${bw}" height="26" rx="6" fill="var(--line)" opacity=".5"/><rect x="${bx}" y="${y}" width="${Math.max(2,bw*v*g)}" height="26" rx="6" fill="${win?'#3dff8f':'#ffc266'}" stroke="${win?'#0f8a4b':'none'}" stroke-width="2"/><text x="${bx+bw*v*g+8}" y="${y+19}" font-family="JetBrains Mono" font-weight="600" font-size="14" fill="var(--ink)">${Math.round(v*g*100)}%</text>`});
+  return{H,svg:s,cap:p<.6?'The model scores every possible next word':done?'Picks "mat", adds it, then predicts the next word again':'The top choice wins (at temperature 0)'}},
+ tokens(W,p){const toks=['Un','believ','able',' pizza',' tonight','!'],ids=[1844,31141,481,23317,18396,0],v=W<500,fs=v?16:19;
+  const sp=Math.min(Math.max((p-.15)/.45,0),1),idp=Math.min(Math.max((p-.6)/.3,0),1);
+  let s=`<text x="14" y="30" font-family="Nunito" font-weight="800" font-size="14" fill="var(--mut)">Text in:</text><text x="${v?14:90}" y="${v?54:30}" font-family="Nunito" font-weight="800" font-size="${fs}" fill="var(--ink)">Unbelievable pizza tonight!</text>`;if(v)s=s.replace('y="30" font-family="Nunito" font-weight="800" font-size="14"','y="26" font-family="Nunito" font-weight="800" font-size="14"');
+  const per=v?3:6,cwid=(W-28-(per-1)*(8+sp*8))/per;
+  toks.forEach((t,k)=>{const col=k%per,row=Math.floor(k/per),gap=8+sp*8,x=14+col*(cwid+gap),y=(v?74:56)+row*84,w=cwid,hue=['#ffc266','#9fd4ff','#b9f0cf'][k%3];
+   s+=`<rect x="${x}" y="${y}" width="${w}" height="42" rx="8" fill="${sp>0?hue:'var(--card)'}" stroke="#d9964c" stroke-width="2"/><text x="${x+w/2}" y="${y+27}" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="${v?15:16}" fill="#06140d">${t.trim()}</text>`;
+   if(idp>k/6)s+=`<text x="${x+w/2}" y="${y+64}" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="13" fill="var(--ink)">${ids[k]}</text>`});
+  const by=v?74+2*84+18:56+84+22;
+  if(idp>=1)s+=`<text x="14" y="${by}" font-family="Nunito" font-weight="800" font-size="15" fill="var(--ink)">6 tokens → 6 numbers the model reads</text><text x="14" y="${by+20}" font-family="Nunito" font-weight="600" font-size="13" fill="var(--mut)">Token IDs shown are illustrative</text>`;
+  const Hh=by+30;
+  return{H:Hh,svg:s,cap:sp<=0?'The model can\'t read letters directly':idp<=0?'Text is cut into tokens (word pieces)':'Each token becomes a number'}},
+ embed(W,p){const H=250,pw=W-40,ph=H-50,X=x=>20+x*pw,Y=y=>20+y*ph;
+  const items=[['apple',.15,.2,'#e2483a'],['banana',.27,.14,'#e2483a'],['mango',.2,.33,'#e2483a'],['dog',.72,.68,'#1f7fd0'],['cat',.83,.78,'#1f7fd0'],['puppy',.66,.82,'#1f7fd0'],['car',.78,.16,'#7a5af5'],['bus',.9,.25,'#7a5af5'],['train',.72,.3,'#7a5af5']];
+  const starts=[[.8,.8],[.5,.6],[.9,.5],[.1,.2],[.3,.5],[.5,.1],[.2,.85],[.4,.9],[.1,.6]];
+  const e=1-Math.pow(1-Math.min(p/.65,1),3);let s='';
+  if(e>.95)[['fruit',.2,.23],['animals',.74,.76],['vehicles',.8,.24]].forEach(([n,x,y])=>{s+=`<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${Math.min(90,pw*.14)}" ry="44" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(x)}" y="${Y(y)-50}" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="13" fill="var(--mut)">${n}</text>`});
+  items.forEach(([w,tx,ty,c],k)=>{const x=starts[k][0]+(tx-starts[k][0])*e,y=starts[k][1]+(ty-starts[k][1])*e;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="${c}"/><text x="${X(x)+11}" y="${Y(y)+5}" font-family="Nunito" font-weight="800" font-size="14" fill="var(--ink)">${w}</text>`});
+  if(p>.75){const qx=.93,qy=.6,cx=.83,cy=.78;s+=`<line x1="${X(qx)}" y1="${Y(qy)}" x2="${X(cx)}" y2="${Y(cy)}" stroke="#ff8a00" stroke-width="3" stroke-dasharray="6 4"/><circle cx="${X(qx)}" cy="${Y(qy)}" r="9" fill="#ff8a00"/><text x="${X(qx)}" y="${Y(qy)-16}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="var(--ink)">kitten?</text>`}
+  return{H,svg:s,cap:p<.65?'Words move to where their meaning lives':p<.75?'Similar meanings cluster together':'A new word "kitten" lands nearest to "cat"'}}
+};
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const XP=[10,20,35],LV=['Easy','Medium','Boss'];
-const RANKS=[[0,'Prompt Rookie'],[150,'API Caller'],[400,'RAG Builder'],[800,'Agent Engineer'],[1300,'Production Pro'],[1800,'AI Architect']];
+const RANKS=[[0,'AI Beginner'],[150,'AI Explorer'],[450,'Prompt Crafter'],[900,'RAG Builder'],[1450,'Agent Engineer'],[2050,'Production Pro'],[2550,'AI Architect']];
 const KEY='aiquest-build-v1',N=LEVELS.length,TOTAL=N*3;
 let st=(()=>{try{return Object.assign({s:{},last:0},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{s:{},last:0}}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -583,35 +771,37 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('sh
 /* ---------- map ---------- */
 function pads(){const P=[];const W=1200;
  const row=(ids,y,rtl)=>{const n=ids.length,step=(W-200)/(Math.max(n,8)-1);ids.forEach((id,k)=>{const kk=rtl?n-1-k:k;P[id]={x:rtl?W-100-k*step:100+k*step,y}})};
- row([0,1,2,3,4,5,6,7],78,false);
- row([8,9,10,11,12,13,14,15],222,true);
- row([16,17,18,19,20,21,22,23],330,false);
- row([24,25,26,27,28,29,30],438,true);
+ const r=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+ row(r(0,10),95,false);
+ row(r(11,18),232,true);
+ row(r(19,26),378,false);
+ row(r(27,34),486,true);
+ row(r(35,41),594,false);
  return P}
 function wrapLabel(t,lim=13){const w=t.split(' ');if(t.length<=lim+1||w.length===1)return[t];let a='',b='';for(const x of w){if((a+' '+x).trim().length<=lim&&!b)a=(a+' '+x).trim();else b=(b+' '+x).trim()}return[a,b]}
 function mapSVG(){const P=pads(),nx=nextLevel();
  let d='M'+P.map(p=>p.x+' '+p.y).join(' L');
- let s=`<svg id="map" viewBox="0 0 1200 500" role="img" aria-labelledby="mapT"><title id="mapT">Map of 31 levels: 8 above the waterline, 23 below</title>
- <rect width="1200" height="500" fill="#17724b"/><rect y="140" width="1200" height="360" fill="#0f5a3a"/>
- <g opacity=".14" stroke="#f3f0e2" stroke-width="1">${Array.from({length:24},(_,i)=>`<path d="M${i*52} 0 v500"/>`).join('')}</g>
- <g class="wave"><path d="M0 140 ${Array.from({length:44},(_,i)=>`q15 -9 30 0`).join(' ')}" fill="none" stroke="#5fb4ff" stroke-width="3" opacity=".9"/></g>
- <text x="22" y="30" fill="#f3f0e2" font-family="Chakra Petch" font-weight="600" font-size="17">Above the waterline · what people see</text>
- <text x="22" y="168" fill="#9fd4ff" font-family="Chakra Petch" font-weight="600" font-size="17">Below the waterline · what makes it work</text>
+ let s=`<svg id="map" viewBox="0 0 1200 660" role="img" aria-labelledby="mapT"><title id="mapT">Map of 42 levels: 11 basics, 8 above the waterline, 23 below</title>
+ <rect width="1200" height="660" fill="#17724b"/><rect width="1200" height="160" fill="#1d8257"/><rect y="300" width="1200" height="360" fill="#0f5a3a"/>
+ <g opacity=".14" stroke="#f3f0e2" stroke-width="1">${Array.from({length:24},(_,i)=>`<path d="M${i*52} 0 v660"/>`).join('')}</g>
+ <g class="wave"><path d="M0 300 ${Array.from({length:44},(_,i)=>`q15 -9 30 0`).join(' ')}" fill="none" stroke="#5fb4ff" stroke-width="3" opacity=".9"/></g>
+ <text x="22" y="34" fill="#ffe07a" font-family="Chakra Petch" font-weight="600" font-size="17" stroke="#0f5a3a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Start from zero · AI basics</text><text x="22" y="182" fill="#f3f0e2" font-family="Chakra Petch" font-weight="600" font-size="17" stroke="#0f5a3a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Above the waterline · what people see</text>
+ <text x="22" y="330" fill="#9fd4ff" font-family="Chakra Petch" font-weight="600" font-size="17" stroke="#0f5a3a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Below the waterline · what makes it work</text>
  <path d="${d}" fill="none" stroke="#b9772f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
  <path d="${d}" fill="none" stroke="#d9964c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
- LEVELS.forEach((L,i)=>{const p=P[i],n=stars(i),c=WORLDS[L.w].c,lab=wrapLabel(L.t);
+ LEVELS.forEach((L,i)=>{const p=P[i],n=stars(i),c=WORLDS[L.w].c,lab=wrapLabel(L.m||L.t,L.w===0?12:13);
   const fill=n===3?'#3dff8f':n>0?'#ffc266':'#f3f0e2';
   s+=`<g class="node" tabindex="0" role="button" data-i="${i}" aria-label="Level ${i+1}: ${L.t}, ${n} of 3 stars">
   ${i===nx?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="22" fill="#ff8a00"/>`:''}
   <circle class="pad" cx="${p.x}" cy="${p.y}" r="19" fill="${fill}" stroke="${c}" stroke-width="5"/>
   <text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="15" fill="#06140d">${i+1}</text>
-  ${lab.map((t,k)=>`<text x="${p.x}" y="${p.y+38+k*16}" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="13" fill="#f3f0e2">${t}</text>`).join('')}</g>`});
+  ${lab.map((t,k)=>`<text x="${p.x}" y="${p.y+38+k*16}" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="13" fill="#f3f0e2" stroke="#0f5a3a" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text>`).join('')}</g>`});
  const b=P[nx<0?N-1:nx];s+=`<use href="#byte" x="${b.x-74}" y="${b.y-30}" width="50" height="50"/>`;
  return s+'</svg>'}
 
 function home(){st.last=st.last||0;const x=xp(),nx=nextLevel();
- $('#view').innerHTML=`<section class="board" id="map-top"><div class="btop"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><div><h1>Build AI that works for real</h1><p>I'm Byte again. In AI Quest you learned what AI is. Now we build with it. The tip of the iceberg is prompts, chatbots and RAG. Below the water is what makes it work in a real company: data pipelines, evaluation, guardrails, cost, cloud and CI/CD. Every level starts with a "like you're 5" story, then gets industry-ready.</p></div>
- <div class="stats"><span class="stat"><b>5</b>worlds</span><span class="stat"><b>31</b>levels</span><span class="stat"><b>${solved()}</b>/ ${TOTAL} stars</span></div></div>
+ $('#view').innerHTML=`<section class="board" id="map-top"><div class="btop"><svg class="bot" viewBox="0 0 100 100" aria-hidden="true"><use href="#byte"/></svg><div><h1>AI from zero to building it for real</h1><p>I'm Byte. Start with no knowledge at all: what AI is, how machines learn, neural networks, LLMs and tokens. Then climb the iceberg. The tip is prompts, chatbots and RAG. Below the water is what makes AI work in a real company: data pipelines, evaluation, guardrails, cost, cloud and CI/CD. Every level starts with a "like you're 5" story and an animation, then gets industry-ready.</p></div>
+ <div class="stats"><span class="stat"><b>${WORLDS.length}</b>worlds</span><span class="stat"><b>${N}</b>levels</span><span class="stat"><b>${solved()}</b>/ ${TOTAL} stars</span></div></div>
  <div class="mapwrap">${mapSVG()}</div>
  <div class="legend"><span>Pad colour: white = new · amber = started · green = mastered · ring = world</span><button class="btn pri" id="go">${nx<0?'All mastered: replay':x?'Continue: level '+(nx+1):'Start level 1'}</button></div></section>
  <section class="wrap"><div class="secthead"><h2>Worlds</h2><p>Tap any level. Each has a story, an animation, a real example and 3 challenges.</p></div>
@@ -628,7 +818,7 @@ function glossary(){$('#view').innerHTML=`<section class="lvhead"><div class="in
 
 /* ---------- animation ---------- */
 let raf;
-function animate(i){cancelAnimationFrame(raf);const f=LEVELS[i].f,s=$('#anim'),n=f.length,W=Math.max(280,Math.round(s.parentElement.clientWidth-22)),v=W<500;
+function animate(i){if(LEVELS[i].a&&SPECIAL[LEVELS[i].a])return animSpecial(i);cancelAnimationFrame(raf);const f=LEVELS[i].f,s=$('#anim'),n=f.length,W=Math.max(280,Math.round(s.parentElement.clientWidth-22)),v=W<500;
  const bw=v?W-80:(W-20-(n-1)*28)/n,bh=v?46:72,G=v?20:28;
  const B=f.map((_,k)=>v?{x:66,y:8+k*(bh+G)}:{x:10+k*(bw+G),y:58});
  const H=v?8+n*(bh+G)-G+8:140;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
@@ -646,6 +836,12 @@ function animate(i){cancelAnimationFrame(raf);const f=LEVELS[i].f,s=$('#anim'),n
   if(v){pk.setAttribute('cx',B[0].x-10);pk.setAttribute('cy',py)}else{pk.setAttribute('cx',Math.min(px,W-8));pk.setAttribute('cy',py)}
   let reached=0;B.forEach((_,k)=>{const on=pos>=k-0.0001;if(on)reached=k+1;const r=$('#b'+k+' rect');r.setAttribute('fill',on?(k===n-1?'#3dff8f':'#ffc266'):'var(--card)');r.setAttribute('stroke',on?'#d9964c':'var(--line)');$('#b'+k+' text').setAttribute('fill',on?'#06140d':'var(--ink)')});
   const cap=$('#acap');if(cap)cap.textContent=`Step ${reached} of ${n}: ${f[reached-1]}`;
+  if(p<1)raf=requestAnimationFrame(step)}
+ raf=requestAnimationFrame(step)}
+function animSpecial(i){cancelAnimationFrame(raf);const fn=SPECIAL[LEVELS[i].a],s=$('#anim'),W=Math.max(280,Math.round(s.parentElement.clientWidth-22));
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?1:6000;let t0=null;
+ function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/dur,1),el=$('#anim');if(!el)return;const r=fn(W,p);
+  el.setAttribute('viewBox',`0 0 ${W} ${r.H}`);el.style.height=r.H+'px';el.innerHTML=r.svg;const cap=$('#acap');if(cap)cap.textContent=r.cap;
   if(p<1)raf=requestAnimationFrame(step)}
  raf=requestAnimationFrame(step)}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if($('#anim'))animate(cur)},250)});
