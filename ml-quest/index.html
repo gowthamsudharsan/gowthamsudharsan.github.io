@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Quest</title>
+<meta name="description" content="Learn machine learning by playing: 15 levels with kid-friendly stories, live animations, step-by-step Python, quizzes and coding practice.">
+<meta property="og:title" content="ML Quest: learn machine learning by playing">
+<meta property="og:description" content="15 levels from Python basics to neural networks. Every model explained like you're five, animated live, then coded step by step in Python. Built with Claude AI.">
+<meta property="og:image" content="https://gowthamsudharsan.github.io/images/ml-quest.png">
+<meta property="og:url" content="https://gowthamsudharsan.github.io/ml-quest/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful playground for 5-year-olds, with grown-up depth one tab away
+   IDEA: a board-game quest map; every model is a stop where Bit the robot plays with real data
+   PICTURE: a big live animation per level, an actual algorithm running on dots
+   COLOUR and TYPE: sky-blue ground, coral and blue team colours, sunshine yellow for highlights; Baloo 2 + Nunito + JetBrains Mono
+   LAYOUT: header band with progress, then map rail plus stage; the rail turns into a horizontal strip on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#0d1526);--card:light-dark(#ffffff,#16213a);--ink:light-dark(#18213d,#e8eefc);--mute:light-dark(#5b6787,#9aa8c7);--line:light-dark(#d6e2f5,#2a3858);--coral:light-dark(#f2553a,#ff7a5e);--sky:light-dark(#1f7ae0,#5aa8ff);--sun:light-dark(#ffbf1f,#ffcf4a);--purple:light-dark(#7c4dde,#a684ff);--mint:light-dark(#11a37f,#3fd1a8);--band:light-dark(#2f6fe4,#14306b);--code:light-dark(#152036,#0a1020);--soft:light-dark(#f4f8ff,#1b2846)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--soft);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:22px max(4vw,16px) 26px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:110px;background:radial-gradient(60% 100% at 30% 100%,rgba(255,255,255,.14),transparent 70%),radial-gradient(50% 100% at 80% 100%,rgba(255,255,255,.1),transparent 70%);pointer-events:none}
+.topin{max-width:1280px;margin:0 auto;display:flex;gap:22px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.brand{display:flex;gap:14px;align-items:center;flex:1 1 320px}
+.brand svg{width:78px;height:78px;flex:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.brand h1{font-size:clamp(34px,5vw,50px);font-weight:800}
+.brand p{margin:2px 0 0;opacity:.9;font-size:16px}
+.prog{flex:1 1 300px;background:rgba(255,255,255,.12);border-radius:18px;padding:12px 16px;display:grid;gap:6px}
+.prog .row{display:flex;justify-content:space-between;gap:10px;font-weight:800;flex-wrap:wrap}
+.meter{height:14px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .6s}
+.prog small{opacity:.85}
+</style>
+<header class="top">
+ <div class="topin">
+  <div class="brand">
+   <svg viewBox="0 0 80 80" aria-hidden="true"><use href="#bit"/></svg>
+   <div><h1>ML Quest</h1><p>Machine learning explained like you're five, coded like a pro.</p></div>
+  </div>
+  <div class="prog" aria-live="polite">
+   <div class="row"><span id="rank">Data Seedling</span><span><span id="xp">0</span> XP · <span id="stars">0</span>/45 stars</span></div>
+   <div class="meter"><i id="xpbar"></i></div>
+   <small id="nextrank">100 XP to Curious Coder</small>
+  </div>
+ </div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <g id="bit">
+  <line x1="40" y1="6" x2="40" y2="16" stroke="#18213d" stroke-width="3"/><circle cx="40" cy="6" r="5" fill="#ffbf1f" stroke="#18213d" stroke-width="2"/>
+  <rect x="12" y="16" width="56" height="42" rx="14" fill="#f4f8ff" stroke="#18213d" stroke-width="3"/>
+  <rect x="19" y="23" width="42" height="26" rx="9" fill="#18213d"/>
+  <circle cx="31" cy="35" r="5" fill="#5aa8ff"/><circle cx="49" cy="35" r="5" fill="#5aa8ff"/><circle cx="32.5" cy="33.5" r="1.6" fill="#fff"/><circle cx="50.5" cy="33.5" r="1.6" fill="#fff"/>
+  <path d="M33 43 q7 5 14 0" stroke="#ffbf1f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="12" cy="37" r="4" fill="#f2553a" stroke="#18213d" stroke-width="2"/><circle cx="68" cy="37" r="4" fill="#f2553a" stroke="#18213d" stroke-width="2"/>
+  <rect x="24" y="60" width="32" height="14" rx="6" fill="#f2553a" stroke="#18213d" stroke-width="3"/>
+ </g></defs></svg>
+
+<style>
+.wrap{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.map{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+.map h3{font-size:14px;color:var(--mute);font-family:Nunito,sans-serif;font-weight:800;margin:12px 6px 6px}
+.map h3:first-child{margin-top:2px}
+.stop{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:12px;min-height:44px}
+.stop:hover{background:var(--soft)}
+.stop[aria-current=true]{background:var(--sky);color:#fff}
+.stop .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.stop.done .n{background:var(--sun);border-color:var(--sun);color:#18213d}
+.stop .t{flex:1;font-weight:700;line-height:1.2;font-size:15px}
+.st{font-size:12px;letter-spacing:1px;color:var(--sun);white-space:nowrap}
+.st b{color:var(--line);font-weight:400}
+.stop[aria-current=true] .st b{color:rgba(255,255,255,.4)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.map{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:10px;scroll-snap-type:x proximity}.map h3{display:none}.stop{flex:none;width:auto;scroll-snap-align:start;background:var(--soft)}.stop .t{white-space:nowrap}}
+</style>
+<div class="wrap">
+<nav class="map" id="map" aria-label="Levels"></nav>
+
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,2.6vw,30px);min-height:70vh}
+.lhead{display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+.lhead small{color:var(--mute);font-weight:800}
+.lhead h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--line);margin:0 -4px 20px;padding:0 4px}
+.tab{flex:none;border:0;background:none;padding:10px 14px;font-weight:800;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+.tab .ok{color:var(--mint)}
+.panel[hidden]{display:none}
+.fig{position:relative;min-height:380px;border-radius:18px;background:var(--soft);border:1px solid var(--line);overflow:hidden;touch-action:manipulation}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+@media(max-width:600px){.fig{min-height:300px}}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:800;min-height:44px;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--sun);color:#18213d;border-color:#18213d;box-shadow:0 3px 0 #18213d}
+.rng{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.rng input{width:150px;accent-color:var(--coral)}
+.rng output{min-width:3ch;font-variant-numeric:tabular-nums;font-weight:800}
+.ro{background:var(--soft);border-radius:14px;padding:12px 14px;min-height:48px;font-weight:600}
+.ro .big{font-family:"Baloo 2",Nunito,sans-serif;font-size:24px;font-weight:800}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:14px;white-space:nowrap}
+.lg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.story{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin-top:20px}
+.story svg{width:64px;height:64px}
+.bubble{background:var(--soft);border:2px solid var(--line);border-radius:4px 20px 20px 20px;padding:4px 18px;font-size:17px}
+.howto{color:var(--mute);font-weight:700;margin:0 0 10px}
+</style>
+<main class="stage" id="stage">
+ <div class="lhead"><div><small id="lworld"></small><h2 id="ltitle">Loading the quest…</h2></div><div class="st" id="lstars"></div></div>
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <section class="panel" id="p-play"></section>
+ <section class="panel" id="p-concept" hidden></section>
+ <section class="panel" id="p-code" hidden></section>
+ <section class="panel" id="p-quiz" hidden></section>
+ <section class="panel" id="p-prac" hidden></section>
+ <div class="ctrls" style="justify-content:space-between;margin-top:26px;border-top:2px solid var(--line);padding-top:16px">
+  <button class="btn" id="prev">← Previous level</button><button class="btn go" id="next">Next level →</button>
+ </div>
+</main>
+</div>
+
+<style>
+.concept{max-width:72ch;font-size:17px}
+.concept li{margin:6px 0}
+.use{border-left:6px solid var(--mint);background:var(--soft);padding:12px 16px;border-radius:0 14px 14px 0;margin:18px 0;max-width:72ch}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.step .num{width:36px;height:36px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2"}
+.step h4{margin:6px 0 6px;font-size:17px}
+.codebox{background:var(--code);color:#e8eefc;border-radius:14px;padding:14px 16px;line-height:1.6}
+.k{color:#ff9e80}.s{color:#ffd166}.c{color:#8fa3c8;font-style:italic}.m{color:#7fd1ff}
+.outbox{background:#0b1220;color:#b9f6ca;border-radius:14px;padding:14px 16px;white-space:pre;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.5}
+.outlbl{font-weight:800;margin:18px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.q{border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.q p{margin:0 0 10px;font-weight:800;font-size:17px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;min-height:44px;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt.right{background:color-mix(in srgb,var(--mint) 22%,var(--card));border-color:var(--mint)}
+.opt.wrong{background:color-mix(in srgb,var(--coral) 20%,var(--card));border-color:var(--coral)}
+.why{margin-top:10px;font-weight:600}
+.prac .codebox{white-space:pre;overflow-x:auto}
+.blank{font:inherit;background:#26324f;color:#fff;border:2px dashed var(--sun);border-radius:6px;padding:0 4px;min-width:3ch;font-size:16px}
+.blank.ok{border:2px solid var(--mint);background:#0f4d3c}.blank.bad{border:2px solid var(--coral);background:#5a1f17}
+textarea.sand{width:100%;min-height:260px;background:var(--code);color:#e8eefc;border:0;border-radius:14px;padding:14px 16px;font:14px/1.6 "JetBrains Mono",monospace;resize:vertical}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--sun);color:#18213d;font-weight:800;padding:12px 20px;border-radius:14px;border:2px solid #18213d;box-shadow:0 4px 0 #18213d;transition:transform .35s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note{color:var(--mute);font-size:14px}
+.nbwords{display:grid;gap:6px;margin-top:10px}
+.nbrow{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;font-weight:700}
+.nbrow .l,.nbrow .r{height:16px;display:flex}.nbrow .l{justify-content:flex-end}
+.nbrow .l i{background:var(--sky);border-radius:8px 0 0 8px;height:100%}.nbrow .r i{background:var(--coral);border-radius:0 8px 8px 0;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700}
+.nbin{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--card)}
+.cm{border-collapse:collapse;font-weight:800;font-variant-numeric:tabular-nums}
+.cm td,.cm th{border:2px solid var(--line);padding:8px 12px;text-align:center}
+.cm th{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:6px;min-width:220px;flex:1}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 52px;gap:8px;align-items:center;font-weight:700}
+.bar div{height:14px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<style>.foot{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 34px}.foot a{color:inherit;font-weight:800}</style>
+<footer class="foot">ML Quest · built by <a href="https://gowthamsudharsan.github.io/">Gowtham Sudharsan</a> with Claude AI · Python code runs in your browser with Pyodide · progress is saved on this device</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const LV=[{"id": "py1", "world": "Python Camp", "title": "Python basics", "kid": "<p>Python is how we talk to the computer. It's like giving a robot a list of instructions.<\/p>\n<p>A <b>variable<\/b> is a toy box with a name sticker on it. You write <code>age = 5<\/code> and now the box called <i>age<\/i> has 5 inside.<\/p>\n<p>A <b>list<\/b> is a row of boxes. A <b>loop<\/b> is Bit the robot walking down the row, opening one box at a time and adding up what it finds.<\/p>\n<p>A <b>function<\/b> is a recipe card: write it once, use it again and again.<\/p>", "play": "Press Play and watch Bit walk the list. The running total updates at each box. Use Shuffle to get new numbers.", "concept": "<p>Python runs top to bottom. Indentation (4 spaces) shows which lines belong inside a loop, an <code>if<\/code> or a function.<\/p>\n<ul><li><b>Types:<\/b> <code>int<\/code> 5, <code>float<\/code> 2.5, <code>str<\/code> \"hi\", <code>bool<\/code> True, <code>list<\/code> [1,2], <code>dict<\/code> {\"a\":1}.<\/li>\n<li><b>Loops:<\/b> <code>for x in items:<\/code> visits every item; <code>range(n)<\/code> gives 0..n-1.<\/li>\n<li><b>Functions:<\/b> <code>def name(args):<\/code> … <code>return value<\/code>.<\/li>\n<li><b>List comprehension:<\/b> <code>[x*2 for x in nums if x &gt; 0]<\/code>, a loop in one line that you'll see all over ML code.<\/li><\/ul>", "use": "Everything. Every ML script is variables, lists, loops and functions underneath.", "quiz": [{"q": "What does <code>len([4, 8, 15])<\/code> return?", "o": ["3", "27", "15", "[4, 8, 15]"], "a": 0, "w": "len counts items, and there are 3."}, {"q": "Which line starts a function?", "o": ["function add(a,b):", "def add(a, b):", "add = def(a,b)", "func add(a,b)"], "a": 1, "w": "Python functions start with <code>def<\/code>."}, {"q": "What is <code>[x*x for x in range(4)]<\/code>?", "o": ["[1,4,9,16]", "[0,1,4,9]", "[0,2,4,6]", "16"], "a": 1, "w": "range(4) is 0,1,2,3, squared gives 0,1,4,9."}], "steps": [{"t": "Variables hold values", "c": "name = \"Bit\"\nage = 5\nprint(name, \"is\", age)"}, {"t": "A list holds many values in order", "c": "scores = [3, 7, 2, 8]"}, {"t": "A loop visits each item", "c": "total = 0\nfor s in scores:\n    total = total + s\nprint(\"Total:\", total)"}, {"t": "A function is a reusable recipe", "c": "def average(numbers):\n    return sum(numbers) / len(numbers)\nprint(\"Average:\", average(scores))"}, {"t": "A dictionary maps keys to values", "c": "pet = {\"name\": \"Rex\", \"legs\": 4}\nprint(pet[\"name\"], \"has\", pet[\"legs\"], \"legs\")"}, {"t": "If / else makes decisions", "c": "if average(scores) > 4:\n    print(\"Great job!\")\nelse:\n    print(\"Keep practising!\")"}], "full": "# Step 1: variables hold values\nname = \"Bit\"\nage = 5\nprint(name, \"is\", age)\n\n# Step 2: a list holds many values in order\nscores = [3, 7, 2, 8]\n\n# Step 3: a loop visits each item\ntotal = 0\nfor s in scores:\n    total = total + s\nprint(\"Total:\", total)\n\n# Step 4: a function is a reusable recipe\ndef average(numbers):\n    return sum(numbers) / len(numbers)\nprint(\"Average:\", average(scores))\n\n# Step 5: a dictionary maps keys to values\npet = {\"name\": \"Rex\", \"legs\": 4}\nprint(pet[\"name\"], \"has\", pet[\"legs\"], \"legs\")\n\n# Step 6: if / else makes decisions\nif average(scores) > 4:\n    print(\"Great job!\")\nelse:\n    print(\"Keep practising!\")", "out": "Bit is 5\nTotal: 20\nAverage: 5.0\nRex has 4 legs\nGreat job!", "practice": {"task": "Finish the function so it returns the biggest number in the list, using a loop.", "code": "def biggest(nums):\n    best = nums[0]\n    for n in ___:\n        if n ___ best:\n            best = n\n    return ___\n\nprint(biggest([3, 9, 2, 7]))", "answers": [["nums"], [">", ">="], ["best"]], "hint": "Loop over the list, keep a number when it beats the current best, and give back the best one.", "out": "9"}}, {"id": "py2", "world": "Python Camp", "title": "NumPy and pandas", "kid": "<p>Imagine a giant sticker chart on the fridge: rows of fruit, columns for price and colour. That chart is a <b>DataFrame<\/b>.<\/p>\n<p><b>pandas<\/b> is a magic helper that can say \"show me only the fruit that cost more than 1 euro\" and the other rows hide.<\/p>\n<p><b>NumPy<\/b> is a super-fast calculator. Instead of doubling each price one by one, it doubles <i>all<\/i> of them in one go.<\/p>", "play": "Move the slider to change the price filter. Rows that don't pass slide away; the average updates live.", "concept": "<ul><li><b>NumPy array:<\/b> fixed-type grid of numbers. Maths is vectorised: <code>arr * 2<\/code> works on every element without a loop, roughly 10–100× faster.<\/li>\n<li><b>Shape:<\/b> <code>arr.shape<\/code>. scikit-learn wants <code>X<\/code> as 2-D (rows × features) and <code>y<\/code> as 1-D. <code>.reshape(-1, 1)<\/code> turns a single column into 2-D.<\/li>\n<li><b>pandas DataFrame:<\/b> labelled columns. Key moves: <code>df[df.col &gt; 1]<\/code> filter, <code>df.groupby(\"g\")[\"v\"].mean()<\/code> summarise, <code>df.isna().sum()<\/code> find missing values, <code>pd.get_dummies()<\/code> turn categories into numbers.<\/li><\/ul>", "use": "Loading, cleaning and shaping data, which is around 80% of real ML work.", "quiz": [{"q": "<code>np.array([1,2,3]) + 10<\/code> gives…", "o": ["[1,2,3,10]", "[11,12,13]", "Error", "16"], "a": 1, "w": "NumPy adds 10 to every element (broadcasting)."}, {"q": "Which keeps only rows where age is over 30?", "o": ["df.age > 30", "df[df['age'] > 30]", "df.filter(30)", "df.where(age>30)"], "a": 1, "w": "Put a True/False condition inside <code>df[ ]<\/code>."}, {"q": "Why use <code>.reshape(-1, 1)<\/code> before fitting?", "o": ["To sort data", "scikit-learn expects 2-D X (rows × columns)", "To remove NaNs", "To speed up Python"], "a": 1, "w": "One feature still needs to look like a table with one column."}], "steps": [{"t": "NumPy arrays do maths on every item at once", "c": "import numpy as np\nimport pandas as pd\n\nprices = np.array([1.0, 2.5, 0.5, 3.0])\nprint(prices * 2)\nprint(\"Mean price:\", prices.mean())"}, {"t": "A DataFrame is a table with named columns", "c": "df = pd.DataFrame({\n    \"fruit\": [\"apple\", \"mango\", \"grape\", \"melon\"],\n    \"price\": prices,\n    \"colour\": [\"red\", \"yellow\", \"purple\", \"green\"],\n})\nprint(df.head())"}, {"t": "Filter rows with a condition", "c": "print(df[df[\"price\"] > 1])"}, {"t": "Add a new column", "c": "df[\"price_eur_cents\"] = df[\"price\"] * 100"}, {"t": "Group and summarise", "c": "df[\"cheap\"] = df[\"price\"] < 2\nprint(df.groupby(\"cheap\")[\"price\"].mean())"}], "full": "import numpy as np\nimport pandas as pd\n\n# Step 1: NumPy arrays do maths on every item at once\nprices = np.array([1.0, 2.5, 0.5, 3.0])\nprint(prices * 2)\nprint(\"Mean price:\", prices.mean())\n\n# Step 2: a DataFrame is a table with named columns\ndf = pd.DataFrame({\n    \"fruit\": [\"apple\", \"mango\", \"grape\", \"melon\"],\n    \"price\": prices,\n    \"colour\": [\"red\", \"yellow\", \"purple\", \"green\"],\n})\nprint(df.head())\n\n# Step 3: filter rows with a condition\nprint(df[df[\"price\"] > 1])\n\n# Step 4: add a new column\ndf[\"price_eur_cents\"] = df[\"price\"] * 100\n\n# Step 5: group and summarise\ndf[\"cheap\"] = df[\"price\"] < 2\nprint(df.groupby(\"cheap\")[\"price\"].mean())", "out": "[2. 5. 1. 6.]\nMean price: 1.75\n   fruit  price  colour\n0  apple    1.0     red\n1  mango    2.5  yellow\n2  grape    0.5  purple\n3  melon    3.0   green\n   fruit  price  colour\n1  mango    2.5  yellow\n3  melon    3.0   green\ncheap\nFalse    2.75\nTrue     0.75\nName: price, dtype: float64", "practice": {"task": "Keep only the rows where score is at least 50, then print the average score of those rows.", "code": "import pandas as pd\ndf = pd.DataFrame({'name': ['Ann', 'Bo', 'Cy', 'Di'],\n                   'score': [72, 45, 88, 50]})\npassed = df[df['score'] ___ 50]\nprint(passed['score'].___())", "answers": [[">="], ["mean"]], "hint": "'At least' means greater than or equal. The average is the mean.", "out": "70.0"}}, {"id": "intro", "world": "Starting out", "title": "What is machine learning?", "kid": "<p>How did you learn what an apple is? Nobody gave you a rulebook. Someone showed you lots of apples and said \"apple!\"<\/p>\n<p>Machine learning is the same. We show the computer lots of <b>examples<\/b> with the <b>answers<\/b>, and it works out the rule by itself.<\/p>\n<p>Then we show it something new, and it makes a guess. That guess is called a <b>prediction<\/b>.<\/p>", "play": "Press Teach Bit: it studies the labelled fruit and draws its rule. Then press New fruit to test it on fruit it has never seen.", "concept": "<ul><li><b>Features (X):<\/b> the inputs, such as weight and colour. <b>Label (y):<\/b> the answer, such as \"apple\".<\/li>\n<li><b>Training<\/b> (<code>fit<\/code>) finds patterns linking X to y; <b>inference<\/b> (<code>predict<\/code>) applies them to new X.<\/li>\n<li><b>Supervised:<\/b> labels given (classification = categories, regression = numbers). <b>Unsupervised:<\/b> no labels; find structure (clustering, PCA). <b>Reinforcement:<\/b> learn by trial, reward and penalty.<\/li>\n<li>Every scikit-learn model follows the same pattern: <code>model = X(); model.fit(X, y); model.predict(X_new)<\/code>.<\/li><\/ul>", "use": "Whenever writing the rules by hand is too hard but examples are easy to collect.", "quiz": [{"q": "Predicting a house price is…", "o": ["Classification", "Regression", "Clustering", "Reinforcement"], "a": 1, "w": "Price is a number, so it's regression."}, {"q": "Grouping customers with no labels is…", "o": ["Supervised", "Unsupervised", "Regression", "Reinforcement"], "a": 1, "w": "No answers given: the model finds groups itself."}, {"q": "In scikit-learn, learning happens in…", "o": ["predict()", "score()", "fit()", "transform()"], "a": 2, "w": "fit() is training."}], "steps": [{"t": "Examples (features) -> [weight in grams, is_smooth 1/0]", "c": "from sklearn.tree import DecisionTreeClassifier\n\nX = [[150, 1], [170, 1], [130, 1], [3000, 0], [3500, 0], [2800, 0]]"}, {"t": "Answers (labels)", "c": "y = [\"apple\", \"apple\", \"apple\", \"melon\", \"melon\", \"melon\"]"}, {"t": "Pick a model and let it learn (fit)", "c": "model = DecisionTreeClassifier()\nmodel.fit(X, y)"}, {"t": "Ask about fruit it has never seen (predict)", "c": "print(model.predict([[160, 1], [3200, 0]]))"}], "full": "from sklearn.tree import DecisionTreeClassifier\n\n# Step 1: examples (features) -> [weight in grams, is_smooth 1/0]\nX = [[150, 1], [170, 1], [130, 1], [3000, 0], [3500, 0], [2800, 0]]\n# Step 2: answers (labels)\ny = [\"apple\", \"apple\", \"apple\", \"melon\", \"melon\", \"melon\"]\n\n# Step 3: pick a model and let it learn (fit)\nmodel = DecisionTreeClassifier()\nmodel.fit(X, y)\n\n# Step 4: ask about fruit it has never seen (predict)\nprint(model.predict([[160, 1], [3200, 0]]))", "out": "['apple' 'melon']", "practice": {"task": "Train a model on the pets data, then predict a 30 kg animal that barks (1).", "code": "from sklearn.tree import DecisionTreeClassifier\nX = [[4, 0], [5, 0], [25, 1], [32, 1]]   # [weight kg, barks]\ny = ['cat', 'cat', 'dog', 'dog']\nmodel = DecisionTreeClassifier()\nmodel.___(X, y)\nprint(model.___([[30, 1]]))", "answers": [["fit"], ["predict"]], "hint": "First learn, then guess.", "out": "['dog']"}}, {"id": "linreg", "world": "Supervised learning", "title": "Linear regression", "kid": "<p>When it's hot, the ice-cream van sells more ice creams. If we put a dot on paper for every day, the dots go uphill.<\/p>\n<p>Linear regression is drawing <b>one straight line<\/b> that goes through the middle of all the dots, as close to every dot as it can.<\/p>\n<p>Then if tomorrow will be 30 degrees, we follow the line to see how many ice creams to bring.<\/p>", "play": "Press Train: the line wiggles into place step by step (gradient descent). The red sticks are the errors it's shrinking. Click the chart to add your own days.", "concept": "<p><b>Model:<\/b> ŷ = w·x + b (with many features: ŷ = w₁x₁ + w₂x₂ + … + b).<\/p>\n<p><b>Goal:<\/b> minimise the Mean Squared Error, MSE = (1/n) Σ (y − ŷ)².<\/p>\n<p><b>How:<\/b> a closed-form solution (ordinary least squares), or <b>gradient descent<\/b>: repeatedly nudge w and b downhill, w ← w − α·∂MSE/∂w, where α is the learning rate.<\/p>\n<p><b>Read it:<\/b> slope 2.65 means each extra degree adds about 2.65 sales. R² of 1 is perfect, 0 is no better than guessing the mean.<\/p>\n<p><b>Assumptions:<\/b> roughly linear relationship, independent errors, outliers handled. Add Ridge (L2) or Lasso (L1) regularisation when you have many features.<\/p>", "use": "Forecasting a number: sales, prices, demand, claim costs. A great first baseline.", "quiz": [{"q": "Linear regression minimises…", "o": ["Accuracy", "Sum of squared errors", "Number of points", "Tree depth"], "a": 1, "w": "Least squares means squared errors."}, {"q": "Slope = 3 means…", "o": ["y triples", "y rises 3 for each 1-unit rise in x", "3 errors", "Intercept is 3"], "a": 1, "w": "Slope is change in y per unit of x."}, {"q": "A learning rate that is too big will…", "o": ["Train slowly", "Overshoot and may never settle", "Always be best", "Remove outliers"], "a": 1, "w": "Huge steps jump over the bottom of the valley."}], "steps": [{"t": "Data - temperature (C) and ice creams sold", "c": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error, r2_score\n\ntemp = np.array([14, 16, 18, 20, 22, 24, 26, 28]).reshape(-1, 1)\nsales = np.array([20, 25, 31, 35, 42, 46, 52, 57])"}, {"t": "Create and train the model", "c": "model = LinearRegression()\nmodel.fit(temp, sales)"}, {"t": "Look at what it learned: sales = slope * temp + intercept", "c": "print(\"Slope:\", round(model.coef_[0], 2))\nprint(\"Intercept:\", round(model.intercept_, 2))"}, {"t": "Predict tomorrow at 30 C", "c": "print(\"Predicted sales at 30C:\", round(model.predict([[30]])[0], 1))"}, {"t": "Check how good the fit is", "c": "pred = model.predict(temp)\nprint(\"MAE:\", round(mean_absolute_error(sales, pred), 2))\nprint(\"R2:\", round(r2_score(sales, pred), 3))"}], "full": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error, r2_score\n\n# Step 1: data - temperature (C) and ice creams sold\ntemp = np.array([14, 16, 18, 20, 22, 24, 26, 28]).reshape(-1, 1)\nsales = np.array([20, 25, 31, 35, 42, 46, 52, 57])\n\n# Step 2: create and train the model\nmodel = LinearRegression()\nmodel.fit(temp, sales)\n\n# Step 3: look at what it learned: sales = slope * temp + intercept\nprint(\"Slope:\", round(model.coef_[0], 2))\nprint(\"Intercept:\", round(model.intercept_, 2))\n\n# Step 4: predict tomorrow at 30 C\nprint(\"Predicted sales at 30C:\", round(model.predict([[30]])[0], 1))\n\n# Step 5: check how good the fit is\npred = model.predict(temp)\nprint(\"MAE:\", round(mean_absolute_error(sales, pred), 2))\nprint(\"R2:\", round(r2_score(sales, pred), 3))", "out": "Slope: 2.65\nIntercept: -17.25\nPredicted sales at 30C: 62.4\nMAE: 0.4\nR2: 0.998", "practice": {"task": "Fit a line to study hours vs test score and predict the score for 6 hours.", "code": "import numpy as np\nfrom sklearn.linear_model import ___\nhours = np.array([1, 2, 3, 4, 5]).reshape(-1, 1)\nscore = np.array([52, 58, 65, 71, 77])\nmodel = LinearRegression()\nmodel.fit(___, score)\nprint(round(model.predict([[6]])[0], 1))", "answers": [["LinearRegression"], ["hours"]], "hint": "Import the class you use on the next lines; X is the hours.", "out": "83.5"}}, {"id": "logreg", "world": "Supervised learning", "title": "Logistic regression", "kid": "<p>Will you pass the spelling test? The more you practise, the more likely the answer is <b>yes<\/b>.<\/p>\n<p>Logistic regression doesn't draw a straight line. It draws a <b>slide shape<\/b>, an S, that goes from \"probably no\" at the bottom to \"probably yes\" at the top.<\/p>\n<p>Halfway up the slide is the tipping point: past it, we guess \"yes\".<\/p>", "play": "Press Train to fit the S-curve. Drag the slider to pick study hours and read the chance of passing.", "concept": "<p><b>Model:<\/b> p = σ(w·x + b), where σ(z) = 1 / (1 + e<sup>−z<\/sup>) squashes any number into 0–1.<\/p>\n<p><b>Loss:<\/b> log loss (cross-entropy), −[y·log p + (1−y)·log(1−p)], which punishes confident wrong answers hard.<\/p>\n<p><b>Decision:<\/b> predict 1 if p ≥ threshold (default 0.5). Moving the threshold trades precision against recall.<\/p>\n<p><b>Read it:<\/b> e<sup>w<\/sup> is an odds ratio: how much the odds multiply for each extra unit of x.<\/p>\n<p>Despite the name, it is a <b>classification<\/b> model. Multi-class works with softmax (one-vs-rest).<\/p>", "use": "Yes/no questions: churn, fraud, click, pass/fail, will a customer enrol. Fast, explainable baseline.", "quiz": [{"q": "Logistic regression outputs…", "o": ["Any number", "A probability between 0 and 1", "Clusters", "A tree"], "a": 1, "w": "The sigmoid squashes to 0–1."}, {"q": "It's used mainly for…", "o": ["Regression", "Classification", "Clustering", "Dimensionality reduction"], "a": 1, "w": "Despite the name, it classifies."}, {"q": "Lowering the threshold from 0.5 to 0.3 makes the model…", "o": ["Say yes more often", "Say yes less often", "More accurate always", "Train faster"], "a": 0, "w": "A lower bar means more cases count as yes."}], "steps": [{"t": "Hours studied and passed (1) or failed (0)", "c": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\nhours = np.array([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]).reshape(-1, 1)\npassed = np.array([0, 0, 0, 0, 1, 0, 1, 1, 1, 1])"}, {"t": "Train", "c": "model = LogisticRegression()\nmodel.fit(hours, passed)"}, {"t": "Probability of passing for new students", "c": "for h in [1, 2.75, 4]:\n    p = model.predict_proba([[h]])[0, 1]\n    print(f\"{h} hours -> {p:.0%} chance of passing\")"}, {"t": "The yes/no answer uses a 50% cut-off", "c": "print(\"Predictions:\", model.predict([[1], [4]]))"}], "full": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# Step 1: hours studied and passed (1) or failed (0)\nhours = np.array([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]).reshape(-1, 1)\npassed = np.array([0, 0, 0, 0, 1, 0, 1, 1, 1, 1])\n\n# Step 2: train\nmodel = LogisticRegression()\nmodel.fit(hours, passed)\n\n# Step 3: probability of passing for new students\nfor h in [1, 2.75, 4]:\n    p = model.predict_proba([[h]])[0, 1]\n    print(f\"{h} hours -> {p:.0%} chance of passing\")\n\n# Step 4: the yes/no answer uses a 50% cut-off\nprint(\"Predictions:\", model.predict([[1], [4]]))", "out": "1 hours -> 11% chance of passing\n2.75 hours -> 50% chance of passing\n4 hours -> 82% chance of passing\nPredictions: [0 1]", "practice": {"task": "Predict the probability that a customer with 2 complaints churns.", "code": "from sklearn.linear_model import LogisticRegression\nX = [[0], [0], [1], [1], [2], [3], [3], [4]]   # complaints\ny = [0, 0, 0, 1, 0, 1, 1, 1]                 # churned?\nmodel = LogisticRegression().fit(X, y)\np = model.___([[2]])[0, 1]\nprint(round(p, 2))", "answers": [["predict_proba"]], "hint": "You want probabilities, not just 0/1.", "out": "0.57"}}, {"id": "knn", "world": "Supervised learning", "title": "K-nearest neighbours", "kid": "<p>A new kid joins your class. Do they like football or painting? You can't ask, so you look at their <b>closest friends<\/b>.<\/p>\n<p>If 3 of their 5 nearest friends love football, you guess football!<\/p>\n<p>That's K-nearest neighbours: find the <b>K<\/b> closest examples and let them <b>vote<\/b>.<\/p>", "play": "Click anywhere to drop a mystery point. A circle grows until it catches K neighbours, and they vote. Change K with the slider.", "concept": "<ul><li><b>No training step:<\/b> it memorises the data (a \"lazy learner\"). The work happens at prediction time.<\/li>\n<li><b>Distance:<\/b> usually Euclidean, √Σ(aᵢ − bᵢ)². <b>Scale your features<\/b> (StandardScaler), or the biggest-unit column dominates.<\/li>\n<li><b>K:<\/b> small K follows noise (overfits); large K over-smooths (underfits). Use an odd K for two classes to avoid ties, and tune it with cross-validation.<\/li>\n<li>Regression version: average the neighbours' values.<\/li>\n<li>Slow on big data, and struggles with many features (the curse of dimensionality).<\/li><\/ul>", "use": "Small to medium data, recommendations ('similar customers'), quick baselines, filling in missing values.", "quiz": [{"q": "Why scale features before KNN?", "o": ["Makes it faster", "So big-unit features don't dominate distance", "Required by Python", "To add labels"], "a": 1, "w": "Distance is unit-sensitive."}, {"q": "K = 1 tends to…", "o": ["Underfit", "Overfit", "Never err", "Cluster"], "a": 1, "w": "One neighbour copies every bit of noise."}, {"q": "When does KNN do its heavy work?", "o": ["During fit", "During predict", "Never", "During scaling"], "a": 1, "w": "It searches for neighbours at prediction time."}], "steps": [{"t": "Load the iris flowers dataset", "c": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score\n\nX, y = load_iris(return_X_y=True)"}, {"t": "Keep some flowers aside for testing", "c": "X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.3, random_state=42)"}, {"t": "Scale features so no single one dominates the distance", "c": "scaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)"}, {"t": "Try a few values of k", "c": "for k in [1, 5, 15]:\n    knn = KNeighborsClassifier(n_neighbors=k)\n    knn.fit(X_train, y_train)\n    acc = accuracy_score(y_test, knn.predict(X_test))\n    print(f\"k={k}: accuracy {acc:.2f}\")"}], "full": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score\n\n# Step 1: load the iris flowers dataset\nX, y = load_iris(return_X_y=True)\n\n# Step 2: keep some flowers aside for testing\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.3, random_state=42)\n\n# Step 3: scale features so no single one dominates the distance\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)\n\n# Step 4: try a few values of k\nfor k in [1, 5, 15]:\n    knn = KNeighborsClassifier(n_neighbors=k)\n    knn.fit(X_train, y_train)\n    acc = accuracy_score(y_test, knn.predict(X_test))\n    print(f\"k={k}: accuracy {acc:.2f}\")", "out": "k=1: accuracy 0.98\nk=5: accuracy 1.00\nk=15: accuracy 1.00", "practice": {"task": "Classify a new fruit with 3 neighbours.", "code": "from sklearn.neighbors import KNeighborsClassifier\nX = [[1, 1], [1, 2], [2, 1], [8, 8], [8, 9], [9, 8]]\ny = ['lemon', 'lemon', 'lemon', 'orange', 'orange', 'orange']\nknn = KNeighborsClassifier(n_neighbors=___)\nknn.fit(X, y)\nprint(knn.predict([[7, 7]]))", "answers": [["3"]], "hint": "The task tells you how many neighbours.", "out": "['orange']"}}, {"id": "dtree", "world": "Supervised learning", "title": "Decision trees", "kid": "<p>Let's play 20 Questions! \"Is it bigger than a cat?\" Yes. \"Does it have stripes?\" Yes. \"It's a zebra!\"<\/p>\n<p>A decision tree is a game of yes/no questions. The computer picks the question that <b>splits the group best<\/b>, then asks another, and another, until every group is (nearly) all one kind.<\/p>", "play": "Press Next split: the tree picks the best question and draws a line. Watch the impurity (Gini) fall. The list of questions below grows as it goes.", "concept": "<ul><li><b>Split choice:<\/b> at each node, try every feature and threshold; keep the one that most reduces impurity.<\/li>\n<li><b>Gini impurity:<\/b> 1 − Σ pₖ². It's 0 for a pure node and 0.5 for a 50/50 two-class node. Entropy (−Σ pₖ log₂ pₖ) is the alternative.<\/li>\n<li><b>Stopping:<\/b> <code>max_depth<\/code>, <code>min_samples_leaf<\/code>, or pruning (<code>ccp_alpha<\/code>). Unlimited trees memorise the training data (overfit).<\/li>\n<li>No scaling needed, handles non-linear patterns, and you can read and explain it.<\/li>\n<li>Unstable: small data changes can make a very different tree, which forests fix.<\/li><\/ul>", "use": "Explainable rules for business users, mixed data types, and as the building block of forests and boosting.", "quiz": [{"q": "Gini impurity of a perfectly pure node is…", "o": ["1", "0.5", "0", "Infinity"], "a": 2, "w": "All one class means 1 − 1² = 0."}, {"q": "A tree with unlimited depth usually…", "o": ["Underfits", "Overfits", "Can't train", "Needs scaling"], "a": 1, "w": "It keeps splitting until it memorises."}, {"q": "Do decision trees need feature scaling?", "o": ["Yes, always", "No", "Only for text", "Only for regression"], "a": 1, "w": "Thresholds work on raw values."}], "steps": [{"t": "Data", "c": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier, export_text\n\niris = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=0.3, random_state=42)"}, {"t": "A tree that may ask at most 3 questions deep", "c": "tree = DecisionTreeClassifier(max_depth=3, random_state=42)\ntree.fit(X_train, y_train)"}, {"t": "Print the questions it learned", "c": "print(export_text(tree, feature_names=iris.feature_names))"}, {"t": "Accuracy on unseen flowers", "c": "print(\"Test accuracy:\", round(tree.score(X_test, y_test), 2))"}], "full": "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier, export_text\n\n# Step 1: data\niris = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=0.3, random_state=42)\n\n# Step 2: a tree that may ask at most 3 questions deep\ntree = DecisionTreeClassifier(max_depth=3, random_state=42)\ntree.fit(X_train, y_train)\n\n# Step 3: print the questions it learned\nprint(export_text(tree, feature_names=iris.feature_names))\n\n# Step 4: accuracy on unseen flowers\nprint(\"Test accuracy:\", round(tree.score(X_test, y_test), 2))", "out": "|--- petal length (cm) <= 2.45\n|   |--- class: 0\n|--- petal length (cm) >  2.45\n|   |--- petal length (cm) <= 4.75\n|   |   |--- petal width (cm) <= 1.60\n|   |   |   |--- class: 1\n|   |   |--- petal width (cm) >  1.60\n|   |   |   |--- class: 2\n|   |--- petal length (cm) >  4.75\n|   |   |--- petal width (cm) <= 1.75\n|   |   |   |--- class: 1\n|   |   |--- petal width (cm) >  1.75\n|   |   |   |--- class: 2\n\nTest accuracy: 1.0", "practice": {"task": "Limit the tree to 2 levels of questions and print its test accuracy.", "code": "from sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nX, y = load_wine(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\ntree = DecisionTreeClassifier(___=2, random_state=0)\ntree.fit(X_tr, y_tr)\nprint(round(tree.___(X_te, y_te), 2))", "answers": [["max_depth"], ["score"]], "hint": "The depth setting, then the method that returns accuracy.", "out": "0.84"}}, {"id": "rf", "world": "Supervised learning", "title": "Random forest", "kid": "<p>One friend might guess wrong. But if you ask <b>a whole class<\/b> and take the most popular answer, you're usually right!<\/p>\n<p>A random forest is lots of decision trees. Each tree only sees some of the examples and some of the clues, so they all think a little differently. Then they <b>vote<\/b>.<\/p>", "play": "Click anywhere: each little tree gives its vote, and the forest picks the winner. Change the number of trees and watch the boundary smooth out.", "concept": "<ul><li><b>Bagging:<\/b> each tree trains on a bootstrap sample (random rows with replacement).<\/li>\n<li><b>Feature randomness:<\/b> each split looks at a random subset of features (<code>max_features<\/code>), which decorrelates the trees.<\/li>\n<li><b>Prediction:<\/b> majority vote (classification) or average (regression). Averaging many noisy trees cuts variance.<\/li>\n<li><b>Out-of-bag score:<\/b> each tree skips about 37% of rows, giving free validation (<code>oob_score=True<\/code>).<\/li>\n<li><b>Feature importance<\/b> shows which inputs matter (permutation importance is more reliable).<\/li><\/ul>", "use": "A strong default for tabular data: little tuning, robust to outliers, handles non-linearity.", "quiz": [{"q": "Random forests reduce mainly…", "o": ["Bias", "Variance (overfitting)", "Data size", "Features"], "a": 1, "w": "Averaging many trees smooths out the noise."}, {"q": "Each tree is trained on…", "o": ["All data, all features", "A bootstrap sample with random feature subsets", "Only the test set", "One row"], "a": 1, "w": "Randomness makes the trees different."}, {"q": "How does a forest classify?", "o": ["The first tree decides", "Majority vote", "Averages the features", "Picks the deepest tree"], "a": 1, "w": "The trees vote."}], "steps": [{"t": "Data", "c": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\n\ndata = load_breast_cancer()\nX_train, X_test, y_train, y_test = train_test_split(\n    data.data, data.target, test_size=0.25, random_state=0)"}, {"t": "A forest of 200 trees, each sees a random sample", "c": "forest = RandomForestClassifier(n_estimators=200, random_state=0)\nforest.fit(X_train, y_train)"}, {"t": "Accuracy", "c": "print(\"Test accuracy:\", round(forest.score(X_test, y_test), 3))"}, {"t": "Which features mattered most?", "c": "pairs = sorted(zip(forest.feature_importances_, data.feature_names), reverse=True)\nfor imp, name in pairs[:3]:\n    print(f\"{name}: {imp:.3f}\")"}], "full": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\n\n# Step 1: data\ndata = load_breast_cancer()\nX_train, X_test, y_train, y_test = train_test_split(\n    data.data, data.target, test_size=0.25, random_state=0)\n\n# Step 2: a forest of 200 trees, each sees a random sample\nforest = RandomForestClassifier(n_estimators=200, random_state=0)\nforest.fit(X_train, y_train)\n\n# Step 3: accuracy\nprint(\"Test accuracy:\", round(forest.score(X_test, y_test), 3))\n\n# Step 4: which features mattered most?\npairs = sorted(zip(forest.feature_importances_, data.feature_names), reverse=True)\nfor imp, name in pairs[:3]:\n    print(f\"{name}: {imp:.3f}\")", "out": "Test accuracy: 0.972\nworst perimeter: 0.129\nworst concave points: 0.123\nworst radius: 0.123", "practice": {"task": "Build a forest with 100 trees and print its accuracy on the test set.", "code": "from sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import ___\nX, y = load_wine(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\nrf = RandomForestClassifier(n_estimators=___, random_state=0)\nrf.fit(X_tr, y_tr)\nprint(round(rf.score(X_te, y_te), 2))", "answers": [["RandomForestClassifier"], ["100"]], "hint": "Import the class used below, and set the number of trees.", "out": "0.98"}}, {"id": "nb", "world": "Supervised learning", "title": "Naive Bayes", "kid": "<p>Grown-ups get silly emails saying \"FREE PRIZE! WIN NOW!\" Those are <b>spam<\/b>.<\/p>\n<p>Naive Bayes is a word detective. It remembers which words show up in spam and which show up in normal letters. \"Free\" is a spam clue. \"Lunch\" is a normal clue.<\/p>\n<p>It adds up all the clues and decides: spam or not?<\/p>", "play": "Type a message (or pick one). Each word shows which way it pushes: spam or normal. The meter shows the final verdict.", "concept": "<p><b>Bayes' rule:<\/b> P(class | words) ∝ P(class) × Π P(wordᵢ | class).<\/p>\n<ul><li><b>\"Naive\"<\/b> = it assumes words are independent given the class. That's wrong in reality, but it works surprisingly well.<\/li>\n<li><b>Laplace smoothing<\/b> (α = 1) adds 1 to every count so an unseen word doesn't zero everything out.<\/li>\n<li>Multiply many small numbers, and you get underflow, so implementations add <b>log<\/b> probabilities instead.<\/li>\n<li>Flavours: <code>MultinomialNB<\/code> (word counts), <code>BernoulliNB<\/code> (present/absent), <code>GaussianNB<\/code> (continuous features).<\/li><\/ul>", "use": "Text classification (spam, sentiment, ticket routing), very fast baselines, small data.", "quiz": [{"q": "What is 'naive' about Naive Bayes?", "o": ["It's untrained", "It assumes features are independent", "It ignores the prior", "It only uses one word"], "a": 1, "w": "Independence given the class is the simplifying assumption."}, {"q": "Laplace smoothing prevents…", "o": ["Overfitting trees", "Zero probabilities for unseen words", "Scaling issues", "Slow training"], "a": 1, "w": "Add-one keeps every word's probability above zero."}, {"q": "Which NB suits word counts?", "o": ["GaussianNB", "MultinomialNB", "LinearNB", "KMeansNB"], "a": 1, "w": "Multinomial models counts."}], "steps": [{"t": "Tiny labelled messages", "c": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n\nmessages = [\n    \"win a free prize now\", \"free money click now\", \"claim your free gift\",\n    \"lunch at noon tomorrow\", \"can you send the report\", \"see you at practice\",\n]\nlabels = [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"]"}, {"t": "Turn words into counts", "c": "vec = CountVectorizer()\nX = vec.fit_transform(messages)"}, {"t": "Train Naive Bayes", "c": "nb = MultinomialNB()\nnb.fit(X, labels)"}, {"t": "Classify new messages", "c": "new = [\"free prize tomorrow\", \"send me the lunch report\"]\nX_new = vec.transform(new)\nfor msg, label, probs in zip(new, nb.predict(X_new), nb.predict_proba(X_new)):\n    print(f\"{msg!r} -> {label} (spam prob {probs[list(nb.classes_).index('spam')]:.2f})\")"}], "full": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n\n# Step 1: tiny labelled messages\nmessages = [\n    \"win a free prize now\", \"free money click now\", \"claim your free gift\",\n    \"lunch at noon tomorrow\", \"can you send the report\", \"see you at practice\",\n]\nlabels = [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"]\n\n# Step 2: turn words into counts\nvec = CountVectorizer()\nX = vec.fit_transform(messages)\n\n# Step 3: train Naive Bayes\nnb = MultinomialNB()\nnb.fit(X, labels)\n\n# Step 4: classify new messages\nnew = [\"free prize tomorrow\", \"send me the lunch report\"]\nX_new = vec.transform(new)\nfor msg, label, probs in zip(new, nb.predict(X_new), nb.predict_proba(X_new)):\n    print(f\"{msg!r} -> {label} (spam prob {probs[list(nb.classes_).index('spam')]:.2f})\")", "out": "'free prize tomorrow' -> spam (spam prob 0.81)\n'send me the lunch report' -> ham (spam prob 0.07)", "practice": {"task": "Turn the messages into word counts, then train the classifier.", "code": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nmsgs = ['free cash now', 'meeting at ten', 'win cash prize', 'notes from meeting']\ny = ['spam', 'ham', 'spam', 'ham']\nvec = CountVectorizer()\nX = vec.___(msgs)\nnb = MultinomialNB().fit(X, y)\nprint(nb.predict(vec.___(['cash prize today'])))", "answers": [["fit_transform"], ["transform"]], "hint": "Learn the vocabulary and convert on training text; only convert on new text.", "out": "['spam']"}}, {"id": "svm", "world": "Supervised learning", "title": "Support vector machine", "kid": "<p>Red toys on one side of the room, blue toys on the other. You want to lay down a road between them.<\/p>\n<p>The SVM builds the <b>widest road<\/b> possible, with no toys on the road. The toys right at the edge of the road are the <b>support vectors<\/b>: they hold the road in place.<\/p>", "play": "Press Train and watch the road widen and settle. Circled points are support vectors. Click to add red, or Shift-click (or switch the toggle) to add blue.", "concept": "<ul><li><b>Goal:<\/b> find the hyperplane w·x + b = 0 with the largest margin (2/‖w‖) between classes.<\/li>\n<li><b>Soft margin:<\/b> <code>C<\/code> controls the trade-off. A large C punishes mistakes (narrow road, may overfit); a small C allows some (wider road).<\/li>\n<li><b>Hinge loss:<\/b> max(0, 1 − y·(w·x + b)). Only points on or inside the margin matter, and those are the support vectors.<\/li>\n<li><b>Kernel trick:<\/b> RBF/polynomial kernels bend the boundary by implicitly mapping to higher dimensions. <code>gamma<\/code> sets how wiggly it gets.<\/li>\n<li>Scale features first. Training slows down beyond around 100k rows.<\/li><\/ul>", "use": "Medium-sized data with clear margins, high-dimensional text or genes, image features.", "quiz": [{"q": "Support vectors are…", "o": ["All points", "Points closest to the boundary", "The centroids", "Outliers only"], "a": 1, "w": "They sit on or inside the margin."}, {"q": "A larger C means…", "o": ["A wider margin, more errors allowed", "A narrower margin, fewer training errors", "No kernel", "Faster training"], "a": 1, "w": "C is the penalty on mistakes."}, {"q": "The kernel trick lets SVM…", "o": ["Skip training", "Draw curved boundaries", "Cluster data", "Avoid scaling"], "a": 1, "w": "It works in an implicit higher-dimensional space."}], "steps": [{"t": "Two moon-shaped groups that a straight line can't split", "c": "from sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.svm import SVC\n\nX, y = make_moons(n_samples=200, noise=0.2, random_state=1)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)"}, {"t": "A straight-line SVM vs a curvy (RBF kernel) SVM", "c": "for kernel in [\"linear\", \"rbf\"]:\n    svm = SVC(kernel=kernel, C=1.0)\n    svm.fit(X_train, y_train)\n    print(f\"{kernel}: accuracy {svm.score(X_test, y_test):.2f}, \"\n          f\"support vectors {len(svm.support_vectors_)}\")"}], "full": "from sklearn.datasets import make_moons\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.svm import SVC\n\n# Step 1: two moon-shaped groups that a straight line can't split\nX, y = make_moons(n_samples=200, noise=0.2, random_state=1)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)\n\n# Step 2: a straight-line SVM vs a curvy (RBF kernel) SVM\nfor kernel in [\"linear\", \"rbf\"]:\n    svm = SVC(kernel=kernel, C=1.0)\n    svm.fit(X_train, y_train)\n    print(f\"{kernel}: accuracy {svm.score(X_test, y_test):.2f}, \"\n          f\"support vectors {len(svm.support_vectors_)}\")", "out": "linear: accuracy 0.84, support vectors 52\nrbf: accuracy 0.96, support vectors 42", "practice": {"task": "Use an RBF kernel SVM on the circles data and print the accuracy.", "code": "from sklearn.datasets import make_circles\nfrom sklearn.svm import SVC\nX, y = make_circles(n_samples=200, noise=0.1, factor=0.4, random_state=0)\nsvm = SVC(kernel=___)\nsvm.fit(X, y)\nprint(svm.score(X, y))", "answers": [["'rbf'", "\"rbf\""]], "hint": "The curvy kernel's name, as a string in quotes.", "out": "1.0"}}, {"id": "gboost", "world": "Supervised learning", "title": "Gradient boosting", "kid": "<p>You draw a cat. It's OK, but the ears are wrong. Your friend fixes just the ears. Another friend fixes the tail. Another the whiskers.<\/p>\n<p>Gradient boosting works like that: each new little tree <b>fixes the mistakes<\/b> the team made so far. Lots of small fixes add up to a great answer.<\/p>", "play": "Press Add tree. Each small tree fits the leftover errors (grey sticks), and the orange prediction gets closer to the dots. Try the learning-rate slider.", "concept": "<ul><li>Start with a simple guess (the mean). Then repeat: compute the <b>residuals<\/b> (errors, which are the negative gradient of the loss), fit a small tree to them, and add it scaled by the learning rate η.<\/li>\n<li>F<sub>m<\/sub>(x) = F<sub>m−1<\/sub>(x) + η · h<sub>m<\/sub>(x).<\/li>\n<li>Small η plus more trees generalises better. Too many trees overfits, as the Python output shows (MAE rises from 100 to 300 trees). Use <b>early stopping<\/b>.<\/li>\n<li>Popular libraries: <b>XGBoost<\/b>, <b>LightGBM<\/b>, <b>CatBoost<\/b>, and scikit-learn's <code>HistGradientBoosting<\/code>.<\/li>\n<li>Boosting reduces <b>bias<\/b> (trees in sequence); forests reduce <b>variance<\/b> (trees in parallel).<\/li><\/ul>", "use": "Top accuracy on tabular data: credit risk, pricing, ranking, Kaggle winners.", "quiz": [{"q": "Each new tree in boosting is trained on…", "o": ["Random rows", "The current errors (residuals)", "The test set", "Only one feature"], "a": 1, "w": "It corrects what the team got wrong."}, {"q": "Boosting trees are built…", "o": ["In parallel", "In sequence", "Once", "Without data"], "a": 1, "w": "Each depends on the previous ones."}, {"q": "Lower learning rate usually needs…", "o": ["Fewer trees", "More trees", "No trees", "Deeper trees only"], "a": 1, "w": "Smaller steps need more of them."}], "steps": [{"t": "Data - predict disease progression from 10 measurements", "c": "from sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\nX, y = load_diabetes(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)"}, {"t": "300 small trees, each fixing the last one's mistakes", "c": "gb = GradientBoostingRegressor(n_estimators=300, learning_rate=0.05,\n                               max_depth=2, random_state=0)\ngb.fit(X_train, y_train)"}, {"t": "Watch the error shrink as trees are added", "c": "for i, pred in enumerate(gb.staged_predict(X_test), start=1):\n    if i in (1, 10, 100, 300):\n        print(f\"{i:>3} trees: MAE {mean_absolute_error(y_test, pred):.1f}\")"}], "full": "from sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import GradientBoostingRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n# Step 1: data - predict disease progression from 10 measurements\nX, y = load_diabetes(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)\n\n# Step 2: 300 small trees, each fixing the last one's mistakes\ngb = GradientBoostingRegressor(n_estimators=300, learning_rate=0.05,\n                               max_depth=2, random_state=0)\ngb.fit(X_train, y_train)\n\n# Step 3: watch the error shrink as trees are added\nfor i, pred in enumerate(gb.staged_predict(X_test), start=1):\n    if i in (1, 10, 100, 300):\n        print(f\"{i:>3} trees: MAE {mean_absolute_error(y_test, pred):.1f}\")", "out": "  1 trees: MAE 57.3\n 10 trees: MAE 51.0\n100 trees: MAE 46.2\n300 trees: MAE 47.6", "practice": {"task": "Train a boosting regressor with learning rate 0.1 and 200 trees.", "code": "from sklearn.datasets import load_diabetes\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import GradientBoostingRegressor\nX, y = load_diabetes(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0)\ngb = GradientBoostingRegressor(n_estimators=___, learning_rate=___, max_depth=2, random_state=0)\ngb.fit(X_tr, y_tr)\nprint(round(gb.score(X_te, y_te), 2))", "answers": [["200"], ["0.1"]], "hint": "Copy the numbers from the task.", "out": "0.25"}}, {"id": "kmeans", "world": "Finding groups", "title": "K-means clustering", "kid": "<p>Your toys are all mixed up on the floor, and nobody tells you what kind each one is. You decide to make 3 piles.<\/p>\n<p>You put 3 baskets down. Every toy goes to its <b>nearest basket<\/b>. Then you move each basket to the <b>middle<\/b> of its toys. Repeat until the baskets stop moving.<\/p>\n<p>No answers needed: the computer finds the groups by itself!<\/p>", "play": "Press Step to do one 'assign then move' round, or Auto to watch it settle. Change K and press New centres to start again.", "concept": "<ol><li>Pick K starting centroids (k-means++ spreads them out smartly).<\/li>\n<li><b>Assign<\/b> every point to the nearest centroid.<\/li><li><b>Update<\/b> each centroid to the mean of its points.<\/li><li>Repeat until nothing changes.<\/li><\/ol>\n<ul><li>It minimises <b>inertia<\/b> (within-cluster sum of squared distances).<\/li>\n<li>Choose K with the <b>elbow method<\/b> (inertia vs K, look for the bend: k=3 in the output) or the silhouette score.<\/li>\n<li>Scale features. It assumes round, similar-sized clusters; use DBSCAN or Gaussian mixtures for odd shapes.<\/li>\n<li>Run several random starts (<code>n_init<\/code>) because it can get stuck in a local minimum.<\/li><\/ul>", "use": "Customer segmentation, grouping products or stores, image colour compression, finding patterns before labelling.", "quiz": [{"q": "K-means is…", "o": ["Supervised", "Unsupervised", "Reinforcement", "Regression"], "a": 1, "w": "No labels needed."}, {"q": "After assigning points, centroids move to…", "o": ["A random point", "The mean of their points", "The origin", "The farthest point"], "a": 1, "w": "That's the update step."}, {"q": "The elbow method helps choose…", "o": ["Learning rate", "K", "Features", "Test size"], "a": 1, "w": "Look for where inertia stops dropping fast."}], "steps": [{"t": "300 points with no labels", "c": "from sklearn.datasets import make_blobs\nfrom sklearn.cluster import KMeans\n\nX, _ = make_blobs(n_samples=300, centers=3, random_state=7)"}, {"t": "Elbow check - inertia drops fast, then flattens", "c": "for k in range(1, 6):\n    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)\n    print(f\"k={k}: inertia {km.inertia_:.0f}\")"}, {"t": "Final model with k=3", "c": "km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)\nprint(\"Centres:\\n\", km.cluster_centers_.round(1))\nprint(\"First 10 labels:\", km.labels_[:10])"}], "full": "from sklearn.datasets import make_blobs\nfrom sklearn.cluster import KMeans\n\n# Step 1: 300 points with no labels\nX, _ = make_blobs(n_samples=300, centers=3, random_state=7)\n\n# Step 2: elbow check - inertia drops fast, then flattens\nfor k in range(1, 6):\n    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)\n    print(f\"k={k}: inertia {km.inertia_:.0f}\")\n\n# Step 3: final model with k=3\nkm = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)\nprint(\"Centres:\\n\", km.cluster_centers_.round(1))\nprint(\"First 10 labels:\", km.labels_[:10])", "out": "k=1: inertia 18700\nk=2: inertia 3303\nk=3: inertia 573\nk=4: inertia 501\nk=5: inertia 435\nCentres:\n [[-8.6  5.6]\n [ 9.6  0.5]\n [-1.3  4.4]]\nFirst 10 labels: [0 2 2 0 1 2 0 1 2 0]", "practice": {"task": "Find 2 clusters and print which cluster each point joined.", "code": "from sklearn.cluster import KMeans\nX = [[1, 1], [1.5, 2], [1, 1.5], [8, 8], [9, 8.5], [8.5, 9]]\nkm = KMeans(n_clusters=___, n_init=10, random_state=0)\nkm.fit(X)\nprint(km.___)", "answers": [["2"], ["labels_"]], "hint": "Two groups; the fitted cluster numbers live in an attribute ending with an underscore.", "out": "[1 1 1 0 0 0]"}}, {"id": "pca", "world": "Finding groups", "title": "PCA", "kid": "<p>You're making a shadow puppet. Hold your hand one way and the shadow looks like a blob. Turn it and suddenly it's a clear rabbit!<\/p>\n<p>PCA finds the best way to \"shine the torch\" on your data so the shadow keeps the most detail, using fewer directions than before.<\/p>\n<p>Lots of columns get squashed into just a few, without losing the important stuff.<\/p>", "play": "Drag the angle slider to turn the line. Dots drop their 'shadow' onto it. The bar shows how much spread is kept. Press Find best to let PCA choose.", "concept": "<ul><li>Finds new axes (<b>principal components<\/b>) that are orthogonal and ordered by how much variance they capture.<\/li>\n<li>Maths: eigenvectors of the covariance matrix (or SVD of the centred data). Eigenvalues give the variance per component.<\/li>\n<li><code>explained_variance_ratio_<\/code> shows how much each one keeps. Pick enough to keep about 90–95% (<code>PCA(n_components=0.95)<\/code>).<\/li>\n<li><b>Always standardise<\/b> first, or large-unit features dominate.<\/li>\n<li>Uses: visualise high-dimensional data in 2-D, remove noise, speed up models, deal with correlated features. The components are harder to explain to stakeholders.<\/li><\/ul>", "use": "Many correlated columns, visualising clusters, compressing features before modelling.", "quiz": [{"q": "The first principal component points along…", "o": ["The smallest variance", "The largest variance", "The y-axis", "A random direction"], "a": 1, "w": "PC1 captures the most spread."}, {"q": "Before PCA you should…", "o": ["Add labels", "Standardise features", "Train a tree", "Remove all rows"], "a": 1, "w": "Scale so units don't dominate."}, {"q": "PCA is a…", "o": ["Classifier", "Dimensionality reduction method", "Clustering method", "Loss function"], "a": 1, "w": "It reduces the number of features."}], "steps": [{"t": "4 measurements per flower", "c": "from sklearn.datasets import load_iris\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\n\nX, y = load_iris(return_X_y=True)"}, {"t": "Scale first - PCA cares about spread", "c": "X_scaled = StandardScaler().fit_transform(X)"}, {"t": "Squash 4 columns into 2", "c": "pca = PCA(n_components=2)\nX_2d = pca.fit_transform(X_scaled)\nprint(\"New shape:\", X_2d.shape)"}, {"t": "How much information did we keep?", "c": "print(\"Variance kept per component:\", pca.explained_variance_ratio_.round(3))\nprint(\"Total kept:\", round(pca.explained_variance_ratio_.sum(), 3))"}], "full": "from sklearn.datasets import load_iris\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\n\n# Step 1: 4 measurements per flower\nX, y = load_iris(return_X_y=True)\n\n# Step 2: scale first - PCA cares about spread\nX_scaled = StandardScaler().fit_transform(X)\n\n# Step 3: squash 4 columns into 2\npca = PCA(n_components=2)\nX_2d = pca.fit_transform(X_scaled)\nprint(\"New shape:\", X_2d.shape)\n\n# Step 4: how much information did we keep?\nprint(\"Variance kept per component:\", pca.explained_variance_ratio_.round(3))\nprint(\"Total kept:\", round(pca.explained_variance_ratio_.sum(), 3))", "out": "New shape: (150, 2)\nVariance kept per component: [0.73  0.229]\nTotal kept: 0.958", "practice": {"task": "Reduce the wine data to 2 components and print the total variance kept.", "code": "from sklearn.datasets import load_wine\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nX, _ = load_wine(return_X_y=True)\nX = StandardScaler().fit_transform(X)\npca = PCA(n_components=___)\npca.fit(X)\nprint(round(pca.___.sum(), 3))", "answers": [["2"], ["explained_variance_ratio_"]], "hint": "Two components; the attribute giving the share of variance per component.", "out": "0.554"}}, {"id": "nn", "world": "Deep learning", "title": "Neural networks", "kid": "<p>Your brain has billions of tiny messengers called <b>neurons<\/b>. Each one listens to its friends and decides whether to pass the message on.<\/p>\n<p>A neural network is a pretend brain made of number-neurons in <b>layers<\/b>. At first it guesses badly. Every time it's wrong, it turns its little dials (weights) a tiny bit, until it gets good.<\/p>", "play": "Press Train. The network learns a tricky pattern a straight line can't split. Line thickness shows how strong each connection is; the background shows its current guess.", "concept": "<ul><li><b>Neuron:<\/b> output = activation(Σ wᵢxᵢ + b). Activations: ReLU max(0, z), sigmoid, tanh, and softmax for multi-class output.<\/li>\n<li><b>Layers:<\/b> input → hidden layers → output. Hidden layers with non-linear activations let it learn curved patterns, like the XOR pattern in the animation.<\/li>\n<li><b>Training:<\/b> forward pass → loss → <b>backpropagation<\/b> (chain rule gives each weight's gradient) → gradient descent update. One pass over the data is an <b>epoch<\/b>.<\/li>\n<li><b>Overfitting fixes:<\/b> more data, dropout, L2 (<code>alpha<\/code>), early stopping.<\/li>\n<li>scikit-learn's <code>MLPClassifier<\/code> is great for learning. Real deep learning uses PyTorch or TensorFlow with GPUs (CNNs for images, transformers for text).<\/li><\/ul>", "use": "Images, audio, text and very complex patterns with lots of data. The engine behind modern AI.", "quiz": [{"q": "Backpropagation computes…", "o": ["Predictions", "Gradients of the loss for each weight", "The dataset", "Clusters"], "a": 1, "w": "Chain rule, from the output back to the input."}, {"q": "Without non-linear activations, a deep network acts like…", "o": ["A forest", "A single linear model", "K-means", "Nothing"], "a": 1, "w": "Stacked linear layers collapse into one linear layer."}, {"q": "ReLU(−3) equals…", "o": ["−3", "0", "3", "1"], "a": 1, "w": "max(0, −3) = 0."}], "steps": [{"t": "8x8 pictures of handwritten digits 0-9", "c": "from sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neural_network import MLPClassifier\n\nX, y = load_digits(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)"}, {"t": "Scale pixel values", "c": "scaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)"}, {"t": "A network with two hidden layers (64 and 32 neurons)", "c": "net = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=500, random_state=0)\nnet.fit(X_train, y_train)"}, {"t": "Results", "c": "print(\"Test accuracy:\", round(net.score(X_test, y_test), 3))\nprint(\"Predicted:\", net.predict(X_test[:8]))\nprint(\"Actual:   \", y_test[:8])"}], "full": "from sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neural_network import MLPClassifier\n\n# Step 1: 8x8 pictures of handwritten digits 0-9\nX, y = load_digits(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)\n\n# Step 2: scale pixel values\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)\n\n# Step 3: a network with two hidden layers (64 and 32 neurons)\nnet = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=500, random_state=0)\nnet.fit(X_train, y_train)\n\n# Step 4: results\nprint(\"Test accuracy:\", round(net.score(X_test, y_test), 3))\nprint(\"Predicted:\", net.predict(X_test[:8]))\nprint(\"Actual:   \", y_test[:8])", "out": "Test accuracy: 0.969\nPredicted: [2 8 2 6 6 7 1 9]\nActual:    [2 8 2 6 6 7 1 9]", "practice": {"task": "Build a network with one hidden layer of 16 neurons.", "code": "from sklearn.datasets import make_moons\nfrom sklearn.neural_network import MLPClassifier\nX, y = make_moons(n_samples=300, noise=0.2, random_state=0)\nnet = MLPClassifier(hidden_layer_sizes=(___,), max_iter=2000, random_state=0)\nnet.fit(X, y)\nprint(round(net.score(X, y), 2))", "answers": [["16"]], "hint": "One layer of 16 means the tuple (16,).", "out": "0.85"}}, {"id": "evalm", "world": "Deep learning", "title": "Testing your model", "kid": "<p>If the teacher gives you the exact same questions you practised, getting 100% doesn't prove much. You might have just memorised them!<\/p>\n<p>So we hide some examples away as a <b>surprise test<\/b>. The model never sees them while learning. Only the surprise test tells us if it really understands.<\/p>", "play": "Each dot is a patient with a model score. Slide the threshold: the confusion matrix and the precision/recall bars update. Notice you can't max both!", "concept": "<ul><li><b>Train/test split<\/b> (often 70–80/20–30); <code>stratify=y<\/code> keeps class balance. Never tune on the test set.<\/li>\n<li><b>Cross-validation:<\/b> k folds, each takes a turn as validation, giving a more reliable estimate.<\/li>\n<li><b>Confusion matrix:<\/b> TP, FP, FN, TN. <b>Precision<\/b> = TP/(TP+FP): of those flagged, how many were right. <b>Recall<\/b> = TP/(TP+FN): of the real positives, how many we caught. <b>F1<\/b> = their harmonic mean.<\/li>\n<li>Accuracy misleads on imbalanced data (99% \"no fraud\" can be useless). Use precision/recall, ROC-AUC or PR-AUC instead.<\/li>\n<li>Regression: MAE, RMSE, R².<\/li>\n<li><b>Data leakage:<\/b> fit scalers inside a <code>Pipeline<\/code> so test data never influences training.<\/li>\n<li><b>Overfitting<\/b> = great train score, poor test score. <b>Underfitting<\/b> = poor on both.<\/li><\/ul>", "use": "Every single project. A model without honest evaluation is just a guess.", "quiz": [{"q": "Recall answers…", "o": ["Of flagged items, how many were right?", "Of real positives, how many did we catch?", "How fast is the model?", "How many features?"], "a": 1, "w": "Recall = TP / (TP + FN)."}, {"q": "Train 99%, test 70% suggests…", "o": ["Underfitting", "Overfitting", "A perfect model", "Data is too small to say"], "a": 1, "w": "It memorised the training set."}, {"q": "Why use a Pipeline with scaling?", "o": ["Prettier code only", "Prevents test data leaking into scaling", "Makes accuracy 100%", "Removes the need for a split"], "a": 1, "w": "The scaler only learns from the training folds."}], "steps": [{"t": "Split BEFORE training so the test set stays a surprise", "c": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix, classification_report\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, stratify=y, random_state=0)"}, {"t": "Pipeline = scaling + model, so scaling only learns from training data", "c": "model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))"}, {"t": "5-fold cross-validation on the training set", "c": "scores = cross_val_score(model, X_train, y_train, cv=5)\nprint(\"CV accuracy:\", scores.round(3), \"mean\", round(scores.mean(), 3))"}, {"t": "Final check on the test set", "c": "model.fit(X_train, y_train)\npred = model.predict(X_test)\nprint(confusion_matrix(y_test, pred))\nprint(classification_report(y_test, pred, digits=3))"}], "full": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix, classification_report\n\n# Step 1: split BEFORE training so the test set stays a surprise\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, stratify=y, random_state=0)\n\n# Step 2: pipeline = scaling + model, so scaling only learns from training data\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))\n\n# Step 3: 5-fold cross-validation on the training set\nscores = cross_val_score(model, X_train, y_train, cv=5)\nprint(\"CV accuracy:\", scores.round(3), \"mean\", round(scores.mean(), 3))\n\n# Step 4: final check on the test set\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\nprint(confusion_matrix(y_test, pred))\nprint(classification_report(y_test, pred, digits=3))", "out": "CV accuracy: [0.953 0.976 0.965 0.976 1.   ] mean 0.974\n[[50  3]\n [ 3 87]]\n              precision    recall  f1-score   support\n\n           0      0.943     0.943     0.943        53\n           1      0.967     0.967     0.967        90\n\n    accuracy                          0.958       143\n   macro avg      0.955     0.955     0.955       143\nweighted avg      0.958     0.958     0.958       143", "practice": {"task": "Split the data, keeping 20% for testing, with balanced classes.", "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import ___\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=___, stratify=___, random_state=0)\nprint(len(X_tr), len(X_te))", "answers": [["train_test_split"], ["0.2"], ["y"]], "hint": "The function you call next; 20% as a decimal; stratify by the labels.", "out": "455 114"}}];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- state ---------- */
+let S={xp:0,d:{},q:{}};
+try{const r=localStorage.getItem('mlquest');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('mlquest',JSON.stringify(S))}catch(e){}};
+const RANKS=[[0,'Data Seedling'],[100,'Curious Coder'],[300,'Model Maker'],[550,'ML Explorer'],[850,'ML Wizard']];
+const dd=id=>S.d[id]||(S.d[id]={});
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+function gain(n,msg){S.xp+=n;save();hud();toast(`+${n} XP · ${msg}`)}
+function starsOf(id){const d=S.d[id]||{};return (d.play?1:0)+(d.quiz?1:0)+(d.prac?1:0)}
+function starHTML(n){return '★'.repeat(n)+'<b>'+'★'.repeat(3-n)+'</b>'}
+function hud(){
+ const xp=S.xp;let r=RANKS[0],nx=null;for(const k of RANKS){if(xp>=k[0])r=k;else{nx=k;break}}
+ $('#xp').textContent=xp;$('#rank').textContent=r[1];
+ const tot=LV.reduce((a,L)=>a+starsOf(L.id),0);$('#stars').textContent=tot;
+ $('#xpbar').style.width=nx?((xp-r[0])/(nx[0]-r[0])*100)+'%':'100%';
+ $('#nextrank').textContent=nx?`${nx[0]-xp} XP to ${nx[1]}`:'Top rank reached. You are an ML Wizard!';
+ renderMap();
+}
+/* ---------- map ---------- */
+let cur=0;
+function renderMap(){
+ let h='',w='';
+ LV.forEach((L,i)=>{if(L.world!==w){w=L.world;h+=`<h3>${esc(w)}</h3>`}
+  const n=starsOf(L.id);
+  h+=`<button class="stop${n===3?' done':''}" data-i="${i}" aria-current="${i===cur}"><span class="n">${i+1}</span><span class="t">${esc(L.title)}</span><span class="st">${starHTML(n)}</span></button>`});
+ $('#map').innerHTML=h;
+ const a=$('#map [aria-current=true]');if(a&&innerWidth<=900)$('#map').scrollTo({left:a.offsetLeft-12,behavior:'smooth'});
+}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.stop');if(b)go(+b.dataset.i)});
+/* ---------- tabs ---------- */
+const TABS=[['play','Story & play'],['concept','Grown-up view'],['code','Python step by step'],['quiz','Quiz'],['prac','Practice']];
+let tab='play';
+function renderTabs(){const d=S.d[LV[cur].id]||{};
+ $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===tab}">${l}${(k==='quiz'&&d.quiz)||(k==='prac'&&d.prac)?' <span class="ok">✓</span>':''}</button>`).join('');
+ for(const [k] of TABS)$('#p-'+k).hidden=k!==tab;}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;renderTabs()}});
+/* ---------- python highlighter ---------- */
+const KW=/\b(def|return|for|in|if|else|elif|import|from|as|while|lambda|with|True|False|None|and|or|not|print|range|len|sum|round|zip|sorted|enumerate|list)\b/;
+function hl(code){
+ const re=/(#[^\n]*)|(f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*')|\b(def|return|for|in|if|else|elif|import|from|as|while|lambda|with|True|False|None|and|or|not)\b|\b(print|range|len|sum|round|zip|sorted|enumerate|list)\b|\b(\d+\.?\d*)\b/g;
+ let out='',last=0,m;
+ while((m=re.exec(code))){out+=esc(code.slice(last,m.index));
+  const cls=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'m':'m';out+=`<span class="${cls}">${esc(m[0])}</span>`;last=re.lastIndex}
+ return out+esc(code.slice(last));
+}
+/* ---------- pyodide ---------- */
+let pyP=null;
+function loadPy(status){
+ if(pyP)return pyP;
+ pyP=new Promise((res,rej)=>{status('Downloading Python for your browser (about 15 MB, first time only)…');
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+  s.onload=async()=>{try{const py=await loadPyodide();res(py)}catch(e){rej(e)}};s.onerror=()=>rej(new Error('blocked'));document.head.appendChild(s)});
+ pyP.catch(()=>{pyP=null});return pyP;
+}
+async function runPy(code,out){
+ const st=t=>{out.textContent=t};
+ try{const py=await loadPy(st);st('Loading libraries (numpy, pandas, scikit-learn)…');
+  await py.loadPackagesFromImports(code,{messageCallback:()=>{}});
+  let buf='';py.setStdout({batched:s=>{buf+=s+'\n'}});py.setStderr({batched:s=>{if(!/Warning/.test(s))buf+=s+'\n'}});
+  st('Running…');await py.runPythonAsync(code);out.textContent=buf||'(ran fine, nothing printed)';
+ }catch(e){out.textContent=/blocked|fetch|Failed|NetworkError|import/i.test(String(e))&&!/Traceback/.test(String(e))?'Python could not load in this viewer. Copy the code into Google Colab or Jupyter instead, and it will print the output shown above.':String(e.message||e).split('\n').slice(-6).join('\n')}
+}
+function copyBtn(btn,text){btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);btn.textContent='Copied!'}catch(e){btn.textContent='Select and copy manually'}setTimeout(()=>btn.textContent='Copy code',1500)})}
+/* ---------- render level ---------- */
+function go(i,keepTab){cur=(i+LV.length)%LV.length;if(!keepTab)tab='play';const L=LV[cur];
+ try{history.replaceState(null,'','#'+L.id)}catch(e){}
+ $('#lworld').textContent=`Level ${cur+1} of ${LV.length} · ${L.world}`;$('#ltitle').textContent=L.title;
+ $('#lstars').innerHTML=starHTML(starsOf(L.id));
+ renderPlay(L);renderConcept(L);renderCode(L);renderQuiz(L);renderPrac(L);renderTabs();renderMap();
+ $('#prev').hidden=cur===0;$('#next').textContent=cur===LV.length-1?'Back to the start →':'Next level →';
+ window.scrollTo({top:Math.min(window.scrollY,$('#stage').offsetTop-10)});
+ const d=dd(L.id);if(!d.play){d.play=1;gain(5,'level visited');$('#lstars').innerHTML=starHTML(starsOf(L.id))}
+}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+function refreshStars(){$('#lstars').innerHTML=starHTML(starsOf(LV[cur].id));renderTabs();hud()}
+
+function renderPlay(L){
+ const p=$('#p-play');
+ p.innerHTML=`<p class="howto">${esc(L.play)}</p>${L.id==='nb'?'<div id="htmlfig"></div>':'<div class="fig"><canvas id="cv"></canvas></div>'}<div class="ctrls" id="ctrls"></div><div class="ro" id="ro"></div>
+ <div class="story"><svg viewBox="0 0 80 80" aria-hidden="true"><use href="#bit"/></svg><div class="bubble">${L.kid}</div></div>`;
+ startAnim(L.id);
+}
+function renderConcept(L){$('#p-concept').innerHTML=`<div class="concept">${L.concept}</div><div class="use"><b>Where you'll use it:</b> ${esc(L.use)}</div>`}
+function renderCode(L){
+ const p=$('#p-code');
+ p.innerHTML=`<p class="howto">Every step below is part of one script. Read it top to bottom, then run it or copy it into Jupyter or Google Colab.</p>
+ <div class="steps">${L.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><h4>${esc(s.t)}</h4><pre class="codebox">${hl(s.c)}</pre></div></div>`).join('')}</div>
+ <div class="outlbl"><span>Output from a real run</span><span class="ctrls" style="margin:0"><button class="btn" id="cpy">Copy code</button><button class="btn go" id="runw">Run in browser</button></span></div>
+ <pre class="outbox" id="wout">${esc(L.out)}</pre>
+ <div class="outlbl"><span>Your sandbox: change anything and run it</span><button class="btn" id="runs">Run my code</button></div>
+ <textarea class="sand" id="sand" spellcheck="false" aria-label="Python sandbox">${esc(L.full)}</textarea>
+ <pre class="outbox" id="sout" style="margin-top:8px">Press "Run my code" to see your output here.</pre>`;
+ copyBtn($('#cpy'),L.full);
+ $('#runw').onclick=()=>runPy(L.full,$('#wout'));$('#runs').onclick=()=>runPy($('#sand').value,$('#sout'));
+}
+function renderQuiz(L){
+ const p=$('#p-quiz');let ans=0,right=0;
+ p.innerHTML=L.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('')+`<div class="ro" id="qres">Answer all ${L.quiz.length} questions. Each right first answer earns 10 XP.</div>`;
+ p.querySelectorAll('.q').forEach(qd=>{const q=L.quiz[+qd.dataset.i];
+  qd.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.j;
+   qd.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===q.a)o.classList.add('right')});
+   if(j!==q.a)b.classList.add('wrong');
+   const w=qd.querySelector('.why');w.hidden=false;w.innerHTML=(j===q.a?'<b style="color:var(--mint)">Yes!</b> ':'<b style="color:var(--coral)">Not quite.</b> ')+q.w;
+   ans++;if(j===q.a){right++;const key=L.id+qd.dataset.i;if(!S.q[key]){S.q[key]=1;gain(10,'correct answer')}}
+   if(ans===L.quiz.length){const all=right===ans;
+    if(all&&!dd(L.id).quiz){dd(L.id).quiz=1;save();refreshStars()}
+    $('#qres').innerHTML=`<span class="big">${right} / ${ans}</span> ${all?'Perfect! Quiz star earned.':'So close. Read the grown-up view and try again.'} <button class="btn" id="qre" style="margin-left:10px">Try again</button>`;
+    $('#qre').onclick=()=>renderQuiz(L)}})});
+}
+const norm=s=>s.trim().replace(/\s+/g,'').replace(/^model\./,'');
+function renderPrac(L){
+ const P=L.practice,parts=P.code.split('___');
+ let code='';parts.forEach((pt,i)=>{code+=hl(pt);if(i<parts.length-1){const w=Math.max(4,...P.answers[i].map(a=>a.length))+1;code+=`<input class="blank" data-i="${i}" size="${w}" aria-label="Blank ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">`}});
+ $('#p-prac').innerHTML=`<div class="prac"><h3 style="font-size:24px;margin-bottom:6px">Your mission</h3><p style="margin-top:0;font-size:17px">${esc(P.task)} Fill in each yellow blank.</p>
+ <pre class="codebox">${code}</pre>
+ <div class="ctrls"><button class="btn go" id="chk">Check my answer</button><button class="btn" id="hint">Hint</button><button class="btn" id="show">Show solution</button><button class="btn" id="runp">Run it</button></div>
+ <div class="ro" id="pres">Solve it to earn 30 XP and the practice star.</div>
+ <div class="outlbl"><span>Output</span></div><pre class="outbox" id="pout">Expected output when it's right:\n${esc(P.out)}</pre></div>`;
+ const ins=[...document.querySelectorAll('#p-prac .blank')];
+ const filled=()=>parts.reduce((a,pt,i)=>a+pt+(i<ins.length?ins[i].value:''),'');
+ $('#chk').onclick=()=>{let ok=true;ins.forEach((inp,i)=>{const g=norm(inp.value).replace(/"/g,"'");const good=P.answers[i].some(a=>norm(a).replace(/"/g,"'")===g);inp.classList.toggle('ok',good);inp.classList.toggle('bad',!good);if(!good)ok=false});
+  if(ok){$('#pres').innerHTML='<span class="big">Brilliant!</span> Every blank is right. Press Run it to see the real output.';const d=dd(L.id);if(!d.prac&&!d.peek){d.prac=1;save();gain(30,'practice solved');refreshStars()}else if(!d.prac){$('#pres').innerHTML+=' (No star this time because you peeked. Try another level!)'}}
+  else $('#pres').textContent='Some blanks are red. Have another go, or take a hint.'};
+ $('#hint').onclick=()=>{$('#pres').innerHTML='<b>Hint:</b> '+esc(P.hint)};
+ $('#show').onclick=()=>{dd(L.id).peek=1;save();ins.forEach((inp,i)=>{inp.value=P.answers[i][0];inp.classList.add('ok')});$('#pres').textContent='Here is the solution. Read it, then try typing it yourself next time.'};
+ $('#runp').onclick=()=>runPy(filled(),$('#pout'));
+ ins.forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('#chk').click()}));
+}
+
+/* ================= ANIMATION ENGINE ================= */
+const P=30;let raf=0,ro=null,A1=null;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sig=z=>1/(1+Math.exp(-z));
+function cols(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue('--'+n).trim();
+ const probe=document.createElement('i');document.body.appendChild(probe);const out={};
+ for(const n of['coral','sky','sun','ink','mute','line','soft','card','purple','mint']){probe.style.color=`var(--${n})`;out[n]=getComputedStyle(probe).color}
+ probe.remove();return out}
+const btn=(id,l,go)=>`<button class="btn${go?' go':''}" id="${id}">${l}</button>`;
+const sld=(id,l,mn,mx,st,v)=>`<label class="rng">${l}<input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}"><output id="${id}o">${v}</output></label>`;
+function alpha(c,a){return c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${a})`).replace(/^rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)$/,`rgba($1,$2,$3,${a})`)}
+function startAnim(id){
+ cancelAnimationFrame(raf);if(ro)ro.disconnect();A1=null;
+ const cv=$('#cv'),ctrl=$('#ctrls'),rout=$('#ro');
+ const e={ctrls:ctrl,ro:rout,W:600,H:380,c:cols(),f:0,q:s=>ctrl.querySelector('#'+s)};
+ e.X=u=>P+u*(e.W-2*P);e.Y=v=>e.H-P-v*(e.H-2*P);e.U=x=>(x-P)/(e.W-2*P);e.V=y=>(e.H-P-y)/(e.H-2*P);
+ e.bindR=(id,fn)=>{const r=e.q(id),o=e.q(id+'o');const h=()=>{o.textContent=r.value;fn(+r.value)};r.addEventListener('input',h);return r};
+ if(cv){const g=cv.getContext('2d');e.g=g;
+  e.dot=(u,v,c,r=6,ring)=>{g.beginPath();g.arc(e.X(u),e.Y(v),r,0,7);g.fillStyle=c;g.fill();g.lineWidth=ring?3:1.5;g.strokeStyle=ring||alpha(e.c.ink,.55);g.stroke()};
+  e.ln=(u1,v1,u2,v2,c,w=2,dash)=>{g.beginPath();g.setLineDash(dash||[]);g.moveTo(e.X(u1),e.Y(v1));g.lineTo(e.X(u2),e.Y(v2));g.strokeStyle=c;g.lineWidth=w;g.stroke();g.setLineDash([])};
+  e.tx=(s,x,y,c,sz=14,al='left',wt=700)=>{g.font=`${wt} ${sz}px Nunito,sans-serif`;g.fillStyle=c;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y)};
+  e.axes=(xl,yl)=>{g.strokeStyle=e.c.line;g.lineWidth=2;g.beginPath();g.moveTo(P,P-10);g.lineTo(P,e.H-P);g.lineTo(e.W-P+10,e.H-P);g.stroke();e.tx(xl,e.W-P,e.H-P+16,e.c.mute,13,'right');g.save();g.translate(P-16,P);g.rotate(-Math.PI/2);e.tx(yl,0,0,e.c.mute,13,'right');g.restore()};
+  e.bot=(x,y,s=1)=>{g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#f4f8ff';g.strokeStyle='#18213d';g.lineWidth=2.5;g.beginPath();g.roundRect(-18,-16,36,28,9);g.fill();g.stroke();g.fillStyle='#18213d';g.beginPath();g.roundRect(-13,-11,26,17,6);g.fill();g.fillStyle='#5aa8ff';g.beginPath();g.arc(-6,-3,3,0,7);g.arc(6,-3,3,0,7);g.fill();g.strokeStyle='#18213d';g.beginPath();g.moveTo(0,-16);g.lineTo(0,-23);g.stroke();g.fillStyle='#ffbf1f';g.beginPath();g.arc(0,-25,3.5,0,7);g.fill();g.stroke();g.restore()};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;e.W=r.width;e.H=r.height;cv.width=r.width*d;cv.height=r.height*d;g.setTransform(d,0,0,d,0,0);if(A1&&A1.resize)A1.resize()};
+  fit();ro=new ResizeObserver(fit);ro.observe(cv);
+  cv.addEventListener('pointerdown',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;if(A1&&A1.click)A1.click(clamp(e.U(x),0,1),clamp(e.V(y),0,1),ev,x,y)});
+ }
+ A1=ANIM[id](e);
+ let lastC=0;
+ const loop=()=>{e.f++;if(e.f-lastC>30){e.c=cols();lastC=e.f}if(e.g){e.g.clearRect(0,0,e.W,e.H)}if(A1.draw)A1.draw();raf=requestAnimationFrame(loop)};
+ raf=requestAnimationFrame(loop);
+}
+const ANIM={};
+
+/* ---- shared: decision tree builder on 2-D points {u,v,c} ---- */
+function gini(cnt,n){if(!n)return 0;let s=1;for(const k in cnt)s-=(cnt[k]/n)**2;return s}
+function counts(pts){const c={};for(const p of pts)c[p.c]=(c[p.c]||0)+1;return c}
+function major(cnt){let b=null,m=-1;for(const k in cnt)if(cnt[k]>m){m=cnt[k];b=k}return +b}
+function buildTree(pts,o,depth=0,box=[0,1,0,1]){
+ const cnt=counts(pts),n=pts.length,node={cnt,n,g:gini(cnt,n),cls:major(cnt),box,depth};
+ if(depth>=o.max||n<o.min||node.g===0)return node;
+ const feats=o.r?[o.r()<.5?'u':'v']:['u','v'];let best=null;
+ for(const f of feats){const s=[...pts].sort((a,b)=>a[f]-b[f]);
+  for(let i=1;i<n;i++){if(s[i][f]===s[i-1][f])continue;const L=s.slice(0,i),R=s.slice(i);
+   const sc=(L.length*gini(counts(L),L.length)+R.length*gini(counts(R),R.length))/n;
+   if(!best||sc<best.sc)best={sc,f,t:(s[i][f]+s[i-1][f])/2,L,R}}}
+ if(!best||best.sc>=node.g-1e-9)return node;
+ node.f=best.f;node.t=best.t;
+ const bl=[...box],br=[...box];if(best.f==='u'){bl[1]=best.t;br[0]=best.t}else{bl[3]=best.t;br[2]=best.t}
+ node.l=buildTree(best.L,o,depth+1,bl);node.r=buildTree(best.R,o,depth+1,br);return node}
+const predT=(n,u,v)=>n.f?predT((n.f==='u'?u:v)<=n.t?n.l:n.r,u,v):n.cls;
+function twoClassData(seed,n){const r=rng(seed),pts=[];for(let i=0;i<n;i++){const u=.04+r()*.92,v=.04+r()*.92;let c=(u<.42&&v>.38)||(u>.66&&v>.62)?0:1;if(r()<.07)c=1-c;pts.push({u,v,c})}return pts}
+
+/* ---- 1 Python basics: loop robot ---- */
+ANIM.py1=e=>{let nums,i=-1,tot=0,play=false,pos=-1,tick=0;
+ e.ctrls.innerHTML=btn('p','Play',1)+btn('s','Step')+btn('r','Shuffle');
+ const upd=()=>{e.ro.innerHTML=i<0?'<code>total = 0</code> and Bit is ready at the start of <code>scores</code>.':i<nums.length-1?`<code>for s in scores:</code> now <code>s = ${nums[i]}</code>, so <code>total = total + s</code> gives <span class="big">${tot}</span>`:`Loop finished! <code>total = ${tot}</code>, <code>len(scores) = ${nums.length}</code>, average = <span class="big">${(tot/nums.length).toFixed(2)}</span>`;e.q('p').textContent=play?'Pause':'Play'};
+ const shuffle=()=>{const r=Math.random;nums=Array.from({length:6},()=>1+Math.floor(r()*9));i=-1;tot=0;pos=-1;play=false;upd()};
+ const step=()=>{if(i<nums.length-1){i++;tot+=nums[i]}else play=false;upd()};
+ e.q('p').onclick=()=>{if(i>=nums.length-1){i=-1;tot=0}play=!play;upd()};e.q('s').onclick=()=>{play=false;step()};e.q('r').onclick=shuffle;shuffle();
+ return{draw(){const{g,W,H,c}=e;if(play&&++tick%50===0)step();pos+=(i-pos)*.12;
+  const n=nums.length,bw=Math.min(78,(W-40)/n-10),gap=10,x0=(W-(n*bw+(n-1)*gap))/2,y=H*.5;
+  e.tx('scores = [ '+nums.join(', ')+' ]',W/2,34,c.mute,15,'center');
+  nums.forEach((v,k)=>{const x=x0+k*(bw+gap);g.fillStyle=k===i?c.sun:k<i?alpha(c.sun,.3):c.card;g.strokeStyle=c.ink;g.lineWidth=2.5;g.beginPath();g.roundRect(x,y-bw/2,bw,bw,12);g.fill();g.stroke();
+   e.tx(String(v),x+bw/2,y,k===i?'#18213d':c.ink,Math.min(30,bw*.45),'center',800);e.tx('['+k+']',x+bw/2,y+bw/2+16,c.mute,12,'center')});
+  const bx=pos<0?x0-bw*.6:x0+pos*(bw+gap)+bw/2;e.bot(bx,y-bw/2-34+Math.sin(e.f/8)*3,1.15);
+  e.tx('total = '+tot,W/2,H-40,c.coral,Math.min(34,W/14),'center',800)}}};
+
+/* ---- 2 NumPy & pandas: filtering a table ---- */
+ANIM.py2=e=>{const F=[['apple',1.0,'red'],['mango',2.5,'yellow'],['grape',0.5,'purple'],['melon',3.0,'green'],['kiwi',0.8,'green'],['cherry',4.0,'red'],['banana',0.3,'yellow'],['peach',1.6,'orange']];
+ let th=1.0;const off=F.map(()=>0);
+ e.ctrls.innerHTML=sld('t','Keep rows where price >',0,4,.1,th);
+ const upd=()=>{const k=F.filter(f=>f[1]>th);e.ro.innerHTML=`<code>df[df["price"] &gt; ${th.toFixed(1)}]</code> keeps <b>${k.length}</b> of ${F.length} rows · <code>.mean()</code> price = <span class="big">${k.length?'€'+(k.reduce((a,f)=>a+f[1],0)/k.length).toFixed(2):'none left'}</span>`};
+ e.bindR('t',v=>{th=v;upd()});upd();
+ return{draw(){const{g,W,H,c}=e;const top=24,rh=(H-top-20)/(F.length+1),cw=[.06,.32,.62];
+  ['fruit','price','colour'].forEach((h,k)=>e.tx(h,W*cw[k],top+rh/2,c.mute,14,'left',800));
+  F.forEach((f,k)=>{const keep=f[1]>th;off[k]+=((keep?0:1)-off[k])*.12;const y=top+rh*(k+1),dx=off[k]*W*.5;g.globalAlpha=1-off[k]*.8;
+   g.fillStyle=keep?c.card:alpha(c.line,.5);g.beginPath();g.roundRect(W*.03+dx,y+3,W*.94,rh-6,10);g.fill();
+   e.tx(f[0],W*cw[0]+dx,y+rh/2,c.ink,15);g.fillStyle=c.sky;g.beginPath();g.roundRect(W*cw[1]+dx,y+rh*.3,(W*.22)*f[1]/4,rh*.4,6);g.fill();
+   e.tx('€'+f[1].toFixed(1),W*cw[1]+dx+(W*.22)*f[1]/4+8,y+rh/2,c.ink,14);e.tx(f[2],W*cw[2]+dx,y+rh/2,c.ink,15);g.globalAlpha=1});
+  const tx=e.X(0)+(W*cw[1]-e.X(0))+(W*.22)*th/4;e.ln(e.U(tx),0,e.U(tx),1,c.coral,2,[6,5])}}};
+
+/* ---- 3 What is ML: teach Bit fruit ---- */
+ANIM.intro=e=>{const r=rng(3),pts=[];for(let i=0;i<9;i++){pts.push({u:.06+r()*.3,v:.55+r()*.38,c:0});pts.push({u:.6+r()*.34,v:.07+r()*.4,c:1})}
+ const thr=(Math.max(...pts.filter(p=>!p.c).map(p=>p.u))+Math.min(...pts.filter(p=>p.c).map(p=>p.u)))/2;
+ let taught=false,bx=0,tests=[];
+ e.ctrls.innerHTML=btn('t','Teach Bit',1)+btn('n','New fruit')+btn('r','Start over');
+ const upd=m=>{e.ro.innerHTML=m};
+ upd(`<span class="lg"><i style="background:${e.c.coral}"></i>apple (label)</span><span class="lg"><i style="background:${e.c.mint}"></i>melon (label)</span> Bit has seen <b>${pts.length}</b> labelled examples but hasn't learned anything yet.`);
+ e.q('t').onclick=()=>{taught=true;upd(`Bit studied the examples and found a rule: <b>heavy fruit → melon, light fruit → apple</b>. That's <code>model.fit(X, y)</code>. Now press New fruit.`)};
+ e.q('n').onclick=()=>{if(!taught){upd('Teach Bit first! A model must <code>fit</code> before it can <code>predict</code>.');return}const u=.05+Math.random()*.9,v=clamp(.95-u*.85+(Math.random()-.5)*.25,.06,.94);const t={u,v,y:1.2,c:u<thr?0:1};tests.push(t);if(tests.length>6)tests.shift();upd(`New fruit weighs ${(u*4000|0)+50} g. Bit predicts: <span class="big">${t.c?'melon':'apple'}</span> <code>model.predict(new_fruit)</code>`)};
+ e.q('r').onclick=()=>{taught=false;bx=0;tests=[];upd('Back to the start. Bit has forgotten everything.')};
+ const fruit=(u,v,cl,R,ghost)=>{const{g,c}=e,x=e.X(u),y=e.Y(v);g.globalAlpha=ghost?.95:1;g.beginPath();g.arc(x,y,R,0,7);g.fillStyle=cl?c.mint:c.coral;g.fill();g.lineWidth=ghost?3:1.5;g.strokeStyle=ghost?c.ink:alpha(c.ink,.5);g.stroke();
+  if(cl){g.strokeStyle=alpha('rgb(0,60,30)',.35);g.lineWidth=2;for(let k=-1;k<=1;k++){g.beginPath();g.arc(x+k*R*.45,y,R*.85,-1.2,1.2);g.stroke()}}else{g.strokeStyle='#5b3a1a';g.lineWidth=2.5;g.beginPath();g.moveTo(x,y-R);g.lineTo(x+2,y-R-6);g.stroke()}g.globalAlpha=1};
+ return{draw(){const{g,c,W,H}=e;e.axes('weight →','redness →');
+  if(taught){bx+=(thr-bx)*.08;g.fillStyle=alpha(c.coral,.08);g.fillRect(P,P,e.X(bx)-P,H-2*P);g.fillStyle=alpha(c.mint,.1);g.fillRect(e.X(bx),P,W-P-e.X(bx),H-2*P);e.ln(bx,0,bx,1,c.ink,2.5,[8,6]);e.tx('Bit\'s rule',e.X(bx)+8,P+8,c.ink,13)}
+  for(const p of pts)fruit(p.u,p.v,p.c,p.c?13:8);
+  for(const t of tests){t.y+=(t.v-t.y)*.15;fruit(t.u,t.y,t.c,t.c?13:8,1);e.tx(t.c?'melon!':'apple!',e.X(t.u)+15,e.Y(t.y)-14,c.ink,13,'left',800)}
+  e.bot(W-P-26,P+26+Math.sin(e.f/9)*3,1)}}};
+
+/* ---- 4 Linear regression: gradient descent ---- */
+ANIM.linreg=e=>{let pts,a,b,ep,run=false,lr=.6;
+ const gen=()=>{const r=rng(Math.random()*1e9|0);pts=Array.from({length:12},(_,i)=>{const u=.06+i/11*.88;return{u,v:clamp(.12+.72*u+gauss(r)*.05,.02,.98)}})};
+ const reset=()=>{a=-.4;b=.75;ep=0};gen();reset();
+ e.ctrls.innerHTML=btn('t','Train',1)+btn('r','Reset line')+btn('n','New data')+sld('lr','Learning rate',.05,1.9,.05,lr);
+ e.q('t').onclick=()=>{run=!run;e.q('t').textContent=run?'Pause':'Train'};e.q('r').onclick=reset;e.q('n').onclick=()=>{gen();reset()};e.bindR('lr',v=>lr=v);
+ const mse=()=>pts.reduce((s,p)=>s+(p.v-(a*p.u+b))**2,0)/pts.length;
+ return{click(u,v){pts.push({u,v})},draw(){const{c}=e;
+  if(run)for(let k=0;k<2;k++){let da=0,db=0;for(const p of pts){const er=p.v-(a*p.u+b);da+=-2*er*p.u;db+=-2*er}a-=lr*da/pts.length;b-=lr*db/pts.length;ep++;if(!isFinite(a)){reset();run=false}}
+  e.axes('temperature °C →','ice creams sold →');
+  for(const p of pts){e.ln(p.u,p.v,p.u,a*p.u+b,alpha(c.coral,.7),2)}
+  e.ln(0,b,1,a+b,c.sky,4);for(const p of pts)e.dot(p.u,p.v,c.sun,7);
+  const sl=a*80/25,ic=b*80-sl*10,m=mse();
+  e.ro.innerHTML=`Step <b>${ep}</b> · error (MSE) <span class="big">${(m*1e3).toFixed(2)}</span> · line: <code>sales = ${sl.toFixed(2)} × temp ${ic>=0?'+':'−'} ${Math.abs(ic).toFixed(1)}</code> ${lr>1.6?'<b style="color:var(--coral)"> Learning rate very high: watch it wobble!</b>':''}`}}};
+
+/* ---- 5 Logistic regression ---- */
+ANIM.logreg=e=>{const r=rng(11),pts=[];for(let i=0;i<22;i++){const x=r()*6;pts.push({x,y:r()<sig(1.6*(x-3))?1:0,j:r()})}
+ let w=0,b=0,run=false,hrs=3,ep=0;
+ e.ctrls.innerHTML=btn('t','Train',1)+btn('r','Reset')+sld('h','Study hours',0,6,.25,hrs);
+ e.q('t').onclick=()=>{run=!run;e.q('t').textContent=run?'Pause':'Train'};e.q('r').onclick=()=>{w=0;b=0;ep=0};e.bindR('h',v=>hrs=v);
+ return{draw(){const{c,g}=e;
+  if(run)for(let k=0;k<20;k++){let dw=0,db=0;for(const p of pts){const pr=sig(w*p.x+b);dw+=(pr-p.y)*p.x;db+=pr-p.y}w-=.08*dw/pts.length;b-=.08*db/pts.length;ep++}
+  e.axes('hours studied (0–6) →','chance of passing →');
+  e.ln(0,.5,1,.5,c.line,1.5,[5,5]);e.tx('50%',P+4,e.Y(.5)-10,c.mute,12);
+  g.beginPath();for(let k=0;k<=120;k++){const u=k/120,y=sig(w*u*6+b);k?g.lineTo(e.X(u),e.Y(y)):g.moveTo(e.X(u),e.Y(y))}g.strokeStyle=c.purple;g.lineWidth=4;g.stroke();
+  if(Math.abs(w)>.05){const xb=-b/w/6;if(xb>0&&xb<1){e.ln(xb,0,xb,1,c.ink,1.5,[4,6]);e.tx('tipping point',e.X(xb)+6,P+6,c.ink,12)}}
+  for(const p of pts)e.dot(p.x/6,p.y?.97-p.j*.05:.03+p.j*.05,p.y?c.mint:c.coral,7);
+  e.tx('passed',e.W-P-4,e.Y(1)+16,c.mint,12,'right',800);e.tx('failed',e.W-P-4,e.Y(0)-16,c.coral,12,'right',800);
+  const pr=sig(w*hrs+b);e.ln(hrs/6,0,hrs/6,pr,c.sun,3);e.dot(hrs/6,pr,c.sun,9,c.ink);
+  e.ro.innerHTML=`Step ${ep} · <b>${hrs} hours</b> → <span class="big">${(pr*100).toFixed(0)}%</span> chance of passing → predict <b>${pr>=.5?'PASS':'FAIL'}</b> · <code>p = σ(${w.toFixed(2)}·hours ${b>=0?'+':'−'} ${Math.abs(b).toFixed(2)})</code>`}}};
+
+/* ---- 6 KNN ---- */
+ANIM.knn=e=>{const r=rng(5),pts=[];for(let i=0;i<26;i++){pts.push({u:clamp(.34+gauss(r)*.15,.03,.97),v:clamp(.62+gauss(r)*.15,.03,.97),c:0});pts.push({u:clamp(.66+gauss(r)*.15,.03,.97),v:clamp(.38+gauss(r)*.15,.03,.97),c:1})}
+ let k=5,q=null,rad=0,reg=false,grid=null;
+ e.ctrls.innerHTML=sld('k','K',1,15,2,k)+btn('g','Show regions');
+ const dist=(a,b)=>Math.hypot((a.u-b.u)*(e.W-2*P),(a.v-b.v)*(e.H-2*P));
+ const nn=p=>pts.map(s=>({s,d:dist(s,p)})).sort((x,y)=>x.d-y.d).slice(0,k);
+ const vote=ns=>{const a=ns.filter(n=>!n.s.c).length;return[a,ns.length-a]};
+ const mkGrid=()=>{const cs=14,out=[];for(let x=P;x<e.W-P;x+=cs)for(let y=P;y<e.H-P;y+=cs){const p={u:e.U(x+cs/2),v:e.V(y+cs/2)},[a,b]=vote(nn(p));out.push([x,y,cs,a>b?0:1])}grid=out};
+ e.bindR('k',v=>{k=v;rad=0;grid=null});e.q('g').onclick=()=>{reg=!reg;e.q('g').textContent=reg?'Hide regions':'Show regions'};
+ e.ro.innerHTML=`<span class="lg"><i style="background:${e.c.coral}"></i>football fans</span><span class="lg"><i style="background:${e.c.sky}"></i>painters</span> Click anywhere to add a new kid.`;
+ return{resize(){grid=null},click(u,v){q={u,v};rad=0},draw(){const{g,c}=e;
+  if(reg){if(!grid)mkGrid();for(const[x,y,s,cl]of grid){g.fillStyle=alpha(cl?c.sky:c.coral,.13);g.fillRect(x,y,s,s)}}
+  let ns=[];if(q){ns=nn(q);const tgt=ns[ns.length-1].d+8;rad+=(tgt-rad)*.08;
+   g.beginPath();g.arc(e.X(q.u),e.Y(q.v),rad,0,7);g.fillStyle=alpha(c.sun,.15);g.fill();g.strokeStyle=c.sun;g.lineWidth=2.5;g.stroke();
+   for(const n of ns)if(n.d<=rad)e.ln(q.u,q.v,n.s.u,n.s.v,c.ink,1.5)}
+  for(const p of pts){const isN=q&&ns.some(n=>n.s===p&&n.d<=rad);e.dot(p.u,p.v,p.c?c.sky:c.coral,isN?8:6,isN?c.ink:null)}
+  if(q){const[a,b]=vote(ns.filter(n=>n.d<=rad)),done=rad>=ns[ns.length-1].d,win=a>b?0:1;
+   e.dot(q.u,q.v,done?(win?c.sky:c.coral):c.card,10,c.ink);e.tx('?',e.X(q.u),e.Y(q.v)+1,c.ink,done?0:13,'center',800);
+   e.ro.innerHTML=`Votes from the ${k} nearest: <span class="lg"><i style="background:${c.coral}"></i>${a} football</span><span class="lg"><i style="background:${c.sky}"></i>${b} painting</span>${done?` → <span class="big">${win?'painter':'football fan'}!</span>`:' counting…'}`}}}};
+
+/* ---- 7 Decision tree ---- */
+ANIM.dtree=e=>{let seed=21,pts,root,order,n=0;
+ const build=()=>{pts=twoClassData(seed,64);root=buildTree(pts,{max:4,min:4});order=[];const qu=[root];while(qu.length){const x=qu.shift();if(x.f){order.push(x);qu.push(x.l,x.r)}}n=0;upd()};
+ const nm=f=>f==='u'?'size':'fluffiness';
+ const upd=()=>{const lv=[];const walk=x=>{if(x.f&&order.indexOf(x)<n){walk(x.l);walk(x.r)}else lv.push(x)};walk(root);
+  const wg=lv.reduce((s,x)=>s+x.n*x.g,0)/pts.length;let txt='';
+  const pr=(x,ind)=>{if(x.f&&order.indexOf(x)<n){txt+=`${ind}Is ${nm(x.f)} ≤ ${x.t.toFixed(2)}?\n${ind}├ yes:\n`;pr(x.l,ind+'│  ');txt+=`${ind}└ no:\n`;pr(x.r,ind+'   ')}else txt+=`${ind}→ ${x.cls?'blue':'coral'} (${x.n} pts, gini ${x.g.toFixed(2)})\n`};pr(root,'');
+  e.ro.innerHTML=`Questions asked: <b>${n}</b> of ${order.length} · average impurity (Gini) <span class="big">${wg.toFixed(3)}</span>${n===order.length?' · tree finished!':''}<pre style="margin-top:8px;font-size:13px;line-height:1.45">${esc(txt)}</pre>`};
+ e.ctrls.innerHTML=btn('s','Next split',1)+btn('a','Grow it all')+btn('r','Reset')+btn('d','New data');
+ e.q('s').onclick=()=>{if(n<order.length){n++;upd()}};e.q('a').onclick=()=>{n=order.length;upd()};e.q('r').onclick=()=>{n=0;upd()};e.q('d').onclick=()=>{seed++;build()};build();
+ return{draw(){const{g,c}=e;
+  const shade=x=>{if(x.f&&order.indexOf(x)<n){shade(x.l);shade(x.r);const[u0,u1,v0,v1]=x.box;x.f==='u'?e.ln(x.t,v0,x.t,v1,c.ink,3):e.ln(u0,x.t,u1,x.t,c.ink,3)}else{const[u0,u1,v0,v1]=x.box;g.fillStyle=alpha(x.cls?c.sky:c.coral,.14);g.fillRect(e.X(u0),e.Y(v1),e.X(u1)-e.X(u0),e.Y(v0)-e.Y(v1))}};
+  shade(root);e.axes('size →','fluffiness →');for(const p of pts)e.dot(p.u,p.v,p.c?c.sky:c.coral,6)}}};
+
+/* ---- 8 Random forest ---- */
+ANIM.rf=e=>{let seed=40,pts=twoClassData(33,70),T=[],N=9,grid=null,q=null;
+ const grow=()=>{const r=rng(seed);T=Array.from({length:N},()=>{const bs=pts.map(()=>pts[r()*pts.length|0]);return buildTree(bs,{max:4,min:3,r})});grid=null};
+ e.ctrls.innerHTML=sld('n','Trees',1,31,2,N)+btn('g','Grow new forest',1);
+ e.bindR('n',v=>{N=v;grow()});e.q('g').onclick=()=>{seed++;grow()};grow();
+ e.ro.innerHTML='Click anywhere to ask the forest. Each tree sees a different random sample, so they disagree a little.';
+ const mk=()=>{const cs=12,out=[];for(let x=P;x<e.W-P;x+=cs)for(let y=P;y<e.H-P;y+=cs){const u=e.U(x+cs/2),v=e.V(y+cs/2);let s=0;for(const t of T)s+=predT(t,u,v);out.push([x,y,cs,s/T.length])}grid=out};
+ return{resize(){grid=null},click(u,v){q={u,v}},draw(){const{g,c}=e;if(!grid)mk();
+  for(const[x,y,s,p]of grid){g.fillStyle=alpha(p>.5?c.sky:c.coral,.06+Math.abs(p-.5)*.3);g.fillRect(x,y,s,s)}
+  e.axes('feature 1 →','feature 2 →');for(const p of pts)e.dot(p.u,p.v,p.c?c.sky:c.coral,5.5);
+  if(q){const vs=T.map(t=>predT(t,q.u,q.v)),b=vs.filter(x=>x).length,a=vs.length-b,win=b>a?1:0;e.dot(q.u,q.v,win?c.sky:c.coral,10,c.ink);
+   e.ro.innerHTML=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">${vs.map((x,i)=>`<span title="tree ${i+1}" style="width:22px;height:22px;border-radius:6px;background:${x?c.sky:c.coral};border:2px solid ${c.ink}"></span>`).join('')}</div>${a} trees say coral, ${b} say blue → forest answer: <span class="big">${win?'blue':'coral'}</span>`}}}};
+
+/* ---- 9 Naive Bayes (HTML) ---- */
+ANIM.nb=e=>{const sp=['win a free prize now','free money click here now','claim your free gift today','you won a cash prize','cheap pills buy now','limited offer win big money','click to claim your cash','free entry win a holiday'],
+ hm=['lunch at noon tomorrow','can you send the report','see you at practice tonight','meeting moved to monday','thanks for the notes','call me after school','dinner with family tonight','the report is ready now'];
+ const tok=s=>s.toLowerCase().match(/[a-z']+/g)||[];const cnt=a=>{const m={};let t=0;for(const s of a)for(const w of tok(s)){m[w]=(m[w]||0)+1;t++}return[m,t]};
+ const[cs,ts]=cnt(sp),[ch,th]=cnt(hm),V=new Set([...Object.keys(cs),...Object.keys(ch)]),vs=V.size;
+ const fig=$('#htmlfig');fig.innerHTML=`<input class="nbin" id="nbi" value="win free cash now" aria-label="Message to classify"><div class="chips">${['free lunch tomorrow','claim your prize now','send the notes tonight','cheap holiday offer'].map(s=>`<button class="chip">${s}</button>`).join('')}</div><div class="nbrow" style="color:var(--mute);font-size:13px"><span>word</span><span style="text-align:right">← normal clue</span><span>spam clue →</span></div><div class="nbwords" id="nbw"></div>`;
+ e.ctrls.innerHTML=`<span class="note">Bit trained on ${sp.length} spam and ${hm.length} normal messages (${vs} different words). Unseen words are skipped, just like scikit-learn.</span>`;
+ const run=()=>{const ws=tok($('#nbi').value);let lo=0,rows='';
+  for(const w of ws){if(!V.has(w)){rows+=`<div class="nbrow"><span>${esc(w)}</span><span class="note" style="grid-column:span 2">never seen, ignored</span></div>`;continue}
+   const r=Math.log(((cs[w]||0)+1)/(ts+vs))-Math.log(((ch[w]||0)+1)/(th+vs));lo+=r;const wd=Math.min(100,Math.abs(r)*40);
+   rows+=`<div class="nbrow"><span>${esc(w)}</span><span class="l">${r<0?`<i style="width:${wd}%"></i>`:''}</span><span class="r">${r>0?`<i style="width:${wd}%"></i>`:''}</span></div>`}
+  $('#nbw').innerHTML=rows||'<span class="note">Type something above.</span>';const p=sig(lo);
+  e.ro.innerHTML=`<div class="bar" style="grid-template-columns:90px minmax(0,1fr) 52px"><b>Spam meter</b><div><i style="width:${p*100}%;background:${p>.5?'var(--coral)':'var(--sky)'}"></i></div><span>${(p*100).toFixed(0)}%</span></div><div style="margin-top:6px">Verdict: <span class="big">${p>.5?'SPAM':'normal message'}</span></div>`};
+ $('#nbi').addEventListener('input',run);fig.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#nbi').value=b.textContent;run()});run();return{}};
+
+/* ---- 10 SVM ---- */
+ANIM.svm=e=>{let pts,w=[0,0],b=0,run=false,C=5,add=0,ep=0;
+ const gen=()=>{const r=rng(Math.random()*1e9|0);pts=[];for(let i=0;i<14;i++){pts.push({u:clamp(.3+gauss(r)*.1,.03,.97),v:clamp(.66+gauss(r)*.1,.03,.97),c:0});pts.push({u:clamp(.7+gauss(r)*.1,.03,.97),v:clamp(.34+gauss(r)*.1,.03,.97),c:1})}w=[0,0];b=0;ep=0};gen();
+ e.ctrls.innerHTML=btn('t','Train',1)+btn('n','New data')+btn('a','Adding: red')+sld('C','C (mistake penalty)',.2,30,.2,C);
+ e.q('t').onclick=()=>{run=!run;e.q('t').textContent=run?'Pause':'Train'};e.q('n').onclick=gen;e.q('a').onclick=()=>{add=1-add;e.q('a').textContent='Adding: '+(add?'blue':'red')};e.bindR('C',v=>C=v);
+ const X=p=>[2*p.u-1,2*p.v-1],Y=p=>p.c?1:-1,f=(x,y)=>w[0]*x+w[1]*y+b;
+ return{click(u,v,ev){pts.push({u,v,c:ev.shiftKey?1:add})},draw(){const{g,c}=e;
+  if(run){const lr=Math.min(.05,.6/C);for(let k=0;k<25;k++){let g0=w[0],g1=w[1],gb=0;const n=pts.length;for(const p of pts){const[x,y]=X(p),t=Y(p);if(t*f(x,y)<1){g0-=C*t*x/n;g1-=C*t*y/n;gb-=C*t/n}}w[0]-=lr*g0;w[1]-=lr*g1;b-=lr*gb;ep++}}
+  const cs=10;if(Math.hypot(...w)>1e-3)for(let x=P;x<e.W-P;x+=cs)for(let y=P;y<e.H-P;y+=cs){const v=f(2*e.U(x+cs/2)-1,2*e.V(y+cs/2)-1);if(Math.abs(v)<1){g.fillStyle=alpha(c.sun,.28);g.fillRect(x,y,cs,cs)}else{g.fillStyle=alpha(v>0?c.sky:c.coral,.06);g.fillRect(x,y,cs,cs)}}
+  const line=(k,col,wd,d)=>{if(Math.abs(w[1])>Math.abs(w[0])){const yv=x=>(k-b-w[0]*x)/w[1];e.ln(0,(yv(-1)+1)/2,1,(yv(1)+1)/2,col,wd,d)}else if(Math.abs(w[0])>1e-4){const xv=y=>(k-b-w[1]*y)/w[0];e.ln((xv(-1)+1)/2,0,(xv(1)+1)/2,1,col,wd,d)}};
+  g.save();g.beginPath();g.rect(P,P,e.W-2*P,e.H-2*P);g.clip();line(0,c.ink,3);line(1,c.ink,1.5,[6,5]);line(-1,c.ink,1.5,[6,5]);g.restore();
+  let sv=0;for(const p of pts){const[x,y]=X(p),isS=Math.hypot(...w)>1e-3&&Y(p)*f(x,y)<=1.02;if(isS)sv++;e.dot(p.u,p.v,p.c?c.sky:c.coral,isS?8:6,isS?c.ink:null)}
+  const nw=Math.hypot(...w);e.ro.innerHTML=nw<1e-3?'Press Train to build the road.':`Step ${ep} · road width <span class="big">${(2/nw).toFixed(2)}</span> · support vectors (ringed): <b>${sv}</b> · C = ${C}: ${C>8?'narrow road, few mistakes allowed':'wider road, a few mistakes OK'}`}}};
+
+/* ---- 11 Gradient boosting ---- */
+ANIM.gboost=e=>{const r=rng(8),pts=Array.from({length:34},(_,i)=>{const u=.02+i/33*.96;return{u,v:clamp(.5+.3*Math.sin(u*7.5)+.08*Math.cos(u*21)+gauss(r)*.04,.03,.97)}});
+ const m0=pts.reduce((s,p)=>s+p.v,0)/pts.length;let T=[],lr=.4,prog=1,auto=false;
+ const pred=(u,upTo=T.length,lastS=1)=>{let y=m0;T.forEach((t,i)=>{if(i<upTo){const s=i===T.length-1?lastS:1;y+=t.lr*s*(u<=t.a?(u<=t.b?t.v[0]:t.v[1]):(u<=t.c?t.v[2]:t.v[3]))}});return y};
+ const fitTree=()=>{const res=pts.map(p=>({u:p.u,r:p.v-pred(p.u)}));
+  const best1=(arr)=>{let bst=null;for(let i=1;i<arr.length;i++){const L=arr.slice(0,i),R=arr.slice(i),ml=L.reduce((s,x)=>s+x.r,0)/L.length,mr=R.reduce((s,x)=>s+x.r,0)/R.length,sse=L.reduce((s,x)=>s+(x.r-ml)**2,0)+R.reduce((s,x)=>s+(x.r-mr)**2,0);if(!bst||sse<bst.sse)bst={sse,t:(arr[i].u+arr[i-1].u)/2,ml,mr,i}}return bst};
+  const s1=best1(res),L=res.slice(0,s1.i),R=res.slice(s1.i),sl=L.length>1?best1(L):{t:s1.t,ml:s1.ml,mr:s1.ml},sr=R.length>1?best1(R):{t:1,ml:s1.mr,mr:s1.mr};
+  T.push({a:s1.t,b:sl.t,c:sr.t,v:[sl.ml,sl.mr,sr.ml,sr.mr],lr});prog=0};
+ e.ctrls.innerHTML=btn('s','Add tree',1)+btn('a','Auto')+btn('r','Start over')+sld('l','Learning rate',.05,1,.05,lr);
+ e.q('s').onclick=fitTree;e.q('a').onclick=()=>{auto=!auto;e.q('a').textContent=auto?'Stop':'Auto'};e.q('r').onclick=()=>{T=[];prog=1};e.bindR('l',v=>lr=v);
+ return{draw(){const{g,c}=e;if(auto&&prog>=1&&e.f%14===0&&T.length<80)fitTree();prog=Math.min(1,prog+.06);
+  e.axes('x →','y →');const P2=u=>pred(u,T.length,prog);
+  for(const p of pts)e.ln(p.u,p.v,p.u,P2(p.u),alpha(c.mute,.6),2);
+  g.beginPath();for(let k=0;k<=300;k++){const u=k/300,y=P2(u);k?g.lineTo(e.X(u),e.Y(y)):g.moveTo(e.X(u),e.Y(y))}g.strokeStyle=c.coral;g.lineWidth=4;g.stroke();
+  for(const p of pts)e.dot(p.u,p.v,c.sky,6);
+  const mse=pts.reduce((s,p)=>s+(p.v-pred(p.u))**2,0)/pts.length;
+  e.ro.innerHTML=`Trees: <span class="big">${T.length}</span> · error (MSE ×1000) <b>${(mse*1e3).toFixed(2)}</b> · ${T.length===0?'Starting guess is just the average.':'Each new little tree fixed part of the grey leftover errors.'}`}}};
+
+/* ---- 12 K-means ---- */
+ANIM.kmeans=e=>{let pts,K=3,cen,tgt,asg,phase='assign',it=0,auto=false,conv=false,flash=0;
+ const gen=()=>{const r=rng(Math.random()*1e9|0);pts=[];for(let j=0;j<4;j++){const cx=.18+r()*.64,cy=.18+r()*.64;for(let i=0;i<32;i++)pts.push({u:clamp(cx+gauss(r)*.07,.02,.98),v:clamp(cy+gauss(r)*.07,.02,.98)})}init()};
+ const init=()=>{const r=Math.random;cen=Array.from({length:K},()=>{const p=pts[r()*pts.length|0];return{u:p.u,v:p.v}});tgt=cen.map(x=>({...x}));asg=pts.map(()=>-1);phase='assign';it=0;conv=false;upd()};
+ const d2=(a,b)=>(a.u-b.u)**2+(a.v-b.v)**2;
+ const inertia=()=>pts.reduce((s,p,i)=>s+(asg[i]<0?0:d2(p,tgt[asg[i]])),0);
+ const step=()=>{if(conv)return;if(phase==='assign'){asg=pts.map(p=>{let b=0;tgt.forEach((c,j)=>{if(d2(p,c)<d2(p,tgt[b]))b=j});return b});phase='update';flash=40}else{let mv=0;tgt=tgt.map((c,j)=>{const m=pts.filter((_,i)=>asg[i]===j);if(!m.length)return c;const n={u:m.reduce((s,p)=>s+p.u,0)/m.length,v:m.reduce((s,p)=>s+p.v,0)/m.length};mv+=d2(n,c);return n});it++;phase='assign';if(mv<1e-7)conv=true}upd()};
+ const upd=()=>{e.ro.innerHTML=`Round <b>${it}</b> · next step: <b>${conv?'none, finished!':phase==='assign'?'assign each point to its nearest basket':'move each basket to the middle of its points'}</b> · inertia ${asg[0]<0?'–':`<span class="big">${(inertia()*100).toFixed(2)}</span>`}${conv?' · Converged! The baskets stopped moving.':''}`};
+ e.ctrls.innerHTML=btn('s','Step',1)+btn('a','Auto')+btn('i','New centres')+btn('n','New data')+sld('k','K',2,6,1,K);
+ e.q('s').onclick=step;e.q('a').onclick=()=>{auto=!auto;e.q('a').textContent=auto?'Stop':'Auto'};e.q('i').onclick=init;e.q('n').onclick=gen;e.bindR('k',v=>{K=v;init()});gen();
+ return{draw(){const{g,c}=e;const pal=[c.coral,c.sky,c.mint,c.purple,c.sun,c.ink];if(auto&&e.f%40===0)step();
+  cen.forEach((x,j)=>{x.u+=(tgt[j].u-x.u)*.1;x.v+=(tgt[j].v-x.v)*.1});
+  if(flash>0){flash--;pts.forEach((p,i)=>{if(asg[i]>=0)e.ln(p.u,p.v,cen[asg[i]].u,cen[asg[i]].v,alpha(pal[asg[i]],flash/80),1)})}
+  pts.forEach((p,i)=>e.dot(p.u,p.v,asg[i]<0?c.mute:pal[asg[i]],5));
+  cen.forEach((x,j)=>{const X=e.X(x.u),Y=e.Y(x.v);g.save();g.translate(X,Y);g.fillStyle=pal[j];g.strokeStyle=c.ink;g.lineWidth=3;g.beginPath();g.moveTo(-14,-8);g.lineTo(14,-8);g.lineTo(10,10);g.lineTo(-10,10);g.closePath();g.fill();g.stroke();g.restore()})}}};
+
+/* ---- 13 PCA ---- */
+ANIM.pca=e=>{const r=rng(17),pts=[],ang0=.5;for(let i=0;i<80;i++){const a=gauss(r)*.2,b=gauss(r)*.055;pts.push({u:.5+a*Math.cos(ang0)-b*Math.sin(ang0),v:.5+a*Math.sin(ang0)+b*Math.cos(ang0)})}
+ let th=110,tgt=null,found=false;
+ e.ctrls.innerHTML=sld('a','Torch angle',0,179,1,th)+btn('b','Find best',1);
+ const sl=e.bindR('a',v=>{th=v;tgt=null;found=false});
+ const geo=()=>{const xs=pts.map(p=>[e.X(p.u),e.Y(p.v)]),mx=xs.reduce((s,p)=>s+p[0],0)/xs.length,my=xs.reduce((s,p)=>s+p[1],0)/xs.length;let sxx=0,syy=0,sxy=0;for(const[x,y]of xs){sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my)}return{xs,mx,my,sxx,syy,sxy}};
+ e.q('b').onclick=()=>{const G=geo();let best=.5*Math.atan2(2*G.sxy,G.sxx-G.syy)*180/Math.PI;best=((-best)%180+180)%180;tgt=best;found=true};
+ return{draw(){const{g,c,W,H}=e,G=geo();
+  if(tgt!==null){let d=((tgt-th+270)%180)-90;th+=d*.1;if(Math.abs(d)<.3){th=tgt;tgt=null}sl.value=Math.round(th)%180;e.q('ao').textContent=sl.value}
+  const a=-th*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a),L=Math.max(W,H);
+  let pv=0;const feet=G.xs.map(([x,y])=>{const t=(x-G.mx)*dx+(y-G.my)*dy;pv+=t*t;return[G.mx+t*dx,G.my+t*dy]});const kept=pv/(G.sxx+G.syy);
+  g.strokeStyle=c.sun;g.lineWidth=4;g.beginPath();g.moveTo(G.mx-dx*L,G.my-dy*L);g.lineTo(G.mx+dx*L,G.my+dy*L);g.stroke();
+  if(found&&tgt===null){g.strokeStyle=alpha(c.purple,.5);g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(G.mx+dy*L,G.my-dx*L);g.lineTo(G.mx-dy*L,G.my+dx*L);g.stroke();g.setLineDash([]);e.tx('PC2',G.mx+dy*120+6,G.my-dx*120,c.purple,13,'left',800);e.tx('PC1',G.mx+dx*170,G.my+dy*170-14,c.ink,13,'left',800)}
+  G.xs.forEach(([x,y],i)=>{g.strokeStyle=alpha(c.mute,.35);g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(...feet[i]);g.stroke()});
+  feet.forEach(([x,y])=>{g.fillStyle=c.coral;g.beginPath();g.arc(x,y,3.5,0,7);g.fill()});
+  pts.forEach(p=>e.dot(p.u,p.v,c.sky,5));
+  e.ro.innerHTML=`<div class="bar"><b>Spread kept</b><div><i style="width:${kept*100}%;background:var(--sun)"></i></div><span>${(kept*100).toFixed(0)}%</span></div><div style="margin-top:6px">${kept>.9?'Great shadow! This direction is close to the <b>first principal component</b>.':'The coral shadows are bunched up, so information is lost. Turn the torch.'}</div>`}}};
+
+/* ---- 14 Neural network ---- */
+ANIM.nn=e=>{let H=5,ds='xor',pts,W1,b1,W2,b2,run=false,ep=0,grid=null;
+ const gen=()=>{const r=rng(9);pts=[];if(ds==='xor'){[[.25,.25,0],[.75,.75,0],[.25,.75,1],[.75,.25,1]].forEach(([cx,cy,cl])=>{for(let i=0;i<22;i++)pts.push({u:clamp(cx+gauss(r)*.08,.02,.98),v:clamp(cy+gauss(r)*.08,.02,.98),c:cl})})}else{for(let i=0;i<90;i++){const a=r()*7,rd=i%2?.08+r()*.12:.3+r()*.12;pts.push({u:.5+rd*Math.cos(a),v:.5+rd*Math.sin(a),c:i%2?0:1})}}};
+ const init=()=>{const r=rng(Math.random()*1e9|0);W1=Array.from({length:H},()=>[gauss(r)*.8,gauss(r)*.8]);b1=Array.from({length:H},()=>gauss(r)*.3);W2=Array.from({length:H},()=>gauss(r)*.8);b2=0;ep=0};
+ const fwd=(u,v)=>{const x=[2*u-1,2*v-1],h=W1.map((w,j)=>Math.tanh(w[0]*x[0]+w[1]*x[1]+b1[j]));return{x,h,o:sig(h.reduce((s,hj,j)=>s+hj*W2[j],b2))}};
+ const train=()=>{const lr=.9,n=pts.length,gW1=W1.map(()=>[0,0]),gb1=b1.map(()=>0),gW2=W2.map(()=>0);let gb2=0;
+  for(const p of pts){const{x,h,o}=fwd(p.u,p.v),d=o-p.c;gb2+=d;h.forEach((hj,j)=>{gW2[j]+=d*hj;const dh=d*W2[j]*(1-hj*hj);gW1[j][0]+=dh*x[0];gW1[j][1]+=dh*x[1];gb1[j]+=dh})}
+  W2=W2.map((w,j)=>w-lr*gW2[j]/n);b2-=lr*gb2/n;W1=W1.map((w,j)=>[w[0]-lr*gW1[j][0]/n,w[1]-lr*gW1[j][1]/n]);b1=b1.map((b,j)=>b-lr*gb1[j]/n);ep++};
+ gen();init();
+ e.ctrls.innerHTML=btn('t','Train',1)+btn('r','New random weights')+`<label class="rng">Pattern <select id="ds" class="btn" style="box-shadow:none"><option value="xor">XOR corners</option><option value="circle">Circle in a ring</option></select></label>`+sld('h','Hidden neurons',2,8,1,H);
+ e.q('t').onclick=()=>{run=!run;e.q('t').textContent=run?'Pause':'Train'};e.q('r').onclick=init;e.q('ds').onchange=ev=>{ds=ev.target.value;gen();init()};e.bindR('h',v=>{H=v;init()});
+ return{draw(){const{g,c,W,H:Hh}=e;if(run)for(let k=0;k<6;k++)train();
+  const side=Math.min(W*.56,Hh-2*P),ox=P,oy=(Hh-side)/2,px=u=>ox+u*side,py=v=>oy+(1-v)*side,cs=side/30;
+  for(let i=0;i<30;i++)for(let j=0;j<30;j++){const o=fwd((i+.5)/30,1-(j+.5)/30).o;g.fillStyle=alpha(o>.5?c.sky:c.coral,.08+Math.abs(o-.5)*.4);g.fillRect(ox+i*cs,oy+j*cs,cs+1,cs+1)}
+  g.strokeStyle=c.line;g.lineWidth=2;g.strokeRect(ox,oy,side,side);
+  let acc=0,loss=0;for(const p of pts){const o=fwd(p.u,p.v).o;acc+=(o>.5?1:0)===p.c?1:0;loss-=p.c?Math.log(o+1e-9):Math.log(1-o+1e-9);g.beginPath();g.arc(px(p.u),py(p.v),4.5,0,7);g.fillStyle=p.c?c.sky:c.coral;g.fill();g.strokeStyle=alpha(c.ink,.6);g.lineWidth=1.2;g.stroke()}
+  const nx0=ox+side+Math.max(30,(W-ox-side)*.18),nx2=W-P-14,nx1=(nx0+nx2)/2,ly=(k,n)=>Hh/2+(k-(n-1)/2)*Math.min(52,(Hh-60)/n);
+  const probe=fwd(.5+.4*Math.cos(e.f/90),.5+.4*Math.sin(e.f/70));
+  const edge=(x1,y1,x2,y2,w)=>{g.strokeStyle=w>0?alpha(c.sky,.85):alpha(c.coral,.85);g.lineWidth=clamp(Math.abs(w)*2.2,.6,7);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const t=(e.f%60)/60;g.fillStyle=c.sun;g.beginPath();g.arc(x1+(x2-x1)*t,y1+(y2-y1)*t,2.5,0,7);g.fill()};
+  for(let j=0;j<W1.length;j++){for(let i=0;i<2;i++)edge(nx0,ly(i,2),nx1,ly(j,W1.length),W1[j][i]);edge(nx1,ly(j,W1.length),nx2,Hh/2,W2[j])}
+  const node=(x,y,a,l)=>{g.beginPath();g.arc(x,y,13,0,7);g.fillStyle=alpha(c.sun,.25+.75*Math.abs(a));g.fill();g.strokeStyle=c.ink;g.lineWidth=2.5;g.stroke();if(l)e.tx(l,x,y,'#18213d',12,'center',800)};
+  node(nx0,ly(0,2),probe.x[0],'x');node(nx0,ly(1,2),probe.x[1],'y');probe.h.forEach((h,j)=>node(nx1,ly(j,W1.length),h));node(nx2,Hh/2,probe.o,'out');
+  e.tx('input',nx0,24,c.mute,12,'center');e.tx('hidden',nx1,24,c.mute,12,'center');e.tx('output',nx2,24,c.mute,12,'right');
+  e.ro.innerHTML=`Epoch <b>${ep}</b> · loss ${(loss/pts.length).toFixed(3)} · accuracy <span class="big">${(acc/pts.length*100).toFixed(0)}%</span> <span class="note">· blue lines = positive weights, coral = negative, thickness = strength</span>`}}};
+
+/* ---- 15 Evaluation: threshold & confusion matrix ---- */
+ANIM.evalm=e=>{let pts,th=.5;
+ const gen=()=>{const r=rng(Math.random()*1e9|0);pts=[];for(let i=0;i<18;i++)pts.push({s:clamp(.66+gauss(r)*.17,.02,.98),c:1,j:r()});for(let i=0;i<28;i++)pts.push({s:clamp(.36+gauss(r)*.17,.02,.98),c:0,j:r()})};gen();
+ e.ctrls.innerHTML=sld('t','Threshold',0,1,.01,th)+btn('n','New patients');e.bindR('t',v=>th=v);e.q('n').onclick=gen;
+ return{click(u){th=Math.round(u*100)/100;e.q('t').value=th;e.q('to').textContent=th},draw(){const{g,c,W}=e;
+  e.ln(0,0,1,0,c.line,2);e.tx('model score →',e.W-P,e.H-P+16,c.mute,13,'right');
+  e.tx('actually sick',P+4,e.Y(.88),c.coral,13,'left',800);e.tx('actually healthy',P+4,e.Y(.42),c.sky,13,'left',800);
+  g.fillStyle=alpha(c.sun,.14);g.fillRect(e.X(th),P,e.X(1)-e.X(th),e.H-2*P);e.ln(th,0,th,1,c.ink,3);e.tx('flagged as sick →',e.X(th)+8,P+8,c.ink,12);
+  let tp=0,fp=0,fn=0,tn=0;
+  for(const p of pts){const fl=p.s>=th;if(p.c){fl?tp++:fn++}else{fl?fp++:tn++}const v=p.c?.6+p.j*.22:.12+p.j*.22,x=e.X(p.s),y=e.Y(v);g.beginPath();g.arc(x,y,7,0,7);g.fillStyle=fl?(p.c?c.coral:c.sky):c.card;g.fill();g.lineWidth=2.5;g.strokeStyle=p.c?c.coral:c.sky;g.stroke()}
+  const pr=tp+fp?tp/(tp+fp):0,rc=tp+fn?tp/(tp+fn):0,f1=pr+rc?2*pr*rc/(pr+rc):0,ac=(tp+tn)/pts.length;
+  const bar=(l,v,col)=>`<div class="bar"><b>${l}</b><div><i style="width:${v*100}%;background:${col}"></i></div><span>${(v*100).toFixed(0)}%</span></div>`;
+  e.ro.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><table class="cm"><tr><th></th><th>flagged sick</th><th>flagged healthy</th></tr><tr><th>sick</th><td style="color:var(--mint)">TP ${tp}</td><td style="color:var(--coral)">FN ${fn}</td></tr><tr><th>healthy</th><td style="color:var(--coral)">FP ${fp}</td><td style="color:var(--mint)">TN ${tn}</td></tr></table><div class="bars">${bar('Precision',pr,'var(--purple)')}${bar('Recall',rc,'var(--coral)')}${bar('F1',f1,'var(--sun)')}${bar('Accuracy',ac,'var(--sky)')}</div></div><div class="note" style="margin-top:6px">Filled dots are flagged. Coral outline = really sick, blue outline = really healthy. Missed sick patients (FN) are usually the costliest mistake in healthcare.</div>`}}};
+
+/* ---------- boot ---------- */
+hud();
+const h=location.hash.slice(1),ix=LV.findIndex(L=>L.id===h);
+go(ix>=0?ix:0);
+addEventListener('hashchange',()=>{const i=LV.findIndex(L=>L.id===location.hash.slice(1));if(i>=0&&i!==cur)go(i)});
+}
+</script>
+</body>
+</html>
