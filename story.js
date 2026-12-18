@@ -271,7 +271,7 @@
     { el: cases[0],          at: 0.08, text: "Most recently I was at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
     { el: cases[1],          at: 0.86, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
     { el: cases[2],          at: 0.08, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
-    { el: q("#projects"),    at: 0.86, text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
+    { el: q("#projects"),    at: 0.86, text: "Four live learning games I built, plus finished projects on open data, each with its code on GitHub. Filter them by tool." },
     { el: q("#skills"),      at: 0.08, text: "My daily kit: SQL, Python, Tableau and Power BI, plus Copilot agents that automate the routine work. Salesforce Certified Tableau Data Analyst, plus Tableau Desktop II and Prep I." },
     { el: q("#contact"),     at: 0.62, text: "That's my story so far. Questions? Tap the chat button and my assistant will answer, or help you get in touch." }
   ].filter(s => s.el);

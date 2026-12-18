@@ -218,9 +218,9 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute)}
 
 <section class="band" id="projects"><div class="wrap">
   <h2>Projects</h2>
-  <p class="lede">Public, reproducible versions of the problems I solve at work, built on open or synthetic data. Each will get its own repo with the data, code, a short write-up and a dashboard link.</p>
+  <p class="lede">Four live learning games I built, plus finished analytics and machine learning projects on open data. Every project links to its code on GitHub.</p>
   <div class="filters" role="group" aria-label="Filter projects by tool">
-    <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="sql">SQL</button><button aria-pressed="false" data-f="python">Python</button><button aria-pressed="false" data-f="tableau">Tableau</button><button aria-pressed="false" data-f="powerbi">Power BI</button><button aria-pressed="false" data-f="excel">Excel</button>
+    <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="sql">SQL</button><button aria-pressed="false" data-f="python">Python</button><button aria-pressed="false" data-f="tableau">Tableau</button><button aria-pressed="false" data-f="powerbi">Power BI</button>
   </div>
   <div class="grid3" id="projGrid">
     <article class="card" data-tools="python ai">
@@ -259,53 +259,69 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute)}
       <div class="tags"><span class="tag">SQL</span><span class="tag">Claude AI</span><span class="tag">Generative AI</span><span class="tag">JavaScript</span></div>
       <div class="btns" style="margin-top:14px"><a class="btn primary" href="sql-quest/">Play SQL Quest</a></div>
     </article>
-    <article class="card" data-tools="sql python tableau">
-      <div class="thumb"><img src="images/irish-waiting-lists.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Irish hospital waiting lists</h3>
-      <p class="meta">Healthcare · NTPF open data</p>
-      <p>Where is pressure building in Irish hospitals? Waiting-list trends by specialty, hospital and wait band, with the fastest-growing backlogs called out.</p>
-      <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Tableau Public</span></div>
+    <article class="card" data-tools="python">
+      <span class="status">Completed</span>
+      <h3>Credit card fraud detection at scale</h3>
+      <p class="meta">Banking · MSc project · Kaggle transactions data</p>
+      <p>A big data pipeline for spotting fraudulent card transactions. Raw data lands in Azure Blob Storage, is processed with Apache Spark and stored in MongoDB, then analysed and visualised in Python.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">PySpark</span><span class="tag">MongoDB</span><span class="tag">Azure</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Credit_Card_Fraud_Detection_Using_Scalable_Systems">View on GitHub</a></div>
+    </article>
+    <article class="card" data-tools="tableau python">
+      <span class="status">Completed</span>
+      <h3>Primark US sales and BI strategy</h3>
+      <p class="meta">Retail · MSc project</p>
+      <p>A CRM and BI plan for Primark entering the US market: Salesforce CRM for the customer lifecycle, Tableau dashboards for customer behaviour, regional sales and supply chain KPIs, and a machine learning sales forecast.</p>
+      <div class="tags"><span class="tag">Tableau</span><span class="tag">Salesforce CRM</span><span class="tag">Python</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/PRIMARK_US_SALES_PREDICTION_USING_BI">View on GitHub</a></div>
+    </article>
+    <article class="card" data-tools="powerbi">
+      <span class="status">Completed</span>
+      <h3>Weather, crop production and food prices</h3>
+      <p class="meta">Agriculture · India · 2017 to 2019</p>
+      <p>Combines weather data pulled from an API with crop production and market price data to show how weather changes affected harvests and commodity prices across Indian districts.</p>
+      <div class="tags"><span class="tag">Power BI</span><span class="tag">API data</span><span class="tag">Data cleaning</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Impact-of-Weather-on-Crop-Production-and-Market-price">View on GitHub</a></div>
     </article>
     <article class="card" data-tools="python">
-      <div class="thumb"><img src="images/kpi-scorecard-generator.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Automated KPI scorecard</h3>
-      <p class="meta">Reporting automation</p>
-      <p>Drop in a CSV, get an executive one-pager and an analyst detail sheet. Replaces copy-paste reporting with one repeatable script.</p>
-      <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">openpyxl</span></div>
+      <span class="status">Completed</span>
+      <h3>Vehicle detection in bad weather</h3>
+      <p class="meta">Computer vision · MSc project</p>
+      <p>A two-model system: YOLOv7 detects vehicles, pedestrians and traffic signs, and ResNet50 classifies the weather scene (clear, fog, rain, snow). Served as a working demo app with Gradio.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">YOLOv7</span><span class="tag">ResNet50</span><span class="tag">Gradio</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Vehicle-Detection-using-dual-model-Yolov7-and-ResNet50">View on GitHub</a></div>
     </article>
-    <article class="card" data-tools="python excel">
-      <div class="thumb"><img src="images/irish-jobs-radar.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Irish jobs radar</h3>
-      <p class="meta">Job market data · Ireland</p>
-      <p>Collects analyst job postings, scores them against a profile and outputs a ranked shortlist, plus trends in which tools Irish employers ask for.</p>
-      <div class="tags"><span class="tag">Python</span><span class="tag">Web data</span><span class="tag">Excel</span></div>
+    <article class="card" data-tools="python">
+      <span class="status">Completed</span>
+      <h3>Credit card approval prediction</h3>
+      <p class="meta">Banking · machine learning</p>
+      <p>Predicts credit card approval from applicant data using Random Forest and SVM, with preprocessing, feature engineering and model selection on accuracy, precision, recall and F1.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Random Forest</span><span class="tag">SVM</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Credit-Card-Approval-Prediction-using-ML-model">View on GitHub</a></div>
     </article>
-    <article class="card" data-tools="python powerbi">
-      <div class="thumb"><img src="images/call-reason-analysis.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Why customers say no</h3>
-      <p class="meta">AI text analytics · public review data</p>
-      <p>Uses an LLM to tag free-text customer comments into themes, checks its accuracy against a hand-labelled sample, and tracks the themes over time as an NPS-style signal.</p>
-      <div class="tags"><span class="tag">Python</span><span class="tag">LLM API</span><span class="tag">Power BI</span></div>
+    <article class="card" data-tools="python">
+      <span class="status">Completed</span>
+      <h3>Time series vs regression forecasting</h3>
+      <p class="meta">Statistics · forecasting</p>
+      <p>Compares ARIMA time series forecasting with multiple linear regression on two datasets, checking MAE, RMSE and model assumptions to see which gives the more reliable forecast.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">ARIMA</span><span class="tag">Regression</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Time-Series-and-MLR-model-for-Statistical-Analysis">View on GitHub</a></div>
     </article>
-    <article class="card" data-tools="sql powerbi">
-      <div class="thumb"><img src="images/grocery-sales-dashboard.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Grocery sales dashboard</h3>
-      <p class="meta">Retail · public dataset</p>
-      <p>Weekly sales, promotion lift and category mix for a grocery chain, built the way a store manager would want to read it.</p>
-      <div class="tags"><span class="tag">SQL</span><span class="tag">Power BI</span><span class="tag">DAX</span></div>
+    <article class="card" data-tools="python">
+      <span class="status">Completed</span>
+      <h3>Shipping cost prediction</h3>
+      <p class="meta">Retail · bike sales data</p>
+      <p>Compares multiple linear regression with a decision tree for predicting shipping costs at a bike sales company. Regression won on R-squared.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">Regression</span><span class="tag">Decision Tree</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Shipping-sales-prediction-using-ML-model">View on GitHub</a></div>
     </article>
-    <article class="card" data-tools="sql python">
-      <div class="thumb"><img src="images/bank-customer-segmentation.png" alt="Dashboard preview" loading="lazy"></div>
-      <span class="status">In progress</span>
-      <h3>Bank customer segments</h3>
-      <p class="meta">Banking · UCI Bank Marketing data</p>
-      <p>Clusters customers by behaviour and profile, then turns each segment into a plain-English targeting recommendation.</p>
-      <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">scikit-learn</span></div>
+    <article class="card" data-tools="python">
+      <span class="status">Completed</span>
+      <h3>Amazon review sentiment</h3>
+      <p class="meta">Text analytics · Amazon reviews</p>
+      <p>A Naive Bayes classifier that sorts Amazon product reviews into positive, negative and neutral sentiment.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">NLP</span><span class="tag">Naive Bayes</span></div>
+      <div class="btns" style="margin-top:14px"><a class="btn ghost" href="https://github.com/gowthamsudharsan/Amazon-Reviews-Analysis-using-ML-Model">View on GitHub</a></div>
     </article>
   </div>
 </div></section>
