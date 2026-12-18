@@ -130,7 +130,7 @@
       ["q", "SELECT employer, period, highlight FROM career ORDER BY start DESC;"],
       ["h", "employer        | period    | highlight"],
       ["d", "----------------+-----------+-------------------------------------"],
-      ["r", "Vhi Healthcare  | 2026-now  | Tableau dashboards, Python scorecard", ["v4", "v3", "v2"]],
+      ["r", "Vhi Healthcare  | 2026      | Tableau dashboards, Python scorecard", ["v4", "v3", "v2"]],
       ["r", "SuperValu       | 2025-2026 | Promoted to Trainee Manager", ["v4", "v3", "v2"]],
       ["r", "HSBC            | 2022-2024 | Led 4 analysts, best performer 2024", ["v4", "v3", "v2"]],
       ["q", "SELECT tool FROM toolkit WHERE used_daily = TRUE;"],
@@ -268,11 +268,11 @@
     { el: q(".hero"),        at: 0.86, text: "Hi, I'm Gowtham, a data analyst in Dublin. Walk with me and I'll tell you my story. Tap Next, or just scroll." },
     { el: q("#standout"),    at: 0.06, text: "Why me? I raised data accuracy from 83% to 96% across 5.8M records, cut a 3-hour job to 2 minutes, and build AI agents. Other teams adopt my tools." },
     { el: q("#about"),       at: 0.88, text: "I think in SQL, so here's my career as three queries. Keep scrolling and watch them type." },
-    { el: cases[0],          at: 0.08, text: "Today I'm at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
+    { el: cases[0],          at: 0.08, text: "Most recently I was at Vhi Healthcare, owning the reporting for a member-enrolment programme and building Copilot agents that automate routine work." },
     { el: cases[1],          at: 0.86, text: "Before Dublin, I spent two years at HSBC in Bengaluru. I led a team of four analysts and was named best performer for 2024." },
     { el: cases[2],          at: 0.08, text: "At SuperValu I was promoted to Trainee Manager within six months. Retail showed me how the numbers play out on a shop floor." },
     { el: q("#projects"),    at: 0.86, text: "These are public versions of the problems I solve at work, built on open data. Filter them by tool." },
-    { el: q("#skills"),      at: 0.08, text: "My daily kit: SQL, Python, Tableau and Power BI, plus Copilot agents that automate the routine work. Certified in Tableau Desktop II and Prep I." },
+    { el: q("#skills"),      at: 0.08, text: "My daily kit: SQL, Python, Tableau and Power BI, plus Copilot agents that automate the routine work. Salesforce Certified Tableau Data Analyst, plus Tableau Desktop II and Prep I." },
     { el: q("#contact"),     at: 0.62, text: "That's my story so far. Questions? Tap the chat button and my assistant will answer, or help you get in touch." }
   ].filter(s => s.el);
   if (!stops.length) return;

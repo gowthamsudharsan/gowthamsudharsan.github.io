@@ -28,13 +28,13 @@
       chips: ["Certifications", "AI and Copilot work", "Projects"] },
     { id: "experience", keys: ["experience", "background", "career", "years", "worked", "jobs", "history", "roles", "summary", "tell me about him"],
       answer: `Gowtham is a data analyst with over two years' experience across banking, health insurance and retail:
-        <ul><li><b>Vhi Healthcare</b>, Dublin (Jun 2026 to now): Data Analyst, Strategic Healthcare Efficiencies.</li>
+        <ul><li><b>Vhi Healthcare</b>, Dublin (Jun 2026 to Dec 2026): Data Analyst, Strategic Healthcare Efficiencies.</li>
         <li><b>SuperValu</b>, Dublin (2025–2026): Sales Assistant, promoted to Trainee Manager.</li>
         <li><b>HSBC</b>, Bengaluru (Oct 2022–Jul 2024): Data Analyst, Business Consulting, leading a team of four.</li></ul>
         He also has an MSc in Data Analytics from the National College of Ireland.`,
-      chips: ["Current role at Vhi", "HSBC", "Skills"] },
+      chips: ["Vhi Healthcare", "HSBC", "Skills"] },
     { id: "vhi", keys: ["vhi", "current", "currently", "do now", "doing now", "right now", "healthcare", "health", "insurance", "enrolment", "programme", "tableau dashboards"],
-      answer: "At Vhi Healthcare, Gowtham owns the weekly reporting for a member-enrolment programme, tracking every stage from first call to onboarding. He coordinates data from three operational teams with agreed SLAs, builds weekly Tableau dashboards for leaders and operational teams, automated the weekly data load in Python, built an automated scorecard, and builds Copilot agents. He has presented insights to senior stakeholders, including the Chief Clinical Officer.",
+      answer: "Most recently, at Vhi Healthcare (Jun to Dec 2026), Gowtham owned the weekly reporting for a member-enrolment programme, tracking every stage from first call to onboarding. He coordinated data from three operational teams with agreed SLAs, built weekly Tableau dashboards for leaders and operational teams, automated the weekly data load in Python, built an automated scorecard, and built Copilot agents. He presented insights to senior stakeholders, including the Chief Clinical Officer.",
       chips: ["AI and Copilot work", "HSBC", "Connect with Gowtham"] },
     { id: "hsbc", keys: ["hsbc", "bank", "banking", "bengaluru", "bangalore", "india", "consulting", "finance", "financial"],
       answer: "At HSBC in Bengaluru (Oct 2022–Jul 2024), Gowtham was a Data Analyst in Business Consulting. He led and mentored a team of four analysts, raised data accuracy from 83% to 96% across 5.8M+ customer records, produced MI packs for senior stakeholders, and was named best performer for 2024. He also helped organise the HSBC Data Summit 2024.",
@@ -43,16 +43,16 @@
       answer: "After his MSc, Gowtham worked at SuperValu in Dublin. He was promoted from Sales Assistant to Trainee Manager within six months and awarded Best Employee. It gave him a hands-on view of how retail runs: stock, rosters, promotions and the numbers behind a store.",
       chips: ["Experience", "Why hire Gowtham?"] },
     { id: "leader", keys: ["lead", "leader", "leadership", "team", "manage", "managed", "mentor", "mentored", "stakeholder", "stakeholders", "communication", "present", "presented"],
-      answer: "Gowtham led and mentored four analysts at HSBC and was named best performer for 2024. He was also lead organiser for diversity and inclusion events there. At Vhi he coordinates three operational teams and presents findings to senior stakeholders, including the Chief Clinical Officer.",
+      answer: "Gowtham led and mentored four analysts at HSBC and was named best performer for 2024. He was also lead organiser for diversity and inclusion events there. At Vhi he coordinated three operational teams and presented findings to senior stakeholders, including the Chief Clinical Officer.",
       chips: ["HSBC", "Connect with Gowtham"] },
     { id: "ai", keys: ["ai", "copilot", "agent", "agents", "automation", "automate", "automated", "llm", "gpt", "genai", "machine", "transcription", "transcriptions"],
-      answer: "Gowtham uses Microsoft Copilot every day at Vhi to draft and review SQL and Python. He also builds Copilot agents that automate everyday tasks and summarise call transcriptions. He checks every AI output before it reaches a report, which matters in healthcare and banking.",
+      answer: "At Vhi, Gowtham used Microsoft Copilot every day to draft and review SQL and Python. He also built Copilot agents that automate everyday tasks and summarise call transcriptions. He checks every AI output before it reaches a report, which matters in healthcare and banking.",
       chips: ["Why hire Gowtham?", "Projects", "Connect with Gowtham"] },
     { id: "projects", keys: ["project", "projects", "portfolio", "github", "examples", "his work", "show me", "dashboard", "dashboards", "code"],
       answer: `His public projects use open data, so no company data is shared. They include SQL Quest, a live game he built with Claude AI and gen AI tools that teaches SQL from zero to window functions, with a story and an animation for every level (${a("sql-quest/", "play it")}), AI Quest, a game teaching AI for data analytics with hands-on ML labs (${a("ai-quest/", "play it")}), ML Quest, a game that starts from zero and explains every core machine learning model with live animations and step-by-step Python (${a("ml-quest/", "play it")}), AI Quest: Building with AI, a sequel that takes beginners from zero AI knowledge to building real AI systems, from neural networks and LLMs to RAG, agents, evaluation, guardrails, cost, Azure and CI/CD (${a("ai-quest-build/", "play it")}), Irish hospital waiting lists (SQL, Python, Tableau), an automated KPI scorecard (Python), and an AI project that tags customer comments into themes. See the Projects section on this page, or his ${a(GITHUB, "GitHub")}.`,
       chips: ["Skills", "Connect with Gowtham"] },
     { id: "certs", keys: ["certification", "certifications", "certified", "certificate", "certificates", "qualification", "qualifications"],
-      answer: "Gowtham holds Tableau Desktop II and Tableau Prep I (Salesforce), AI for Data Analysis (Google), Fundamentals of Azure Databricks, Mastering Advanced SQL Queries (Coursera), and LinkedIn Learning certificates in Alteryx, Python and machine learning.",
+      answer: "Gowtham is a Salesforce Certified Tableau Data Analyst (2026) and also holds Tableau Desktop II and Tableau Prep I (Salesforce), AI for Data Analysis (Google), Fundamentals of Azure Databricks, Mastering Advanced SQL Queries (Coursera), and LinkedIn Learning certificates in Alteryx, Python and machine learning.",
       chips: ["Education", "Skills"] },
     { id: "edu", keys: ["education", "degree", "masters", "msc", "university", "college", "nci", "study", "studied", "graduate", "engineering"],
       answer: "Gowtham has an MSc in Data Analytics (2:1) from the National College of Ireland (2025) and a BE in Electronics and Communication.",
@@ -76,7 +76,7 @@
       answer: `Thanks for stopping by! You can always reach Gowtham at ${a("mailto:" + EMAIL, EMAIL)}.`, chips: [] }
   ];
   const CHIP_MAP = {
-    "Why hire Gowtham?": "why", "Experience": "experience", "Current role at Vhi": "vhi", "HSBC": "hsbc",
+    "Why hire Gowtham?": "why", "Experience": "experience", "Vhi Healthcare": "vhi", "HSBC": "hsbc",
     "Skills": "skills", "AI and Copilot work": "ai", "Projects": "projects", "Certifications": "certs",
     "Education": "edu", "Is he available?": "avail", "Leadership": "leader"
   };
